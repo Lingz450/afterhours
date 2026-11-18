@@ -78,14 +78,14 @@ test("history carries over between games, including cards passed without reveali
   expect(found.size).toBe(32);
 });
 
-test("mixed games exclude Most Likely To with two people; rounds finish accurately", () => {
+test("mixed games include all four decks with two people; rounds finish accurately", () => {
   let session = createSession({
     ...defaultConfig,
     players: ["Ada", "Tobi"],
     mode: "mix",
     rounds: 24,
   });
-  expect(session.order).not.toContain("likely");
+  expect(session.order).toContain("likely");
   for (let i = 0; i < 24; i++) {
     session = revealRound(
       session,
@@ -133,7 +133,7 @@ test("custom variants cannot repeat a played original under a different ID", () 
 
 test("names, participation limits, abstentions, and stored sessions validate correctly", () => {
   expect(validatePlayers(["Ada", "ada"], "truth")).toMatch(/different name/);
-  expect(validatePlayers(["Ada", "Tobi"], "likely")).toMatch(/3 players/);
+  expect(validatePlayers(["Ada", "Tobi"], "likely")).toBeNull();
   expect(validatePlayers(["Ada", "Tobi"], "truth")).toBeNull();
   expect(voteResults(["Ada", null, "Tobi", "Ada"])).toEqual([
     { value: "Ada", count: 2 },

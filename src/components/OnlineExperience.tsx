@@ -185,7 +185,7 @@ function OnlineTable({
     Boolean(state?.yourAnswer) ||
     Boolean(pending) ||
     connection.status !== "connected";
-  const minimum = state?.mode === "likely" ? 3 : 2;
+  const minimum = 2;
   const choiceLabel = (choice: OnlineAnswer) =>
     choice.type === "pass"
       ? "Passed"

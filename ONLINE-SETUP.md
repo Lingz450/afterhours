@@ -23,6 +23,8 @@ Run `npm run db:migrate` and `npm run db:seed`. Migrations 003–006 add account
 
 ## Verification completed
 
+Rooms now require exactly two joined accounts to start and reject a third active member under the room's transaction lock. Mobile presence expiration only changes the Connected/Away label; it no longer disables Start together. Most Likely To also supports two accounts and appears in the mixed rotation. The private integration regression expires only its development guest's heartbeat, checks that a solo host cannot start, checks third-account rejection, and starts with two members.
+
 After the Code Slots and room-screen update, all 36 local tests passed with the private fixtures enabled. This includes rejecting invented player data and the retired guest endpoint, authenticated profile persistence, two-browser answers, text, voice playback, account/settings layouts at phone and tablet sizes, and isolated verification/recovery UI flows with mocked auth responses.
 
 Development and production migrations 001–006 are applied, and the production runtime role's Auth grants were checked without reading user data. The prior 37-test suite passed with private account fixtures enabled before the nickname flow was retired. Current tests replace those historical shared-phone UI flows with account-only entry and legacy-route rejection checks. Private integrations cover signed-in browsers sharing choices, reconnecting, exchanging text, playing recorded voice, and persisting profile edits. A separate API exercise covered all four games, invalid JWTs/invites, non-host controls, hidden picks, no-repeat draws, stale rounds, private voice, and closed-room denial.

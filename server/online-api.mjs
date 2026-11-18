@@ -121,12 +121,7 @@ async function draw(c, room, members, kind) {
 }
 async function beginRound(c, room, members) {
   room.current_card = null;
-  const available = [
-    "truth",
-    "never",
-    ...(members.length >= 3 ? ["likely"] : []),
-    "rather",
-  ];
+  const available = ["truth", "never", "likely", "rather"];
   room.current_game =
     room.mode === "mix"
       ? available[(room.round_number - 1) % available.length]
@@ -364,12 +359,15 @@ export function attachOnlineApi(
           throw fail("You need an invitation to join this room.", 403);
         const seats = (
           await c.query(
-            "SELECT seat FROM afterhours.online_members WHERE room_id=$1 ORDER BY seat DESC",
+            "SELECT seat,active FROM afterhours.online_members WHERE room_id=$1 ORDER BY seat DESC",
             [room.id],
           )
         ).rows;
-        if (!membership && seats.length >= 12)
-          throw fail("This room already has twelve accounts.", 409);
+        if (seats.filter((seat) => seat.active).length >= 2)
+          throw fail(
+            "This room is for two people and both seats are taken.",
+            409,
+          );
         await c.query(
           `INSERT INTO afterhours.online_members(room_id,profile_id,seat) VALUES($1,$2,$3) ON CONFLICT(room_id,profile_id) DO UPDATE SET active=true,seen_at=now()`,
           [room.id, me.id, (seats[0]?.seat ?? -1) + 1],
@@ -389,9 +387,12 @@ export function attachOnlineApi(
         if (!host) throw fail("Only the host can start the game.", 403);
         if (room.status !== "waiting")
           throw fail("This game has already started.", 409);
-        const minimum = room.mode === "likely" ? 3 : 2;
-        if (members.filter((m) => m.online).length < minimum)
-          throw fail(`Wait for at least ${minimum} signed-in players.`);
+        // Mobile browsers suspend polling in the background. Presence is a
+        // status hint; it must not remove an authenticated member's seat.
+        if (members.length !== 2)
+          throw fail(
+            "Exactly two signed-in players must join before starting.",
+          );
         room.status = "playing";
         room.round_number = 1;
         room.turn_index = 0;

@@ -229,9 +229,9 @@ export function advanceSession(
   };
 }
 
-export function validatePlayers(players: string[], mode: Mode): string | null {
+export function validatePlayers(players: string[], _mode: Mode): string | null {
   const clean = players.map((p) => p.trim()).filter(Boolean);
-  const minimum = mode === "likely" ? 3 : 2;
+  const minimum = 2;
   if (clean.length < minimum)
     return `Add at least ${minimum} players for this game.`;
   if (clean.length > 12) return "There is room for up to 12 players.";

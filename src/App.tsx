@@ -134,8 +134,8 @@ export default function App() {
               <div>
                 <h3>Find your people.</h3>
                 <p>
-                  Sign in, verify your email, and invite 2–12 friends. Everyone
-                  joins with their own account. Most Likely To needs at least 3.
+                  Sign in, verify your email, and invite one friend. Two people,
+                  two accounts. All four games work with just the two of you.
                 </p>
               </div>
             </li>
