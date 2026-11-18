@@ -2,12 +2,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import {
   ArrowRight,
-  Bookmark,
   Check,
   RotateCcw,
-  Settings2,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 import { type Mode, type Prompt } from "./data/prompts";
 import {
@@ -24,17 +20,17 @@ import {
   writeLocal,
 } from "./lib/storage";
 import { useSound } from "./lib/sound";
-import { Star } from "./components/Art";
+import { SiteHeader } from "./components/SiteHeader";
 import { Modal } from "./components/Modal";
 import { Setup } from "./components/Setup";
-import { Lobby, Logo } from "./components/Lobby";
+import { Lobby } from "./components/Lobby";
 import { Shelf } from "./components/Shelf";
 import { Preferences } from "./components/Preferences";
 import SwipeToast from "./components/reactbits/SwipeToast";
 import { SessionTable } from "./components/SessionTable";
 import { GuestRoom } from "./components/GuestRoom";
 import { useProfile } from "./lib/profile";
-import { ProfileAvatar, ProfileSettings } from "./components/ProfileSettings";
+import { ProfileSettings } from "./components/ProfileSettings";
 
 type Notice = { id: number; title: string; description?: string };
 
@@ -231,50 +227,18 @@ export default function App() {
         Skip to the game
       </a>
       {view === "lobby" && (
-        <header className="site-header">
-          <div className="header-inner">
-            <Logo onClick={home} />
-            <nav aria-label="Main navigation">
-              <a href="#decks-heading">The games</a>
-              <button onClick={() => setHelp(true)}>The house rules</button>
-            </nav>
-            <div className="header-controls">
-              <button
-                className="header-profile"
-                aria-label="Your profile"
-                onClick={editProfile}
-              >
-                <ProfileAvatar profile={profile} size={31} />
-              </button>
-              <button
-                className="saved-link"
-                aria-label="Your cards"
-                onClick={() => setShelf(true)}
-              >
-                <Bookmark size={16} />
-                <span>Your cards</span>
-                {favorites.length > 0 && (
-                  <span className="saved-count">{favorites.length}</span>
-                )}
-              </button>
-              <span className="header-divider" />
-              <button
-                className="icon-button"
-                aria-label={sound ? "Mute sound" : "Enable sound"}
-                onClick={toggleSound}
-              >
-                {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
-              </button>
-              <button
-                className="icon-button"
-                aria-label="Settings"
-                onClick={() => setSettings(true)}
-              >
-                <Settings2 size={18} />
-              </button>
-            </div>
-          </div>
-        </header>
+        <SiteHeader
+          profile={profile}
+          count={favorites.length}
+          sound={sound}
+          onHome={home}
+          onStart={() => startSetup("mix")}
+          onHelp={() => setHelp(true)}
+          onShelf={() => setShelf(true)}
+          onProfile={editProfile}
+          onSound={toggleSound}
+          onSettings={() => setSettings(true)}
+        />
       )}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -316,12 +280,8 @@ export default function App() {
       {view === "lobby" && (
         <footer className="site-footer">
           <div>
-            <span>Made for the nights you didn’t plan.</span>
-            <span className="footer-right">
-              PASS THE PHONE. KEEP THE COMPANY.
-              <Star />
-              <span>18+</span>
-            </span>
+            <span className="footer-brand">afterhours.</span>
+            <span>For adults 18+</span>
           </div>
         </footer>
       )}

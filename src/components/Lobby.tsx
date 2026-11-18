@@ -135,7 +135,6 @@ function QuestionPreview() {
           </AnimatePresence>
         </div>
         <div className="question-preview-bottom">
-          <span>THE FLOOR IS YOURS.</span>
           <button onClick={() => setIndex((i) => i + 1)}>
             Another card
             <ArrowRight size={17} />
@@ -272,15 +271,6 @@ export function Lobby({
         </div>
       )}
       <section className="night-hero" aria-labelledby="hero-heading">
-        <div className="hero-topline">
-          <span>
-            <span className="landing-live" />
-            GOOD COMPANY. NO SMALL TALK.
-          </span>
-          <span>
-            THE ADULT PARTY GAME <span className="outline-age">18+</span>
-          </span>
-        </div>
         <div className="night-hero-body">
           <div className="night-hero-copy">
             <motion.div
@@ -337,28 +327,7 @@ export function Lobby({
           </div>
           <CardScene />
         </div>
-        <div className="hero-bottomline">
-          <span>FOR CLOSE FRIENDS & UNEXPECTED CONFESSIONS</span>
-          <button onClick={peek}>
-            SCROLL TO GET INTO IT
-            <ArrowDown size={14} />
-          </button>
-          <span>PLAY CHILL. GET BOLD. GO DEEPER.</span>
-        </div>
       </section>
-      <div
-        className="landing-ticker"
-        aria-label="Four games, 1,620 original cards, no downloads"
-      >
-        <span>Four ways to play</span>
-        <i />
-        <span>{prompts.length.toLocaleString()} original cards</span>
-        <i />
-        <span>Zero downloads</span>
-        <i />
-        <span>All the good stories</span>
-        <i />
-      </div>
       <section
         className="collection-section"
         ref={grid}
@@ -402,7 +371,6 @@ export function Lobby({
               </button>
             ))}
           </div>
-          <span>THE NIGHT IS YOURS TO MAKE.</span>
         </div>
         <motion.div layout className="collection-grid">
           <AnimatePresence mode="popLayout">

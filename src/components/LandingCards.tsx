@@ -145,11 +145,6 @@ export function PrintedCard({
           <span className="printed-name">{titles[game]}</span>
           <DeckInsignia game={game} />
           <div className="printed-foot">
-            <span>
-              GOOD COMPANY.
-              <br />
-              UNEXPECTED ANSWERS.
-            </span>
             <span>18+</span>
           </div>
         </>
@@ -227,11 +222,6 @@ export function CardScene() {
           </motion.div>
         </motion.div>
       </motion.div>
-      <span className="scene-edition">
-        THE AFTERHOURS COLLECTION
-        <br />
-        <b>FOUR DECKS. NO SMALL TALK.</b>
-      </span>
       <span className="scene-note">
         <CornerDownLeft size={30} strokeWidth={1.25} /> a little curious? flip
         it.

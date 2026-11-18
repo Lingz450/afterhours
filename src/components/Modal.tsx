@@ -35,9 +35,6 @@ export function Modal({
             <X size={16} />
           </DialogClose>
           <DialogHeader>
-            <span className="eyebrow modal-eyebrow">
-              A GOOD NIGHT STARTS HERE
-            </span>
             <DialogTitle className="modal-title">{title}</DialogTitle>
             <DialogDescription className="modal-description">
               {description}
