@@ -10,6 +10,8 @@ Created and verified on 18 November 2026 with the user's explicit choice of a se
 
 The checked-in migration has been applied to the development branch. The `main` branch and unrelated application projects are unchanged. `neon-project.json` records non-secret identifiers. Connection credentials live only in git-ignored `.env`.
 
+Account release update: migrations 001–006 are now applied to both development and production. Neon Auth is enabled on each branch. The app uses verified account profiles for every playable room; the older anonymous browser/profile records described below are legacy storage and cannot add a game member. The guest room endpoint returns 410 and anonymous Socket.IO is unmounted. See [ONLINE-SETUP.md](../ONLINE-SETUP.md) for current production configuration and verification.
+
 ## Live features
 
 - Profile creation and updates, with name, bio, avatar, and colour.
@@ -33,4 +35,4 @@ Migrations use `DIRECT_DATABASE_URL`; application requests use pooled `DATABASE_
 
 `npm test` includes Neon integration tests when `/api/health` reports the database is connected. They check profile round-trips, identity isolation, history ownership, field validation, and origin checks. The development branch contains clearly named QA profiles created by those checks.
 
-Row-level security is enabled on application tables with no public browser policies. The current server connection is a privileged project role and the server performs authorization; introduce a narrower runtime role and fully designed policies before public production deployment. Do not expose this connection through a browser-facing Data API.
+Row-level security is enabled on application tables with no public browser policies. Production requests use the restricted `afterhours_runtime` role; the server validates account identity and membership. This role has only the Auth user columns needed for verification and ban checks. Administrative direct connections are reserved for migrations. Do not expose either connection through a browser-facing Data API.

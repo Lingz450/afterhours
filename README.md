@@ -4,7 +4,7 @@
 
 Four adult party games, 1,620 original cards, private account rooms, shared reveals, profiles, text, and voice notes. Built with React, TypeScript, Vite, Motion, Radix, and Neon PostgreSQL/Auth.
 
-**Development release:** this branch adds account-only play, redesigned account screens, and flame cards. Production Auth setup and migrations remain outstanding. The public site still runs the earlier release. See [ONLINE-SETUP.md](ONLINE-SETUP.md).
+**Live for private testing:** account-only play, redesigned account screens, and flame cards are deployed. Production Neon Auth, trusted origins, migrations, and Vercel configuration are connected. The shared Neon email sender is being used for the user-approved private test; real inbox delivery still needs an owned-account check. See [ONLINE-SETUP.md](ONLINE-SETUP.md).
 
 ![Actual account screen and flame cards](public/account-preview.png)
 
@@ -49,7 +49,7 @@ The editorial landing uses ink, ivory, copper, and locally bundled Manrope, DM S
 
 Account screens cover sign-in, signup, email verification, password recovery, and profile onboarding. Wide screens pair compact forms with layered card artwork. Phones prioritize the form and password visibility controls. Original SVG flame borders give each deck different geometry and colour: amber, violet, lime, or pink/blue. Edge artwork stays narrow on landscape cards. Slow movement pauses offscreen and stops for reduced motion. Modal openings settle over 680 ms; clipped scroll areas use themed scrollbars and neutral focus.
 
-Neon project `Afterhours` (`flat-surf-43828380`) is in AWS Frankfurt. Development uses `br-polished-resonance-b9xf2blz`; production uses `br-empty-leaf-b90n9e7k`. Unrelated projects and original main are unchanged. Migrations 001–006 are applied to development. Migration connections are administrative; deployed requests use a restricted runtime role.
+Neon project `Afterhours` (`flat-surf-43828380`) is in AWS Frankfurt. Development uses `br-polished-resonance-b9xf2blz`; production uses `br-empty-leaf-b90n9e7k`. Unrelated projects and original main are unchanged. Migrations 001–006 are applied to both branches. Migration connections are administrative; deployed requests use a restricted runtime role.
 
 The official Neon Auth proxy issues HttpOnly cookies through Express. Account APIs validate signed JWTs and stored verification/ban status. [ONLINE-SETUP.md](ONLINE-SETUP.md) covers configuration, runtime grants, fixtures, and pending production setup. Configure production variables from `.env.example` and deploy the merged commit through the authenticated Vercel CLI. The Git integration still needs repository access for automatic deployment.
 
@@ -62,8 +62,8 @@ npm test
 npm audit --omit=dev
 ```
 
-Checks cover catalogue uniqueness, exhaustion, game rules, account validation, keyboard access, membership, private picks, profile persistence, reconnect, text, recorded voice, responsive layouts, and accessibility. Shared-phone UI checks were replaced when that flow was retired. Production dependencies report zero vulnerabilities. The Impeccable source detector returned no mechanical findings; it is not a universal AI-content classifier.
+All 34 local checks passed with private development fixtures enabled. All 17 live UI and unauthenticated-access checks passed after deployment. These cover catalogue uniqueness, exhaustion, game rules, account validation, keyboard access, membership, private picks, profile persistence, reconnect, text, recorded voice, responsive layouts, and accessibility. Shared-phone UI checks were replaced when that flow was retired. Production dependencies report zero vulnerabilities. The Impeccable source detector returned no mechanical findings; it is not a universal AI-content classifier.
 
-Private integration checks use ignored `AFTERHOURS_ONLINE_FIXTURES` or `.env.online-fixtures.local`. Reserved test accounts were verified by a development-only seed, without an application bypass. CI skips these tests without fixtures. Real inbox delivery, physical mobile devices, and production account rollout remain unverified. Browser audio checks use a fake microphone. `AFTERHOURS_TEST_URL` selects an existing server.
+Private integration checks use ignored `AFTERHOURS_ONLINE_FIXTURES` or `.env.online-fixtures.local`. Reserved test accounts were verified by a development-only seed, without an application bypass, and were not copied to production. CI skips these tests without fixtures. Real inbox delivery, physical mobile devices, and a two-account production session remain unverified. Browser audio checks use a fake microphone. `AFTERHOURS_TEST_URL` selects an existing server.
 
 [LANDING-RESEARCH.md](LANDING-RESEARCH.md), [DESIGN-AUDIT.md](DESIGN-AUDIT.md), and [RESEARCH.md](RESEARCH.md) record provenance and review limits. Published question lists and commercial card decks were not copied.

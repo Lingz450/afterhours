@@ -1,6 +1,6 @@
-# Account rooms — development handoff
+# Account rooms — operations and testing
 
-The `feature/verified-online` branch implements account rooms and the redesigned account screens and flame cards. The public Vercel site is still on the previously merged release. Development uses Neon branch `br-polished-resonance-b9xf2blz`; production is the separate `br-empty-leaf-b90n9e7k` branch.
+Account rooms, redesigned account screens, and flame cards are merged through PR #6 and deployed at https://afterhours-five-rose.vercel.app for private testing. The runtime release is merge commit `29e90c5d294d879d43944f95d07a544dee9da11b`. Development uses Neon branch `br-polished-resonance-b9xf2blz`; production is the separate `br-empty-leaf-b90n9e7k` branch.
 
 ## Local configuration
 
@@ -25,19 +25,18 @@ Run `npm run db:migrate` and `npm run db:seed`. Migrations 003–006 add account
 
 After retiring nickname entry, all 34 current local tests passed with the private fixtures enabled. This includes rejecting invented player data and the retired guest endpoint, authenticated profile persistence, two-browser answers, text, voice playback, and account/settings layouts at phone and tablet sizes.
 
-Development migrations 001–006 are applied. The prior 37-test suite passed with private account fixtures enabled before the nickname flow was retired. Current tests replace those historical shared-phone UI flows with account-only entry and legacy-route rejection checks. Private integrations cover signed-in browsers sharing choices, reconnecting, exchanging text, playing recorded voice, and persisting profile edits. A separate API exercise covered all four games, invalid JWTs/invites, non-host controls, hidden picks, no-repeat draws, stale rounds, private voice, and closed-room denial.
+Development and production migrations 001–006 are applied, and the production runtime role's Auth grants were checked without reading user data. The prior 37-test suite passed with private account fixtures enabled before the nickname flow was retired. Current tests replace those historical shared-phone UI flows with account-only entry and legacy-route rejection checks. Private integrations cover signed-in browsers sharing choices, reconnecting, exchanging text, playing recorded voice, and persisting profile edits. A separate API exercise covered all four games, invalid JWTs/invites, non-host controls, hidden picks, no-repeat draws, stale rounds, private voice, and closed-room denial.
 
 Sign-in, setup, and waiting screens were audited at 320, 390, 768 and 1440px with no JavaScript errors, horizontal overflow, or serious/critical axe WCAG A/AA findings. The account UI tests additionally exercise signup validation, password visibility, keyboard mode switching, recovery navigation, and reduced-motion flame behavior. Browser audio tests use a fake microphone. Physical phones and real inbox delivery remain unverified.
 
-Fixtures live in ignored `.env.online-fixtures.local`, or the ignored path given by `AFTERHOURS_ONLINE_FIXTURES`. They use reserved `@example.invalid` addresses and a development-only verification seed. The application contains no test verification bypass. Normal CI skips the two private account integration tests when fixtures are absent. Never copy fixtures to production or commit their credentials.
+Fixtures live in ignored `.env.online-fixtures.local`, or the ignored path given by `AFTERHOURS_ONLINE_FIXTURES`. They use reserved `@example.invalid` addresses and a development-only verification seed. The application contains no test verification bypass. Normal CI skips the three private account integration tests when fixtures are absent. Never copy fixtures to production or commit their credentials.
 
-## Before production activation
+## Production release — 18 November 2026
 
-1. Restore access to Neon management, enable Auth on the production branch, and configure required email verification and exact production origins.
-2. Use the shared Neon sender only for the user-approved private test. Connect a production email sender before broad release; verify signup, verification-code delivery, recovery, and sign-in using an owned inbox.
-3. Apply migrations 003–006 on the production branch with the direct connection. Verify runtime grants and isolation; keep the administrative connection out of Vercel.
-4. Configure production `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `VITE_NEON_AUTH_URL`, restricted `DATABASE_URL`, and `CRON_SECRET`. Preview deployments must use separate development configuration and exact trusted origins.
-5. Merge only after production is ready, then deploy the merged commit through the authenticated Vercel CLI. The private Git integration still needs repository access for automatic deployment.
-6. Smoke-test verified sign-in and an actual invitation between two accounts on the public URL. Do not describe the remote feature as released before these checks pass.
+Production Auth was enabled through the user's normal Chrome. Required email verification uses verification codes, password resets revoke sessions, and the exact trusted origin is `https://afterhours-five-rose.vercel.app`. Localhost is disabled for this production Auth branch. The shared sender remains `auth@mail.myneon.app`, as selected for private testing.
 
-Neon management's saved login expired during setup. The user reported reconnecting, but management tools have not become available in this session. Local implementation and development verification do not depend on that management connection.
+Vercel has production `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `VITE_NEON_AUTH_URL`, restricted `DATABASE_URL`, and `CRON_SECRET`. The administrative connection is not deployed. Production JWT discovery, the same-origin session proxy, and database health were checked. An unknown account's sign-in returned 401; an anonymous account-room request returned 401; the retired guest endpoint returned 410.
+
+Deployment `dpl_94HS33xwmdjSn33ZbtNqLDjbLxvH` is Ready, serves the public alias, and runs its API in Frankfurt. PR and merged-main GitHub checks passed. All 17 live account/landing/settings/responsive/unauthenticated-access checks passed. The live account screen and new entry flow were also observed in the user's normal Chrome. No QA Auth users were seeded in production.
+
+Before broad release, connect a custom email sender and check signup, actual code delivery, recovery, and an invitation between two owned accounts on the public URL. These inbox-dependent checks remain outstanding; current access is a private test. Preview deployments should continue using separate development configuration and exact trusted origins. The private Git integration still needs repository access before automatic deployments work.
