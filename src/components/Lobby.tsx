@@ -509,7 +509,7 @@ export function Lobby({
         <button className="finale-shelf" onClick={onShelf}>
           <Bookmark size={15} />
           {favoritesCount
-            ? `${favoritesCount} cards worth keeping`
+            ? `${favoritesCount} ${favoritesCount === 1 ? "card" : "cards"} worth keeping`
             : "Got an inside joke? Make it a card."}
           <Plus size={14} />
         </button>
