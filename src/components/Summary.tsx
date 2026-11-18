@@ -26,9 +26,6 @@ export function Summary({
           <Star />
           <CheckCheck size={48} />
         </div>
-        <span className="eyebrow">
-          {session.exhausted ? "NO RERUNS HERE" : "SAME PEOPLE. NEW STORIES."}
-        </span>
         {session.exhausted ? (
           <h1>
             That deck’s

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, CheckCheck, ChevronRight } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import { avatarColors, type PlayerProfile } from "../lib/profile";
 import { Modal } from "./Modal";
 
@@ -121,10 +121,6 @@ export function ProfileSettings({
           <div>
             <strong>{draft.name.trim() || "Your alter ego"}</strong>
             <p>{draft.bio.trim() || "Good company. Excellent stories."}</p>
-            <span>
-              <CheckCheck size={12} />
-              THIS IS HOW YOUR ROOM SEES YOU
-            </span>
           </div>
         </div>
         <label className="profile-field" htmlFor="profile-name">

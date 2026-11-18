@@ -26,3 +26,7 @@ Local production compilation and lint passed. Browser review at 320, 390, 768 an
 The test suite also exercises keyboard card flipping, changing sample questions/categories, starting a game, profiles, room isolation, voice-note delivery, and five phone/tablet gameplay/chat viewports. See the release PR and CI run for the final test results. The runtime backend and prompt catalog are unchanged by this landing redesign.
 
 Reference provenance and access limitations are recorded in [LANDING-RESEARCH.md](LANDING-RESEARCH.md).
+
+## Header follow-up
+
+At the user's request, the remaining decorative top/bottom slogan strips, collection ticker, card slogans, generic modal kicker, profile caption and summary kicker were removed. The header now separates game navigation, a clear play action, profile access and a compact responsive menu. Existing React Bits Magnet adds restrained pointer response, with Motion handling the shared navigation underline. Menu focus, Escape dismissal, both play entry points, responsive bounds and reduced-motion behavior are covered by browser checks. Four viewport reviews found no serious/critical axe violations or horizontal overflow; the manual detector scan returned zero findings.

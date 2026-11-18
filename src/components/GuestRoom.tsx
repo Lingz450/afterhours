@@ -56,7 +56,6 @@ export function GuestRoom({
         </header>
         {!room.name ? (
           <section className="guest-join">
-            <span className="eyebrow">THERE’S A CHAIR FOR YOU</span>
             <h1>Come on in.</h1>
             <p>
               Pick a name. Follow the host’s cards.

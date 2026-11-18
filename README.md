@@ -78,6 +78,8 @@ The landing page pairs ink black and warm ivory with copper, muted plum and sage
 
 Seven React Bits components are vendored with licenses; five are from the requested micro-interaction catalogue. Motion powers page and room transitions. shadcn/Radix supplies accessible dialogs and switches. [DESIGN-AUDIT.md](DESIGN-AUDIT.md) records the installed design-review tools, manual refinements, and the limits of the automated scan.
 
+The floating header uses React Bits Magnet on the logo and play button, a Motion navigation underline, and a softly animated Radix menu. Navigation, saved cards, sound, and settings remain accessible on small screens. Decorative slogan strips and generic modal kickers have been removed across the landing page, cards, profile and summary surfaces. Functional labels, game instructions, and age/room information remain.
+
 Dialog openings settle over 680 ms, with a gradually faded backdrop and staggered rule content. Closing, menus, cards, and chat use matching gentle timings. Device reduced-motion settings suppress these effects. Form scroll areas sit inside clipped rounded frames with a light inset scrollbar; the close control scrolls with the header. Edges and keyboard focus use neutral colours rather than purple outlines.
 
 ## Checks

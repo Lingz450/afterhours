@@ -91,7 +91,8 @@ test("switch thumbs remain inside their tracks in both states; dialog opening is
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Open menu", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
   const dialog = page.getByRole("dialog");
   const duration = await dialog.evaluate((el) =>
     parseFloat(getComputedStyle(el).animationDuration),
@@ -376,7 +377,8 @@ test("chat opens as a contained mobile sheet with accessible controls", async ({
 test("reduced motion suppresses long modal animations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Open menu", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Settings", exact: true }).click();
   expect(
     await page
       .getByRole("dialog")
