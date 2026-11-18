@@ -1,5 +1,7 @@
 # Afterhours
 
+[Play Afterhours](https://afterhours-five-rose.vercel.app) · [Private GitHub repository](https://github.com/Lingz450/afterhours)
+
 A working adult party-card game built with React and TypeScript. Four decks, 1,620 original cards, player profiles, soft motion, shared-device voting, Neon persistence, and integrated text and voice-note chat.
 
 ![Actual Afterhours desktop preview](public/preview.png)
@@ -77,6 +79,8 @@ Warm charcoal, cream, citrus, terracotta, lavender, and rose. Manrope and DM San
 Dialog openings settle over 680 ms, with a gradually faded backdrop and staggered rule content. Closing, menus, cards, and chat use matching gentle timings. Device reduced-motion settings suppress these effects. Form scroll areas sit inside clipped rounded frames with a light inset scrollbar; the close control scrolls with the header. Edges and keyboard focus use neutral colours rather than purple outlines.
 
 ## Checks
+
+Release verification: all 32 local checks and all eight live-site checks passed on 18 November 2026. Live checks covered profile persistence, five phone/tablet viewport sizes, room authorization/isolation, and two-browser text and recorded voice playback. The launch PR and merged main CI runs passed. Production dependency audit: zero vulnerabilities.
 
 ```sh
 npm run lint
