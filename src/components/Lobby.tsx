@@ -1,7 +1,7 @@
-import { useRef, useState, type CSSProperties } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useState, type CSSProperties } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowDown,
+  Globe,
   ArrowRight,
   ArrowUpRight,
   Bookmark,
@@ -20,6 +20,7 @@ import type { Session } from "../lib/game";
 import Magnet from "./reactbits/Magnet";
 import { BrandMark } from "./BrandMark";
 import { CardScene, DeckInsignia, PrintedCard } from "./LandingCards";
+import { FlameFrame } from "./FlameFrame";
 
 export function Logo({ onClick }: { onClick: () => void }) {
   return (
@@ -99,6 +100,7 @@ function QuestionPreview() {
         </span>
       </motion.div>
       <div className={`question-preview question-${kind}`}>
+        <FlameFrame game={kind} />
         <div className="question-preview-top">
           <span>afterhours.</span>
           <span>
@@ -151,6 +153,7 @@ function RoomStory() {
       <div className="room-story-visual" aria-hidden="true">
         <div className="chat-visual-orbit" />
         <div className="chat-visual-card">
+          <FlameFrame game="truth" />
           <span>THE TRUTH</span>
           <p>
             So… who made
@@ -223,7 +226,7 @@ function RoomStory() {
           </li>
         </ul>
         <span className="room-story-note">
-          The host deals. Shared-device votes stay on the host’s phone.
+          Online players sign in and pick from their own devices.
         </span>
       </div>
     </section>
@@ -232,6 +235,7 @@ function RoomStory() {
 
 export function Lobby({
   onStart,
+  onOnline,
   onHelp,
   onShelf,
   session,
@@ -239,6 +243,7 @@ export function Lobby({
   favoritesCount,
 }: {
   onStart: (mode: Mode) => void;
+  onOnline: () => void;
   onHelp: () => void;
   onShelf: () => void;
   session: Session | null;
@@ -246,13 +251,6 @@ export function Lobby({
   favoritesCount: number;
 }) {
   const [filter, setFilter] = useState("all");
-  const grid = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
-  const peek = () =>
-    grid.current?.scrollIntoView({
-      behavior: reduced ? "instant" : "smooth",
-      block: "start",
-    });
   return (
     <main id="main" className="landing-main">
       {session && !session.finished && (
@@ -306,9 +304,9 @@ export function Lobby({
                     </span>
                   </button>
                 </Magnet>
-                <button className="landing-peek" onClick={peek}>
-                  Explore the decks
-                  <ArrowDown size={15} />
+                <button className="landing-peek" onClick={onOnline}>
+                  Play online
+                  <Globe size={15} />
                 </button>
               </div>
               <div className="hero-assurance">
@@ -320,7 +318,7 @@ export function Lobby({
                 <span>
                   Your people. Your pace.
                   <br />
-                  <b>2–12 players · No sign-up</b>
+                  <b>2–12 players · Verified accounts</b>
                 </span>
               </div>
             </motion.div>
@@ -328,11 +326,7 @@ export function Lobby({
           <CardScene />
         </div>
       </section>
-      <section
-        className="collection-section"
-        ref={grid}
-        aria-labelledby="decks-heading"
-      >
+      <section className="collection-section" aria-labelledby="decks-heading">
         <div className="collection-heading">
           <div>
             <h2 id="decks-heading">

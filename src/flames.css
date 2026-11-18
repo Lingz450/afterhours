@@ -1,0 +1,207 @@
+.flame-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  border-radius: inherit;
+  pointer-events: none;
+  isolation: isolate;
+  overflow: hidden;
+}
+.flame-outline {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  border-radius: inherit;
+}
+.flame-outline rect {
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+}
+.flame-side {
+  position: absolute;
+  overflow: visible;
+}
+.flame-side-0,
+.flame-side-1 {
+  width: 22px;
+  height: 80px;
+}
+.flame-side-0 {
+  left: 1px;
+  top: 54%;
+}
+.flame-side-1 {
+  right: 1px;
+  top: 15%;
+}
+.flame-side-2,
+.flame-side-3 {
+  width: 90px;
+  height: 22px;
+}
+.flame-side-2 {
+  left: 16%;
+  bottom: 1px;
+}
+.flame-side-3 {
+  right: 16%;
+  top: 1px;
+}
+.flame-edge-base {
+  stroke-width: 0.7px;
+  opacity: 0.7;
+}
+.flame-edge-soft {
+  stroke-width: 4px;
+  opacity: 0.55;
+  filter: blur(5px);
+}
+.flame-edge-runner {
+  stroke-width: 1.7px;
+  stroke-dasharray: 16 34;
+  animation: flame-travel 12s linear infinite;
+  filter: drop-shadow(0 1px 4px var(--flame-primary));
+}
+.flame-wisp {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flame-breathe 5s ease-in-out infinite alternate;
+  opacity: 0.75;
+}
+.flame-wisp-glow {
+  stroke-width: 4px;
+  opacity: 0.75;
+  filter: blur(2px);
+}
+.flame-wisp-1 {
+  animation-delay: -1.5s;
+  animation-duration: 6.5s;
+}
+.flame-wisp-2 {
+  animation-delay: -3s;
+  animation-duration: 7s;
+}
+.flame-wisp-3 {
+  animation-delay: -4.5s;
+  animation-duration: 6s;
+}
+.flame-never .flame-edge-runner {
+  animation-direction: reverse;
+  animation-duration: 17s;
+  stroke-dasharray: 8 17;
+}
+.flame-likely .flame-edge-runner {
+  animation-duration: 10s;
+  stroke-dasharray: 3 7 15 25;
+}
+.flame-rather .flame-edge-runner {
+  animation-duration: 15s;
+  stroke-dasharray: 24 26;
+}
+.flame-ember {
+  animation: flame-ember 7s ease-in-out infinite;
+}
+.ember-two {
+  animation-delay: -3.5s;
+}
+.flame-frame[data-active="false"] * {
+  animation-play-state: paused;
+}
+.printed-card {
+  isolation: isolate;
+}
+.printed-card .flame-frame {
+  opacity: 0.95;
+}
+.printed-card::after {
+  z-index: 4;
+}
+.printed-card .printed-name,
+.printed-card .printed-top,
+.printed-card .printed-foot {
+  position: relative;
+  z-index: 9;
+}
+.question-preview {
+  isolation: isolate;
+}
+.question-preview-content,
+.question-preview-top,
+.question-preview-bottom {
+  position: relative;
+  z-index: 9;
+}
+.online-prompt {
+  position: relative;
+  isolation: isolate;
+}
+.online-prompt > :not(.flame-frame) {
+  position: relative;
+  z-index: 9;
+}
+.playing-card-wrap {
+  position: relative;
+  isolation: isolate;
+}
+.playing-card-wrap > .flame-frame {
+  border-radius: 24px;
+}
+.vote-question {
+  position: relative;
+}
+.shelf-card,
+.ballot-panel,
+.results-panel {
+  position: relative;
+  isolation: isolate;
+}
+.shelf-card > :not(.flame-frame),
+.ballot-panel > :not(.flame-frame),
+.results-panel > :not(.flame-frame) {
+  position: relative;
+  z-index: 9;
+}
+.shelf-card > .flame-frame {
+  opacity: 0.55;
+}
+@keyframes flame-travel {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes flame-breathe {
+  from {
+    opacity: 0.45;
+    transform: scale(0.88) translateY(2px);
+  }
+  to {
+    opacity: 0.95;
+    transform: scale(1.07) translateY(-2px);
+  }
+}
+@keyframes flame-ember {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateY(4px);
+  }
+  45% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flame-frame * {
+    animation: none !important;
+  }
+  .flame-edge-runner {
+    stroke-dasharray: none;
+    opacity: 0.65;
+  }
+  .flame-wisp {
+    opacity: 0.6;
+  }
+}

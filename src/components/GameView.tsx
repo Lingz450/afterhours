@@ -1,3 +1,4 @@
+import { FlameFrame } from "./FlameFrame";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -178,6 +179,7 @@ export function GameView({
           >
             {ballot.phase === "handoff" || ballot.phase === "choose" ? (
               <section className="ballot-panel">
+                <FlameFrame game={game.id} />
                 {ballot.phase === "handoff" ? (
                   <>
                     <span className="eyebrow">KEEP YOUR PICK TO YOURSELF</span>
@@ -241,6 +243,7 @@ export function GameView({
               </section>
             ) : ballot.phase === "results" ? (
               <section className="results-panel">
+                <FlameFrame game={game.id} />
                 <span className="eyebrow">THE ROOM HAS SPOKEN</span>
                 <h2>
                   {!tally.length
@@ -327,6 +330,7 @@ export function GameView({
                   </section>
                 ) : (
                   <div className="playing-card-wrap">
+                    <FlameFrame game={game.id} />
                     <FlipCard
                       key={prompt?.id ?? session.round}
                       className="playing-card"

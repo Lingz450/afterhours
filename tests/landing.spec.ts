@@ -29,6 +29,6 @@ test("landing preview changes cards and categories, and the hero card works with
   await expect(preview).toContainText("Never have I ever");
   await page.getByRole("button", { name: "Deal us in", exact: true }).click();
   await expect(
-    page.getByRole("dialog", { name: "Who's coming over?", exact: true }),
+    page.getByRole("heading", { name: "Welcome back." }),
   ).toBeVisible();
 });

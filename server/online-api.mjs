@@ -1,0 +1,580 @@
+import { randomBytes, randomUUID, createHash } from "node:crypto";
+import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
+
+const uuid = (v) => typeof v === "string" && /^[a-f0-9-]{36}$/i.test(v);
+const hash = (v) => createHash("sha256").update(v).digest("hex");
+const modes = ["truth", "never", "likely", "rather", "mix"];
+const heats = ["chill", "bold", "afterdark"];
+const present = (p) => ({
+  id: p.id,
+  name: p.display_name,
+  avatar: p.avatar,
+  color: p.color,
+  bio: p.bio,
+});
+const validProfile = (p) =>
+  p &&
+  typeof p.name === "string" &&
+  p.name.trim().length > 0 &&
+  p.name.length <= 20 &&
+  typeof p.bio === "string" &&
+  p.bio.length <= 120 &&
+  Number.isInteger(p.avatar) &&
+  p.avatar >= 0 &&
+  p.avatar <= 5 &&
+  Number.isInteger(p.color) &&
+  p.color >= 0 &&
+  p.color <= 5;
+const audioMimes = new Set([
+  "audio/webm",
+  "audio/webm;codecs=opus",
+  "audio/ogg",
+  "audio/ogg;codecs=opus",
+  "audio/mp4",
+]);
+
+export function projectChoices(room, members, answers, you) {
+  const expected =
+    room.current_game === "truth"
+      ? [members[room.turn_index % members.length]?.id]
+      : members.map((m) => m.id);
+  const complete =
+    Boolean(room.current_card) &&
+    expected.length > 0 &&
+    expected.every((id) => answers.some((a) => a.profile_id === id));
+  return {
+    complete,
+    responded: answers.map((a) => a.profile_id),
+    yourAnswer: answers.find((a) => a.profile_id === you)?.answer ?? null,
+    choices: complete
+      ? answers.map((a) => ({ id: a.profile_id, answer: a.answer }))
+      : [],
+  };
+}
+
+export function validateOnlineAnswer(game, value, members) {
+  if (value?.type === "pass") return { type: "pass" };
+  if (
+    game === "truth" &&
+    value?.type === "done" &&
+    (value.text === undefined ||
+      (typeof value.text === "string" && value.text.length <= 500))
+  )
+    return { type: "done", text: value.text?.trim() ?? "" };
+  if (game === "never" && ["have", "never"].includes(value?.value))
+    return { type: "choice", value: value.value };
+  if (game === "rather" && [0, 1].includes(value?.value))
+    return { type: "choice", value: value.value };
+  if (game === "likely" && members.some((m) => m.id === value?.value))
+    return { type: "choice", value: value.value };
+  throw fail("Choose one of the options on this card.");
+}
+
+async function membersFor(c, id) {
+  return (
+    await c.query(
+      `SELECT p.id,p.display_name AS name,p.avatar,p.color,p.bio,m.seat,
+    m.seen_at>now()-interval '25 seconds' AS online,
+    m.typing_at>now()-interval '3 seconds' AS typing
+    FROM afterhours.online_members m JOIN afterhours.profiles p ON p.id=m.profile_id
+    WHERE m.room_id=$1 AND m.active ORDER BY m.seat`,
+      [id],
+    )
+  ).rows;
+}
+async function draw(c, room, members, kind) {
+  // Serialize history reads across rooms that share an account. Sorting keeps
+  // overlapping groups from taking these locks in different orders.
+  await c.query(
+    "SELECT id FROM afterhours.profiles WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",
+    [members.map((member) => member.id)],
+  );
+  const row = (
+    await c.query(
+      `SELECT id,kind,prompt,option_a,option_b FROM afterhours.cards
+    WHERE owner_profile_id IS NULL AND kind=$1 AND intensity=$2 AND (NOT deep OR $3)
+    AND (NOT adult OR $2='afterdark') AND NOT(id=ANY($4::text[]))
+    AND NOT EXISTS(SELECT 1 FROM afterhours.played_cards h WHERE h.card_id=cards.id AND h.profile_id=ANY($5::uuid[]))
+    ORDER BY CASE WHEN $2='afterdark' THEN adult ELSE false END DESC,random() LIMIT 1`,
+      [
+        kind,
+        room.intensity,
+        room.deep,
+        room.used_cards,
+        members.map((m) => m.id),
+      ],
+    )
+  ).rows[0];
+  if (!row) return null;
+  room.used_cards.push(row.id);
+  room.current_card = {
+    id: row.id,
+    kind: row.kind,
+    text: row.prompt,
+    ...(row.option_a ? { options: [row.option_a, row.option_b] } : {}),
+  };
+  await c.query(
+    `INSERT INTO afterhours.played_cards(profile_id,card_id) SELECT unnest($1::uuid[]),$2 ON CONFLICT DO NOTHING`,
+    [members.map((m) => m.id), row.id],
+  );
+  return room.current_card;
+}
+async function beginRound(c, room, members) {
+  room.current_card = null;
+  const available = [
+    "truth",
+    "never",
+    ...(members.length >= 3 ? ["likely"] : []),
+    "rather",
+  ];
+  room.current_game =
+    room.mode === "mix"
+      ? available[(room.round_number - 1) % available.length]
+      : room.mode;
+  if (room.current_game === "truth") return;
+  if (!(await draw(c, room, members, room.current_game))) {
+    room.status = "finished";
+    room.exhausted = true;
+  }
+}
+async function saveRoom(c, r) {
+  await c.query(
+    `UPDATE afterhours.online_rooms SET status=$2,round_number=$3,turn_index=$4,current_game=$5,
+    current_card=$6,used_cards=$7,exhausted=$8,touched_at=now() WHERE id=$1`,
+    [
+      r.id,
+      r.status,
+      r.round_number,
+      r.turn_index,
+      r.current_game,
+      r.current_card,
+      r.used_cards,
+      r.exhausted,
+    ],
+  );
+}
+async function snapshot(c, room, you) {
+  const members = await membersFor(c, room.id);
+  const answers = (
+    await c.query(
+      "SELECT profile_id,answer FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
+      [room.id, room.round_number],
+    )
+  ).rows;
+  const result = projectChoices(room, members, answers, you);
+  const messages = (
+    await c.query(
+      "SELECT metadata FROM afterhours.online_messages WHERE room_id=$1 ORDER BY created_at,id",
+      [room.id],
+    )
+  ).rows.map((r) => r.metadata);
+  return {
+    id: room.id,
+    revision: Number(room.revision ?? 0),
+    hostId: room.host_profile_id,
+    you,
+    members,
+    mode: room.mode,
+    heat: room.intensity,
+    deep: room.deep,
+    rounds: room.max_rounds,
+    round: room.round_number,
+    game: room.current_game ?? room.mode,
+    phase:
+      room.status === "waiting"
+        ? "waiting"
+        : room.status === "closed"
+          ? "closed"
+          : room.status === "finished"
+            ? "finished"
+            : !room.current_card
+              ? "choose"
+              : result.complete
+                ? "reveal"
+                : "answer",
+    turnId: members[room.turn_index % members.length]?.id ?? null,
+    prompt: room.current_card,
+    exhausted: room.exhausted,
+    ...result,
+    messages,
+    typing: members.filter((m) => m.typing && m.id !== you),
+  };
+}
+
+export function attachOnlineApi(
+  router,
+  pool,
+  { authenticate = verifiedIdentity } = {},
+) {
+  const handle = (fn) => async (req, res) => {
+    let c;
+    try {
+      if (!pool) throw fail("Online rooms are not configured yet.", 503);
+      const user = await authenticate(req, pool);
+      c = await pool.connect();
+      await c.query("BEGIN");
+      const result = await fn(req, c, user);
+      await c.query("COMMIT");
+      if (result?.audio) {
+        res.type(result.mime ?? "application/octet-stream");
+        return res.send(result.audio);
+      }
+      res.json({ ok: true, ...result });
+    } catch (e) {
+      if (c) await c.query("ROLLBACK").catch(() => {});
+      res.status(e.status ?? 503).json({
+        ok: false,
+        error: e.status ? e.message : "The room is taking a moment. Try again.",
+      });
+    } finally {
+      c?.release();
+    }
+  };
+  router.get(
+    "/api/online/account",
+    handle(async (_req, c, user) => {
+      const p = (
+        await c.query(
+          "SELECT * FROM afterhours.profiles WHERE auth_user_id=$1",
+          [user.id],
+        )
+      ).rows[0];
+      return {
+        profile: p ? present(p) : null,
+        adultConfirmed: Boolean(p?.adult_confirmed_at),
+      };
+    }),
+  );
+  router.post(
+    "/api/online/account",
+    handle(async (req, c, user) => {
+      const input = req.body;
+      if (!validProfile(input))
+        throw fail("Choose a name up to 20 characters and a short bio.");
+      const previous = (
+        await c.query(
+          "SELECT * FROM afterhours.profiles WHERE auth_user_id=$1 FOR UPDATE",
+          [user.id],
+        )
+      ).rows[0];
+      if (!previous?.adult_confirmed_at && input.adultConfirmed !== true)
+        throw fail("Confirm you are 18 or older before playing online.");
+      const p = (
+        await c.query(
+          `INSERT INTO afterhours.profiles(auth_user_id,display_name,bio,avatar,color,adult_confirmed_at)
+      VALUES($1,$2,$3,$4,$5,now()) ON CONFLICT(auth_user_id) DO UPDATE SET display_name=$2,bio=$3,avatar=$4,color=$5,updated_at=now(),adult_confirmed_at=coalesce(profiles.adult_confirmed_at,now()) RETURNING *`,
+          [
+            user.id,
+            input.name.trim(),
+            input.bio.trim(),
+            input.avatar,
+            input.color,
+          ],
+        )
+      ).rows[0];
+      return { profile: present(p), adultConfirmed: true };
+    }),
+  );
+  router.post(
+    "/api/online/room",
+    handle(async (req, c, user) => {
+      const b = req.body ?? {};
+      const me = (
+        await c.query(
+          "SELECT * FROM afterhours.profiles WHERE auth_user_id=$1",
+          [user.id],
+        )
+      ).rows[0];
+      if (!me?.adult_confirmed_at)
+        throw fail("Finish setting up your verified profile first.", 403);
+      if (b.action === "create") {
+        const config = b.input ?? {};
+        if (
+          !modes.includes(config.mode) ||
+          !heats.includes(config.heat) ||
+          ![8, 16, 24].includes(config.rounds) ||
+          typeof config.deep !== "boolean"
+        )
+          throw fail("Choose a game, mood and number of rounds.");
+        await c.query(
+          "SELECT id FROM afterhours.profiles WHERE id=$1 FOR UPDATE",
+          [me.id],
+        );
+        const count = (
+          await c.query(
+            "SELECT count(*)::int AS n FROM afterhours.online_rooms WHERE host_profile_id=$1 AND expires_at>now() AND status<>'closed'",
+            [me.id],
+          )
+        ).rows[0].n;
+        if (count >= 10)
+          throw fail(
+            "You already have several rooms open. Close one before making another.",
+            429,
+          );
+        const token = randomBytes(24).toString("base64url");
+        const room = (
+          await c.query(
+            `INSERT INTO afterhours.online_rooms(host_profile_id,invite_hash,mode,intensity,deep,max_rounds) VALUES($1,$2,$3,$4,$5,$6) RETURNING *`,
+            [
+              me.id,
+              hash(token),
+              config.mode,
+              config.heat,
+              config.deep,
+              config.rounds,
+            ],
+          )
+        ).rows[0];
+        await c.query(
+          "INSERT INTO afterhours.online_members(room_id,profile_id,seat) VALUES($1,$2,0)",
+          [room.id, me.id],
+        );
+        return { room: await snapshot(c, room, me.id), invite: token };
+      }
+      if (!uuid(b.roomId)) throw fail("This invitation is not valid.");
+      const room = (
+        await c.query(
+          "SELECT * FROM afterhours.online_rooms WHERE id=$1 FOR UPDATE",
+          [b.roomId],
+        )
+      ).rows[0];
+      if (
+        !room ||
+        room.status === "closed" ||
+        new Date(room.expires_at) < new Date() ||
+        Date.now() - new Date(room.touched_at).getTime() > 1800000
+      )
+        throw fail(
+          "This room has closed. Ask your friend for a new invitation.",
+          404,
+        );
+      let membership = (
+        await c.query(
+          "SELECT * FROM afterhours.online_members WHERE room_id=$1 AND profile_id=$2",
+          [room.id, me.id],
+        )
+      ).rows[0];
+      if (b.action === "join" && !membership?.active) {
+        if (room.status !== "waiting")
+          throw fail(
+            "This game has started. Join your friend’s next room.",
+            409,
+          );
+        if (typeof b.invite !== "string" || hash(b.invite) !== room.invite_hash)
+          throw fail("You need an invitation to join this room.", 403);
+        const seats = (
+          await c.query(
+            "SELECT seat FROM afterhours.online_members WHERE room_id=$1 ORDER BY seat DESC",
+            [room.id],
+          )
+        ).rows;
+        if (!membership && seats.length >= 12)
+          throw fail("This room already has twelve accounts.", 409);
+        await c.query(
+          `INSERT INTO afterhours.online_members(room_id,profile_id,seat) VALUES($1,$2,$3) ON CONFLICT(room_id,profile_id) DO UPDATE SET active=true,seen_at=now()`,
+          [room.id, me.id, (seats[0]?.seat ?? -1) + 1],
+        );
+        membership = { active: true };
+      }
+      if (!membership?.active)
+        throw fail("You are not a member of this room.", 403);
+      await c.query(
+        "UPDATE afterhours.online_members SET seen_at=now() WHERE room_id=$1 AND profile_id=$2",
+        [room.id, me.id],
+      );
+      const members = await membersFor(c, room.id);
+      const host = room.host_profile_id === me.id;
+      const input = b.input ?? {};
+      if (b.action === "start") {
+        if (!host) throw fail("Only the host can start the game.", 403);
+        if (room.status !== "waiting")
+          throw fail("This game has already started.", 409);
+        const minimum = room.mode === "likely" ? 3 : 2;
+        if (members.filter((m) => m.online).length < minimum)
+          throw fail(`Wait for at least ${minimum} signed-in players.`);
+        room.status = "playing";
+        room.round_number = 1;
+        room.turn_index = 0;
+        await beginRound(c, room, members);
+        await saveRoom(c, room);
+      } else if (b.action === "choose") {
+        if (
+          room.status !== "playing" ||
+          room.current_game !== "truth" ||
+          room.current_card ||
+          input.round !== room.round_number
+        )
+          throw fail("This card has already changed.", 409);
+        if (members[room.turn_index % members.length]?.id !== me.id)
+          throw fail("It is your friend’s turn to choose.", 403);
+        if (!["truth", "dare"].includes(input.kind))
+          throw fail("Choose truth or dare.");
+        if (!(await draw(c, room, members, input.kind)))
+          throw fail("That deck is all told. Try the other choice.");
+        await saveRoom(c, room);
+      } else if (b.action === "answer") {
+        if (
+          room.status !== "playing" ||
+          !room.current_card ||
+          input.round !== room.round_number
+        )
+          throw fail("This card has changed. Read the current card.", 409);
+        if (
+          room.current_game === "truth" &&
+          members[room.turn_index % members.length]?.id !== me.id
+        )
+          throw fail("It is your friend’s turn to answer.", 403);
+        const answer = validateOnlineAnswer(
+          room.current_game,
+          input.answer,
+          members,
+        );
+        const previous = (
+          await c.query(
+            "SELECT answer FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2 AND profile_id=$3",
+            [room.id, room.round_number, me.id],
+          )
+        ).rows[0];
+        if (
+          previous &&
+          (previous.answer.type !== answer.type ||
+            previous.answer.value !== answer.value ||
+            previous.answer.text !== answer.text)
+        )
+          throw fail("Your choice is already locked in.", 409);
+        await c.query(
+          "INSERT INTO afterhours.online_answers(room_id,round_number,profile_id,answer) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+          [room.id, room.round_number, me.id, answer],
+        );
+      } else if (["next", "skip"].includes(b.action)) {
+        if (!host) throw fail("Only the host can deal the next card.", 403);
+        if (room.status !== "playing" || input.round !== room.round_number)
+          throw fail("This card has already changed.", 409);
+        const answers = (
+          await c.query(
+            "SELECT profile_id,answer FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
+            [room.id, room.round_number],
+          )
+        ).rows;
+        if (
+          b.action === "next" &&
+          !projectChoices(room, members, answers, me.id).complete
+        )
+          throw fail("Wait for everyone to answer, or pass this round.", 409);
+        if (room.round_number >= room.max_rounds) room.status = "finished";
+        else {
+          room.round_number++;
+          room.turn_index++;
+          await beginRound(c, room, members);
+        }
+        await saveRoom(c, room);
+      } else if (b.action === "typing") {
+        await c.query(
+          "UPDATE afterhours.online_members SET typing_at=CASE WHEN $3 THEN now() ELSE NULL END WHERE room_id=$1 AND profile_id=$2",
+          [room.id, me.id, input.active === true],
+        );
+      } else if (b.action === "send") {
+        if (!uuid(input.id)) throw fail("That message could not be sent.");
+        const duplicate = (
+          await c.query(
+            "SELECT metadata FROM afterhours.online_messages WHERE room_id=$1 AND author_id=$2 AND client_message_id=$3",
+            [room.id, me.id, input.id],
+          )
+        ).rows[0];
+        if (duplicate) return { message: duplicate.metadata };
+        const last = (
+          await c.query(
+            "SELECT created_at FROM afterhours.online_messages WHERE room_id=$1 AND author_id=$2 ORDER BY created_at DESC LIMIT 1",
+            [room.id, me.id],
+          )
+        ).rows[0];
+        if (last && Date.now() - new Date(last.created_at).getTime() < 400)
+          throw fail("Give that last message a moment to land.", 429);
+        const message = {
+          id: randomUUID(),
+          clientMessageId: input.id,
+          authorId: me.id,
+          author: me.display_name,
+          authorAvatar: me.avatar,
+          authorColor: me.color,
+          time: Date.now(),
+          round: Math.max(1, room.round_number),
+          type: input.type,
+        };
+        let audio = null;
+        if (input.type === "text") {
+          if (
+            typeof input.text !== "string" ||
+            !input.text.trim() ||
+            input.text.length > 1000
+          )
+            throw fail("Keep messages between 1 and 1,000 characters.");
+          message.text = input.text.trim();
+        } else if (input.type === "voice") {
+          if (
+            typeof input.data !== "string" ||
+            input.data.length > 2796204 ||
+            !/^[A-Za-z0-9+/]*={0,2}$/.test(input.data) ||
+            !audioMimes.has(input.mime) ||
+            !Number.isFinite(input.duration) ||
+            input.duration <= 0 ||
+            input.duration > 60
+          )
+            throw fail("Voice notes can be up to 60 seconds and 2 MB.");
+          audio = Buffer.from(input.data, "base64");
+          if (!audio.length || audio.length > 2097152)
+            throw fail("That voice note is too large.");
+          message.mime = input.mime;
+          message.duration = input.duration;
+        } else throw fail("This message type is not supported.");
+        await c.query(
+          "INSERT INTO afterhours.online_messages(id,room_id,author_id,client_message_id,metadata,audio) VALUES($1,$2,$3,$4,$5,$6)",
+          [message.id, room.id, me.id, input.id, message, audio],
+        );
+        await c.query(
+          `DELETE FROM afterhours.online_messages WHERE room_id=$1 AND id IN(SELECT id FROM(SELECT id,row_number() OVER w AS n,sum(coalesce(octet_length(audio),0)) OVER w AS bytes FROM afterhours.online_messages WHERE room_id=$1 WINDOW w AS(ORDER BY created_at DESC,id DESC)) q WHERE n>120 OR bytes>16777216)`,
+          [room.id],
+        );
+        await c.query(
+          "UPDATE afterhours.online_rooms SET touched_at=now() WHERE id=$1",
+          [room.id],
+        );
+        return { message };
+      } else if (b.action === "audio") {
+        if (!uuid(input.id)) throw fail("Invalid voice note.");
+        const note = (
+          await c.query(
+            "SELECT audio,metadata FROM afterhours.online_messages WHERE room_id=$1 AND id=$2 AND audio IS NOT NULL",
+            [room.id, input.id],
+          )
+        ).rows[0];
+        if (!note) throw fail("That voice note is no longer available.", 404);
+        return { audio: note.audio, mime: note.metadata.mime };
+      } else if (b.action === "leave") {
+        if (host) {
+          room.status = "closed";
+          await saveRoom(c, room);
+        } else if (room.status === "waiting")
+          await c.query(
+            "UPDATE afterhours.online_members SET active=false WHERE room_id=$1 AND profile_id=$2",
+            [room.id, me.id],
+          );
+        else
+          await c.query(
+            "UPDATE afterhours.online_members SET seen_at=now()-interval '1 minute' WHERE room_id=$1 AND profile_id=$2",
+            [room.id, me.id],
+          );
+        return { left: true };
+      } else if (!["join", "poll"].includes(b.action))
+        throw fail("Unknown room action.");
+      const revision = (
+        await c.query(
+          "UPDATE afterhours.online_rooms SET touched_at=now(),revision=revision+1 WHERE id=$1 RETURNING revision",
+          [room.id],
+        )
+      ).rows[0];
+      room.revision = revision.revision;
+      return { room: await snapshot(c, room, me.id) };
+    }),
+  );
+}

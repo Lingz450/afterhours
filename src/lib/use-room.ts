@@ -89,11 +89,13 @@ export function useRoom(
     }
     setStatus("connecting");
     setError("");
-    const socket = import.meta.env.PROD ? new HttpRoom() : io({
-      transports: ["websocket", "polling"],
-      reconnection: true,
-      timeout: 8000,
-    });
+    const socket = import.meta.env.PROD
+      ? new HttpRoom()
+      : io({
+          transports: ["websocket", "polling"],
+          reconnection: true,
+          timeout: 8000,
+        });
     socketRef.current = socket;
     const timers = typingTimers.current;
     let disposed = false;
@@ -241,6 +243,7 @@ export function useRoom(
   }, []);
   return {
     roomId,
+    localOnly: true,
     clientId,
     name,
     setName,
@@ -256,4 +259,7 @@ export function useRoom(
     reconnect: () => setRetry((v) => v + 1),
   };
 }
-export type RoomConnection = ReturnType<typeof useRoom>;
+export type RoomConnection = Omit<ReturnType<typeof useRoom>, "localOnly"> & {
+  inviteUrl?: string;
+  localOnly?: boolean;
+};

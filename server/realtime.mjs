@@ -171,6 +171,11 @@ export function attachRealtime(httpServer, options = {}) {
       const ack = typeof reply === "function" ? reply : () => {};
       const room = rooms.get(input?.roomId);
       const name = safeName(input?.name);
+      if (room && socket.data.hostRoom !== room.id)
+        return ack({
+          ok: false,
+          error: "Remote play requires a verified account. Choose Play online.",
+        });
       if (!room || !ROOM_RE.test(input?.clientId ?? "") || !name)
         return ack({
           ok: false,

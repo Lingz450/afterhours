@@ -73,7 +73,9 @@ function ChatPanel({
   const voice = useVoiceNote();
   const updateTyping = room.setTyping;
   const reduced = useReducedMotion();
-  const link = `${location.origin}/?room=${encodeURIComponent(room.roomId)}`;
+  const link =
+    room.inviteUrl ??
+    `${location.origin}/?room=${encodeURIComponent(room.roomId)}`;
   const latest = room.messages[room.messages.length - 1]?.id;
   const tableQuestion = room.table?.prompt;
   useEffect(() => {
@@ -199,10 +201,12 @@ function ChatPanel({
             </span>
           ))}
         </div>
-        <button className="invite-button" onClick={copy}>
-          {copied ? <Check size={13} /> : <Link2 size={13} />}
-          {copied ? "Link copied" : "Invite your people"}
-        </button>
+        {!room.localOnly && (
+          <button className="invite-button" onClick={copy}>
+            {copied ? <Check size={13} /> : <Link2 size={13} />}
+            {copied ? "Link copied" : "Invite your people"}
+          </button>
+        )}
       </div>
       {showLink && (
         <div className="manual-invite">
@@ -284,7 +288,7 @@ function ChatPanel({
               <br />
               Send a thought. Leave a voice note.
             </p>
-            {room.members.length < 2 && (
+            {!room.localOnly && room.members.length < 2 && (
               <button onClick={copy} className="chat-empty-invite">
                 <Copy size={13} />
                 {copied ? "Invite link copied" : "Bring someone into the room"}

@@ -36,19 +36,29 @@ test("mobile header menu works with a keyboard and opens settings without losing
     .toBe(true);
 });
 
-test("both header play actions open the guest list", async ({ page }) => {
+test("both header play actions require an account instead of a typed guest list", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Let’s play", exact: true }).click();
   await expect(
-    page.getByRole("dialog", { name: "Who's coming over?", exact: true }),
+    page.getByRole("heading", { name: "Welcome back." }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Add player", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Back to the games", exact: true })
+    .click();
   await page.setViewportSize({ width: 320, height: 568 });
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
   await page
     .getByRole("menuitem", { name: "Start a game", exact: true })
     .click();
   await expect(
-    page.getByRole("dialog", { name: "Who's coming over?", exact: true }),
+    page.getByRole("heading", { name: "Welcome back." }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Add player", exact: true }),
+  ).toHaveCount(0);
 });
