@@ -16,6 +16,8 @@ import {
 import type { PlayerProfile } from "../lib/profile";
 import { Logo } from "./Lobby";
 import { PrintedCard } from "./LandingCards";
+import { VerificationCode } from "./VerificationCode";
+import type { CodeSlotsStatus } from "./reactbits/CodeSlots";
 
 export interface OnlineProfile extends PlayerProfile {
   id: string;
@@ -221,6 +223,7 @@ function SignInPanel({
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
+  const [codeStatus, setCodeStatus] = useState<CodeSlotsStatus>("idle");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -236,10 +239,15 @@ function SignInPanel({
     setError("");
     setMessage("");
     setCode("");
+    setCodeStatus("idle");
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (pending) return;
+    if ((step === "verify" || step === "reset") && !/^\d{6}$/.test(code)) {
+      setError("Enter all six digits from your email.");
+      return;
+    }
     setPending(true);
     setError("");
     setMessage("");
@@ -258,7 +266,7 @@ function SignInPanel({
           );
         setStep("verify");
         setCooldown(60);
-        setMessage("Check your inbox for a six-digit code.");
+        setMessage("");
       } else if (step === "signin") {
         const result = await accountClient.signIn.email({
           email: email.trim(),
@@ -282,8 +290,13 @@ function SignInPanel({
           email: email.trim(),
           otp: code.trim(),
         });
-        if (result.error)
+        if (result.error) {
+          if (/OTP|VERIFICATION/i.test(result.error.code ?? ""))
+            setCodeStatus("error");
           throw new Error(result.error.message ?? "That code did not work.");
+        }
+        setCodeStatus("success");
+        await new Promise((resolve) => setTimeout(resolve, 650));
         clearAccountToken();
         const session = await accountClient.getSession();
         if (session.data?.user?.emailVerified) await onSignedIn();
@@ -309,10 +322,15 @@ function SignInPanel({
           otp: code.trim(),
           password,
         });
-        if (result.error)
+        if (result.error) {
+          if (/OTP|VERIFICATION/i.test(result.error.code ?? ""))
+            setCodeStatus("error");
           throw new Error(
             result.error.message ?? "Could not reset your password.",
           );
+        }
+        setCodeStatus("success");
+        await new Promise((resolve) => setTimeout(resolve, 650));
         clearAccountToken();
         setStep("signin");
         setPassword("");
@@ -325,6 +343,16 @@ function SignInPanel({
         e instanceof Error
           ? e.message
           : "Sign-in is taking a moment. Try again.";
+      // The auth adapter can throw provider errors instead of returning them.
+      // Drain rejected codes in either path, but preserve input on network errors.
+      if (
+        (step === "verify" || step === "reset") &&
+        (/OTP|VERIFICATION/i.test(code ?? "") ||
+          /code.*(?:invalid|incorrect|expired|did not work)|(?:invalid|incorrect|expired).*code/i.test(
+            message,
+          ))
+      )
+        setCodeStatus("error");
       if (
         step === "signin" &&
         (code === "EMAIL_NOT_VERIFIED" ||
@@ -378,6 +406,7 @@ function SignInPanel({
           <button
             type="button"
             aria-label="Switch to sign in"
+            disabled={pending}
             aria-pressed={step === "signin"}
             onClick={() => change("signin")}
           >
@@ -386,6 +415,7 @@ function SignInPanel({
           <button
             type="button"
             aria-label="Switch to create account"
+            disabled={pending}
             aria-pressed={step === "signup"}
             onClick={() => change("signup")}
           >
@@ -397,9 +427,11 @@ function SignInPanel({
       <p>
         {step === "verify" || step === "reset"
           ? `Enter the code sent to ${email}.`
-          : step === "signup"
-            ? "A name, an email, and a place at your friends’ table."
-            : "Your next good night is one sign-in away."}
+          : step === "forgot"
+            ? "Enter your email. We’ll send you a reset code."
+            : step === "signup"
+              ? "A name, an email, and a place at your friends’ table."
+              : "Your next good night is one sign-in away."}
       </p>
       <form className="account-form" onSubmit={submit}>
         {step === "signup" && (
@@ -428,24 +460,27 @@ function SignInPanel({
           </label>
         )}
         {["verify", "reset"].includes(step) && (
-          <label>
-            Verification code
-            <input
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              pattern="[0-9]{6}"
-              required
-            />
-          </label>
+          <VerificationCode
+            value={code}
+            status={codeStatus}
+            disabled={pending}
+            onChange={(next) => {
+              setCode(next);
+              if (next.length) {
+                setCodeStatus("idle");
+                setError("");
+              }
+            }}
+          />
         )}
         {["signin", "signup", "reset"].includes(step) && (
-          <label>
-            {step === "reset" ? "New password" : "Password"}
+          <div className="account-password-field">
+            <label htmlFor="account-password-input">
+              {step === "reset" ? "New password" : "Password"}
+            </label>
             <span className="account-password">
               <input
+                id="account-password-input"
                 type={passwordVisible ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -467,7 +502,7 @@ function SignInPanel({
               </button>
             </span>
             {step !== "signin" && <small>At least 12 characters.</small>}
-          </label>
+          </div>
         )}
         {(error || initialError) && (
           <p className="online-error" role="alert">
@@ -479,7 +514,13 @@ function SignInPanel({
             {message}
           </p>
         )}
-        <button className="online-primary" disabled={pending}>
+        <button
+          className="online-primary"
+          disabled={
+            pending ||
+            ((step === "verify" || step === "reset") && code.length !== 6)
+          }
+        >
           {pending ? (
             <>
               <LoaderCircle className="spin" size={17} />
@@ -502,6 +543,7 @@ function SignInPanel({
           <button
             type="button"
             className="account-text-button"
+            disabled={pending}
             onClick={() => change("forgot")}
           >
             Forgot your password?
@@ -524,10 +566,14 @@ function SignInPanel({
         {step === "signin" ? (
           <>
             New here?{" "}
-            <button onClick={() => change("signup")}>Create an account</button>
+            <button disabled={pending} onClick={() => change("signup")}>
+              Create an account
+            </button>
           </>
         ) : (
-          <button onClick={() => change("signin")}>Back to sign in</button>
+          <button disabled={pending} onClick={() => change("signin")}>
+            Back to sign in
+          </button>
         )}
       </div>
       <p className="account-note">

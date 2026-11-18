@@ -30,3 +30,11 @@ Reference provenance and access limitations are recorded in [LANDING-RESEARCH.md
 ## Header follow-up
 
 At the user's request, the remaining decorative top/bottom slogan strips, collection ticker, card slogans, generic modal kicker, profile caption and summary kicker were removed. The header now separates game navigation, a clear play action, profile access and a compact responsive menu. Existing React Bits Magnet adds restrained pointer response, with Motion handling the shared navigation underline. Menu focus, Escape dismissal, both play entry points, responsive bounds and reduced-motion behavior are covered by browser checks. Four viewport reviews found no serious/critical axe violations or horizontal overflow; the manual detector scan returned zero findings.
+
+## Verification and online room follow-up
+
+The oversized, vertically stacked setup was replaced with illustrated deck choices beside compact settings on desktop, stacking at phone widths. The waiting room now groups the private invitation, real account roster, and start readiness. Existing account membership and server-controlled start/answer rules remain authoritative.
+
+React Bits Code Slots replaces the plain verification field, including password recovery. Digits land softly, the active slot is visible, invalid codes drain, and the success wash follows the server response. A real labeled native input supports numeric keyboards, autofill, paste, full-selection replacement, and arrow/backspace editing. Reduced-motion preferences disable the moving effects.
+
+Browser review covered setup, waiting, and verification at 320, 390, 768, and 1440px: no horizontal overflow, no page errors in the authenticated room screens, and no serious/critical WCAG A/AA axe findings. Development rooms used reserved QA accounts; verification presentation used intercepted auth responses. These checks do not send real emails or establish physical-device autofill support. Invitation values are masked in saved screenshots.

@@ -21,7 +21,18 @@ export default defineConfig({
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
-  webServer: process.env.AFTERHOURS_TEST_URL ? undefined : {
-    command: "npm run dev", url: "http://127.0.0.1:5173", reuseExistingServer: !process.env.CI,
-  },
+  webServer: process.env.AFTERHOURS_TEST_URL
+    ? undefined
+    : {
+        command: "npm run dev",
+        url: "http://127.0.0.1:5173",
+        reuseExistingServer: !process.env.CI,
+        // A public placeholder enables the client in isolated auth UI tests. The
+        // tests intercept auth requests; no server credential or bypass is added.
+        env: {
+          VITE_NEON_AUTH_URL:
+            process.env.VITE_NEON_AUTH_URL ??
+            "https://auth-ui-tests.example.invalid",
+        },
+      },
 });
