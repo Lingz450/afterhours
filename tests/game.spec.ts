@@ -11,11 +11,15 @@ import {
   voteResults,
 } from "../src/lib/game";
 import { isSession, isPrompt } from "../src/lib/storage";
+import { morePrompts } from "../src/data/more-prompts";
 
-test("all 1620 cards have unique IDs, unique text, valid options, and safe lengths", () => {
-  expect(prompts).toHaveLength(1620);
-  expect(prompts.filter((p) => p.deep)).toHaveLength(790);
-  expect(prompts.filter((p) => p.adult)).toHaveLength(850);
+test("all 2620 cards have unique IDs, unique text, valid options, and safe lengths", () => {
+  expect(prompts).toHaveLength(2620);
+  expect(prompts.filter((p) => p.deep)).toHaveLength(1165);
+  expect(prompts.filter((p) => p.adult)).toHaveLength(1600);
+  expect(morePrompts).toHaveLength(1000);
+  for (const kind of ["truth", "dare", "never", "likely", "rather"])
+    expect(morePrompts.filter((p) => p.kind === kind)).toHaveLength(200);
   expect(new Set(prompts.map((p) => p.id)).size).toBe(prompts.length);
   expect(new Set(prompts.map(fingerprint)).size).toBe(prompts.length);
   prompts.forEach((p) => expect(isPrompt(p), p.id).toBe(true));

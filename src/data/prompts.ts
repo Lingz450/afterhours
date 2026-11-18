@@ -5,6 +5,7 @@ export type Kind = "truth" | "dare" | "never" | "likely" | "rather";
 import { extraPrompts } from "./extra-prompts";
 import { adultPrompts } from "./adult-prompts";
 import { nightPrompts } from "./night-prompts";
+import { morePrompts } from "./more-prompts";
 export interface Prompt {
   id: string;
   kind: Kind;
@@ -345,6 +346,7 @@ export const prompts: Prompt[] = [
   ...extraPrompts,
   ...adultPrompts,
   ...nightPrompts,
+  ...morePrompts,
 ];
 
 export const heatRank: Record<Heat, number> = {

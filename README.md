@@ -2,7 +2,7 @@
 
 [Public site](https://afterhours-five-rose.vercel.app) · [Private repository](https://github.com/Lingz450/afterhours)
 
-Four adult party games, 1,620 original cards, private account rooms, shared reveals, profiles, text, and voice notes. Built with React, TypeScript, Vite, Motion, Radix, and Neon PostgreSQL/Auth.
+Four adult party games, 2,620 original cards, private account rooms, shared reveals, profiles, text, and voice notes. Built with React, TypeScript, Vite, Motion, Radix, and Neon PostgreSQL/Auth.
 
 **Live for private testing:** account-only play, redesigned account screens, and flame cards are deployed. Production Neon Auth, trusted origins, migrations, and Vercel configuration are connected. The shared Neon email sender is being used for the user-approved private test; real inbox delivery still needs an owned-account check. See [ONLINE-SETUP.md](ONLINE-SETUP.md).
 
@@ -27,7 +27,9 @@ Every play entry opens the account flow. Players create an account, verify their
 
 The shared-phone nickname setup and resume entry are retired. Legacy `/api/room` requests return 410. Anonymous Socket.IO is no longer mounted in development or production. Old saved sessions cannot resume a nickname game. Historical local-game source and migrations remain without an app entry point.
 
-Rooms are for exactly two verified accounts. All four games, including Most Likely To and the rotating mix, work with two people. A third account cannot join a full room. The host can start once both accounts have joined, even if a mobile browser briefly pauses its presence heartbeat; the Away indicator remains truthful and answers still require the correct accounts. Choose Chill, Bold, or After dark; deeper questions; and 8, 16, or 24 rounds. The catalogue contains 850 adult cards and 790 reflection/intimacy cards. Questions remain conversational and non-graphic. IDs and normalized text are unique.
+Rooms are for exactly two verified accounts. All four games, including Most Likely To and the rotating mix, work with two people. A third account cannot join a full room. The host can start once both accounts have joined, even if a mobile browser briefly pauses its presence heartbeat; the Away indicator remains truthful and answers still require the correct accounts. Choose Chill, Bold, or After dark; deeper questions; and 8, 16, or 24 rounds. The catalogue contains 1,600 adult cards and 1,165 reflection/intimacy cards (overlapping groups). Questions remain conversational and non-graphic. IDs and normalized text are unique.
+
+The latest collection adds 1,000 fixed cards: 200 each for truth, dare, never, likely, and rather. It includes 750 After dark cards, 250 Bold cards, and 375 opt-in Go deeper cards. Themes include flirting, romantic mishaps, long-distance connection, sexual communication and boundaries, playful choices, and personal reflection. Dares work through voice or text without requiring physical contact, purchases, public posts, or contacting anyone outside the room. Research informed topic coverage; source question lists were not copied or lightly paraphrased.
 
 The server draws cards, records account history, and serializes draws across overlapping rooms. Packs do not silently repeat after exhaustion. Each account submits its own pick; answers stay private until reveal. Truth or Dare follows the current player's turn. Only the host starts and advances rounds. Stale updates are rejected; response revisions prevent older polls from overwriting newer state. Passing has no penalty.
 

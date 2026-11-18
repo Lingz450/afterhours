@@ -36,7 +36,18 @@ Most Likely To and Would You Rather were chosen because they appear alongside Tr
 - Truth or Dare Challenge, deep question categories: https://www.truthordarechallenge.com/deep-truth-questions/
 - PsyCat, party prompt categories: https://psycatgames.com/magazine/party-games/truth-or-dare/
 
-These informed topic selection and pacing. The app contains 1,620 original cards, including 790 marked for Go deeper and 850 adult-first cards. The release adds 650 individually authored cards across truth, dare, never, likely, and rather. After dark prioritizes adult cards. Question collections and commercial decks were not scraped or reproduced. The supplied Google redirect could not be resolved. No prompt-generation service runs at play time.
+These informed topic selection and pacing. The app contains 2,620 original cards, including 1,165 marked for Go deeper and 1,600 adult-first cards (overlapping groups). After dark prioritizes adult cards. Question collections and commercial decks were not scraped or reproduced. The supplied Google redirect could not be resolved. No prompt-generation service runs at play time.
+
+### Additional 1,000-card collection — 18 November 2026
+
+- [Gottman: emotional intimacy questions](https://www.gottman.com/blog/75-insightful-questions-to-deepen-emotional-intimacy/): topic research on connection and attentive conversation.
+- [Gottman: emotional safety at a distance](https://www.gottman.com/blog/emotional-safety-in-long-distance-relationships/): topic research for geographically separated players.
+- [love is respect: physical boundaries](https://www.loveisrespect.org/resources/physical-boundaries/): topic research on clear, respectful communication and changing comfort levels.
+- [PsyCat: couples party games](https://psycatgames.com/magazine/party-games/couples-party-games/): research on familiar game formats for two people.
+
+These sources guided categories, not individual wording. The new collection contains 200 fixed cards per kind across truth, dare, never, likely, and rather, with 750 After dark and 250 Bold cards. A subset of 375 uses Go deeper. Sexual topics are non-graphic conversations about comfort, expectations, wellbeing, and boundaries. All challenges can be answered or performed within the room through text or voice.
+
+The entire 2,620-card catalogue passes normalized-text and ID uniqueness checks, option and length validation, and existing no-repeat/history tests. A same-kind token-similarity review compared each new card with earlier cards, ignoring common prompt framing; no pairs reached a 0.72 Jaccard score. This is a wording-similarity screen, not proof that every possible interpretation or topic is semantically different. Counts and metadata are covered by catalogue tests. Additive seeding preserves prior card IDs and played history.
 
 ## Browser audio
 
