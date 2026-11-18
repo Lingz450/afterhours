@@ -7,7 +7,7 @@ Research checked on 18 November 2026. Product name Afterhours is a working name,
 | Project           | Role in this app                                                                                                 | Source                                   |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | Motion            | View changes, card transitions, interactive feedback, chat drawer, message entrances                             | https://github.com/motiondivision/motion |
-| React Bits        | Actual TypeScript source for Flip Card, Jelly Radio, Glide Select, Swipe Toast, Slosh Gauge, Magnet, Click Spark | https://github.com/DavidHDev/react-bits  |
+| React Bits        | Actual TypeScript source for Flip Card, Jelly Radio, Glide Select, Swipe Toast, Slosh Gauge, Magnet, Click Spark, Code Slots | https://github.com/DavidHDev/react-bits  |
 | shadcn/ui + Radix | Dialogs, switches, button, tooltip; focus management, keyboard dismissal, accessible primitives                  | https://github.com/shadcn-ui/ui          |
 | Animate UI        | Researched as a compatible Motion/shadcn component source; no source copied into this build                      | https://github.com/imskyleen/animate-ui  |
 | Socket.IO         | Live rooms, text messages, binary voice notes, presence, typing, host card broadcasts                            | https://socket.io/docs/v4/               |
@@ -15,6 +15,8 @@ Research checked on 18 November 2026. Product name Afterhours is a working name,
 React Bits upstream commit: `d01aa914dcbe76da8b2923ebf872b5c8b1066e4c`.
 
 React Bits micro catalogue: https://reactbits.dev/c/micro
+
+[Code Slots](https://reactbits.dev/c/micro/code-slots) is vendored from the same pinned revision (`src/ts-default/Micro/CodeSlots`). Afterhours replaces Hugeicons with Lucide, retains a native input value for accessibility and mobile autofill, adds external label/helper associations, supports full-selection replacement and whole-code paste, and softens the landing motion. Server acceptance controls success, for both verification and password recovery. No new component package or icon dependency was required.
 
 Components were adapted to this game's palette, softer motion timings, existing Lucide icon set, keyboard handling, and reduced-motion behavior. React Bits is licensed under MIT plus the Commons Clause; it can be used within this product, but the components must not be sold as a separate component library. The full upstream license is in `licenses/react-bits.md`. The shadcn license is in `licenses/shadcn-ui.md`.
 

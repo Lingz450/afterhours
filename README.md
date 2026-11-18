@@ -45,13 +45,15 @@ PostgreSQL stores rooms. Active tabs poll about every 1.4 seconds; background ta
 
 ## Design and infrastructure
 
-The editorial landing uses ink, ivory, copper, and locally bundled Manrope, DM Sans, and Instrument Serif. Original patterned cards have soft tilt and paper depth. The header uses React Bits Magnet, a Motion underline, and a Radix menu. Seven React Bits components are vendored with licences; five came from the requested micro-interaction catalogue.
+The editorial landing uses ink, ivory, copper, and locally bundled Manrope, DM Sans, and Instrument Serif. Original patterned cards have soft tilt and paper depth. The header uses React Bits Magnet, a Motion underline, and a Radix menu. Eight React Bits components are vendored with licences; six came from the requested micro-interaction catalogue.
 
 Account screens cover sign-in, signup, email verification, password recovery, and profile onboarding. Wide screens pair compact forms with layered card artwork. Phones prioritize the form and password visibility controls. Original SVG flame borders give each deck different geometry and colour: amber, violet, lime, or pink/blue. Edge artwork stays narrow on landscape cards. Slow movement pauses offscreen and stops for reduced motion. Modal openings settle over 680 ms; clipped scroll areas use themed scrollbars and neutral focus.
 
+Verification and password recovery use React Bits Code Slots, adapted for six digits, native one-time-code autofill, whole-code paste, keyboard editing, and the copper palette. Success waits for the auth response; rejected codes drain for retry. Online setup pairs illustrated deck selection with compact mood and round controls. The invitation screen brings the private link, genuine member roster, and readiness into one responsive layout. Empty seats are labeled placeholders, never invented players.
+
 Neon project `Afterhours` (`flat-surf-43828380`) is in AWS Frankfurt. Development uses `br-polished-resonance-b9xf2blz`; production uses `br-empty-leaf-b90n9e7k`. Unrelated projects and original main are unchanged. Migrations 001–006 are applied to both branches. Migration connections are administrative; deployed requests use a restricted runtime role.
 
-The official Neon Auth proxy issues HttpOnly cookies through Express. Account APIs validate signed JWTs and stored verification/ban status. [ONLINE-SETUP.md](ONLINE-SETUP.md) covers configuration, runtime grants, fixtures, and pending production setup. Configure production variables from `.env.example` and deploy the merged commit through the authenticated Vercel CLI. The Git integration still needs repository access for automatic deployment.
+The official Neon Auth proxy issues HttpOnly cookies through Express. Account APIs validate signed JWTs and stored verification/ban status. [ONLINE-SETUP.md](ONLINE-SETUP.md) covers configuration, runtime grants, fixtures, and production verification. Configure production variables from `.env.example` and deploy the merged commit through the authenticated Vercel CLI. The Git integration still needs repository access for automatic deployment.
 
 ## Verification
 
@@ -62,7 +64,7 @@ npm test
 npm audit --omit=dev
 ```
 
-All 34 local checks passed with private development fixtures enabled. All 17 live UI and unauthenticated-access checks passed after deployment. These cover catalogue uniqueness, exhaustion, game rules, account validation, keyboard access, membership, private picks, profile persistence, reconnect, text, recorded voice, responsive layouts, and accessibility. Shared-phone UI checks were replaced when that flow was retired. Production dependencies report zero vulnerabilities. The Impeccable source detector returned no mechanical findings; it is not a universal AI-content classifier.
+All 36 local checks passed with private development fixtures enabled. The previous account release passed 17 live UI and unauthenticated-access checks. Coverage includes catalogue uniqueness, exhaustion, game rules, account validation, keyboard access, membership, private picks, profile persistence, reconnect, text, recorded voice, responsive layouts, and accessibility. Code Slots tests intercept auth requests to exercise rejection, retry, paste, selection replacement, native input updates, partial-submit prevention, and password reset without sending email. Shared-phone UI checks were replaced when that flow was retired. Production dependencies report zero vulnerabilities. The Impeccable source detector returned no mechanical findings; it is not a universal AI-content classifier.
 
 Private integration checks use ignored `AFTERHOURS_ONLINE_FIXTURES` or `.env.online-fixtures.local`. Reserved test accounts were verified by a development-only seed, without an application bypass, and were not copied to production. CI skips these tests without fixtures. Real inbox delivery, physical mobile devices, and a two-account production session remain unverified. Browser audio checks use a fake microphone. `AFTERHOURS_TEST_URL` selects an existing server.
 

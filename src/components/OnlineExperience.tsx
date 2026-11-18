@@ -1,22 +1,15 @@
 import { FlameFrame } from "./FlameFrame";
-import {
-  useCallback,
-  useEffect,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Copy,
   LoaderCircle,
   LogOut,
   ShieldCheck,
 } from "lucide-react";
-import { games, type Heat, type Mode } from "../data/prompts";
+import { games } from "../data/prompts";
 import { onlineRequest } from "../lib/account";
 import {
   useOnlineRoom,
@@ -27,9 +20,11 @@ import { AccountGate, type OnlineAccount } from "./AccountGate";
 import { Logo } from "./Lobby";
 import { ProfileAvatar, ProfileSettings } from "./ProfileSettings";
 import { ChatDock } from "./ChatDock";
-import { Switch } from "./ui/switch";
+import { RoomSetup } from "./RoomSetup";
+import { RoomWaiting } from "./RoomWaiting";
 import "../online.css";
 import "../auth-design.css";
+import "../room-studio.css";
 
 export default function OnlineExperience({ onHome }: { onHome: () => void }) {
   return (
@@ -129,7 +124,7 @@ function OnlineHome({
           onLeave={leave}
         />
       ) : (
-        <OnlineSetup onCreated={enter} onHome={onHome} />
+        <RoomSetup onCreated={enter} onHome={onHome} />
       )}
       <ProfileSettings
         key={profileKey}
@@ -144,151 +139,6 @@ function OnlineHome({
         }}
       />
     </div>
-  );
-}
-
-function OnlineSetup({
-  onCreated,
-  onHome,
-}: {
-  onCreated: (room: OnlineState, invite: string) => void;
-  onHome: () => void;
-}) {
-  const [mode, setMode] = useState<Mode>(() => {
-    const deck = new URLSearchParams(location.search).get("deck");
-    return games.some((game) => game.id === deck) ? (deck as Mode) : "mix";
-  });
-  const [heat, setHeat] = useState<Heat>("bold");
-  const [rounds, setRounds] = useState(16);
-  const [deep, setDeep] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-  const create = async (e: FormEvent) => {
-    e.preventDefault();
-    if (pending) return;
-    setPending(true);
-    setError("");
-    try {
-      const data = await onlineRequest("/api/online/room", {
-        action: "create",
-        input: { mode, heat, rounds, deep },
-      });
-      onCreated(data.room, data.invite);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not open a room.");
-    } finally {
-      setPending(false);
-    }
-  };
-  return (
-    <main className="online-setup" id="main">
-      <button className="online-back" onClick={onHome}>
-        <ArrowLeft size={16} />
-        Back to the games
-      </button>
-      <div className="online-setup-intro">
-        <h1>
-          Same night.
-          <br />
-          <em>Any distance.</em>
-        </h1>
-        <p>
-          Open a private room. Send your friend the link.
-          <br />
-          You’ll each play from your own screen.
-        </p>
-      </div>
-      <form onSubmit={create}>
-        <fieldset>
-          <legend>What are we playing?</legend>
-          <div className="online-game-options">
-            <button
-              type="button"
-              className="online-mix-option"
-              aria-pressed={mode === "mix"}
-              onClick={() => setMode("mix")}
-            >
-              Mix all four<span>A bit of everything</span>
-            </button>
-            {games.map((game) => (
-              <button
-                type="button"
-                key={game.id}
-                aria-pressed={mode === game.id}
-                onClick={() => setMode(game.id)}
-                style={{ "--online-game": game.color } as CSSProperties}
-              >
-                {game.name}
-                <span>{game.min}–12 players</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Choose the mood</legend>
-          <div className="online-segments">
-            {(
-              [
-                ["chill", "Chill"],
-                ["bold", "Bold"],
-                ["afterdark", "After dark"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={heat === value}
-                onClick={() => setHeat(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <p className="online-field-note">
-            {heat === "afterdark"
-              ? "Dating, attraction, and a few personal confessions. Everyone gets a pass."
-              : heat === "bold"
-                ? "Closer friends. Bigger stories."
-                : "Ease into it. There’s no rush."}
-          </p>
-        </fieldset>
-        <div className="online-form-row">
-          <div>
-            <label htmlFor="online-deep">Go deeper</label>
-            <p>More honest questions. A little less small talk.</p>
-          </div>
-          <Switch id="online-deep" checked={deep} onCheckedChange={setDeep} />
-        </div>
-        <fieldset>
-          <legend>Make a night of it</legend>
-          <div className="online-segments">
-            {[8, 16, 24].map((n) => (
-              <button
-                type="button"
-                key={n}
-                aria-pressed={rounds === n}
-                onClick={() => setRounds(n)}
-              >
-                {n} rounds
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        {error && (
-          <p className="online-error" role="alert">
-            {error}
-          </p>
-        )}
-        <button className="online-primary" disabled={pending}>
-          {pending ? "Opening your room…" : "Create a private room"}
-          <ArrowRight size={18} />
-        </button>
-        <p className="online-verified-note">
-          <ShieldCheck size={15} />
-          Every player signs in with a verified email.
-        </p>
-      </form>
-    </main>
   );
 }
 
@@ -310,6 +160,11 @@ function OnlineTable({
   const { state, error, pending, action, connection, inviteUrl } =
     useOnlineRoom(roomId, invite, account.profile, changeName);
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2200);
+    return () => clearTimeout(timer);
+  }, [copied]);
   const [story, setStory] = useState("");
   const copy = async () => {
     try {
@@ -372,96 +227,16 @@ function OnlineTable({
           <h1>Opening your room…</h1>
         </div>
       ) : state.phase === "waiting" ? (
-        <section className="online-waiting">
-          <div className="online-waiting-copy">
-            <h1>
-              A chair for
-              <br />
-              <em>your people.</em>
-            </h1>
-            <p>
-              Send this invitation to your friend. They’ll sign in and join you
-              here.
-            </p>
-            <div className="online-invite">
-              <label htmlFor="online-invite">Room invitation</label>
-              <div>
-                <input
-                  id="online-invite"
-                  readOnly
-                  value={inviteUrl}
-                  onFocus={(e) => e.target.select()}
-                />
-                <button onClick={copy} aria-label="Copy room invitation">
-                  {copied ? <Check size={18} /> : <Copy size={18} />}
-                </button>
-              </div>
-            </div>
-            <p className="online-field-note">
-              Only signed-in accounts with verified emails can join. Treat your
-              invite link as private.
-            </p>
-          </div>
-          <div className="online-roster">
-            <h2>
-              At the table <span>{state.members.length}/12</span>
-            </h2>
-            <ul>
-              {state.members.map((member) => (
-                <li key={member.id}>
-                  <ProfileAvatar
-                    profile={{
-                      avatar: member.avatar ?? 0,
-                      color: member.color ?? 0,
-                    }}
-                    size={42}
-                  />
-                  <div>
-                    <strong>
-                      {member.name}
-                      {member.id === account.profile.id && <small> you</small>}
-                    </strong>
-                    <span>
-                      <i className={member.online ? "member-connected" : ""} />
-                      {member.online ? "Connected" : "Away"} · Email verified
-                    </span>
-                  </div>
-                  {member.id === state.hostId && (
-                    <span className="online-host-label">Host</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {host ? (
-              <button
-                className="online-primary"
-                disabled={
-                  Boolean(pending) ||
-                  state.members.filter((m) => m.online).length < minimum
-                }
-                onClick={() => void action("start")}
-              >
-                {pending ? "Starting…" : "Start together"}
-                <ArrowRight size={17} />
-              </button>
-            ) : (
-              <p className="online-field-note">
-                The host will start when everyone is here.
-              </p>
-            )}
-            {host && state.members.filter((m) => m.online).length < minimum && (
-              <p className="online-field-note">
-                Waiting for{" "}
-                {minimum - state.members.filter((m) => m.online).length} more
-                signed-in{" "}
-                {minimum - state.members.filter((m) => m.online).length === 1
-                  ? "player"
-                  : "players"}
-                .
-              </p>
-            )}
-          </div>
-        </section>
+        <RoomWaiting
+          state={state}
+          you={account.profile.id}
+          inviteUrl={inviteUrl}
+          copied={copied}
+          onCopy={() => void copy()}
+          onStart={() => void action("start")}
+          pending={Boolean(pending)}
+          minimum={minimum}
+        />
       ) : state.phase === "finished" ? (
         <section className="online-finished">
           <Check size={35} />
