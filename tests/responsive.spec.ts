@@ -7,6 +7,17 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768],
     await page.goto(process.env.AFTERHOURS_TEST_URL ?? "http://127.0.0.1:5173");
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
     expect(await fits()).toBe(true);
+    expect(await page.locator('.landing-finale').evaluate((section) => {
+      const mark = section.querySelector('.finale-mark');
+      if (!mark) return false;
+      const outer = section.getBoundingClientRect();
+      const inner = mark.getBoundingClientRect();
+      return getComputedStyle(section).position === 'relative' && inner.top >= outer.top && inner.top < outer.bottom;
+    })).toBe(true);
+    expect(await page.locator('.site-header button').evaluateAll((buttons) => buttons.every((button) => {
+      const r = button.getBoundingClientRect();
+      return r.width === 0 || (r.left >= 0 && r.right <= innerWidth);
+    }))).toBe(true);
     await page.getByRole("button", { name: "Start the night", exact: true }).click();
     for (const name of ["QA Ada", "QA Tobi"]) {
       await page.getByRole("textbox", { name: "The guest list" }).fill(name);

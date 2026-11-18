@@ -8,6 +8,7 @@ import './neutral-borders.css'
 import './profile.css'
 import './scrollbars.css'
 import './responsive.css'
+import './landing.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

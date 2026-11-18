@@ -23,7 +23,7 @@ test("mobile lobby fits, filters decks, and has no serious accessibility violati
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Good friends. Bad decisions." }),
+    page.getByRole("heading", { name: "Stay a little longer." }),
   ).toBeVisible();
   expect(
     await page.evaluate(

@@ -74,13 +74,17 @@ GitHub Actions runs lint, production compilation, and browser/game checks. Datab
 
 ## Design and motion
 
-Warm charcoal, cream, citrus, terracotta, lavender, and rose. Manrope and DM Sans fonts are bundled locally. Seven React Bits components are vendored with licenses; five are from the requested micro-interaction catalogue. Motion powers page and room transitions. shadcn/Radix supplies accessible dialogs and switches.
+The landing page pairs ink black and warm ivory with copper, muted plum and sage. Original patterned card objects, paper edges, soft pointer tilt, an interactive question preview, and a side-chat illustration give it an editorial direction. Manrope, DM Sans, and Instrument Serif italic are bundled locally. The game retains its familiar charcoal and coloured-card interface. See [LANDING-RESEARCH.md](LANDING-RESEARCH.md) for the first-party references inspected in Chrome and the original implementation choices.
+
+Seven React Bits components are vendored with licenses; five are from the requested micro-interaction catalogue. Motion powers page and room transitions. shadcn/Radix supplies accessible dialogs and switches. [DESIGN-AUDIT.md](DESIGN-AUDIT.md) records the installed design-review tools, manual refinements, and the limits of the automated scan.
 
 Dialog openings settle over 680 ms, with a gradually faded backdrop and staggered rule content. Closing, menus, cards, and chat use matching gentle timings. Device reduced-motion settings suppress these effects. Form scroll areas sit inside clipped rounded frames with a light inset scrollbar; the close control scrolls with the header. Edges and keyboard focus use neutral colours rather than purple outlines.
 
 ## Checks
 
-Release verification: all 32 local checks and all eight live-site checks passed on 18 November 2026. Live checks covered profile persistence, five phone/tablet viewport sizes, room authorization/isolation, and two-browser text and recorded voice playback. The launch PR and merged main CI runs passed. Production dependency audit: zero vulnerabilities.
+Initial launch verification: all 32 local checks and all eight live-site checks passed on 18 November 2026. Live checks covered profile persistence, five phone/tablet viewport sizes, room authorization/isolation, and two-browser text and recorded voice playback. The launch PR and merged main CI runs passed. Production dependency audit: zero vulnerabilities.
+
+Landing redesign verification: all 33 local tests passed, followed by six passing targeted checks after the final layout correction. Production compilation and lint passed. Four viewport accessibility/overflow reviews and the manually invoked Impeccable source scan are documented in [DESIGN-AUDIT.md](DESIGN-AUDIT.md).
 
 ```sh
 npm run lint
@@ -89,7 +93,7 @@ npm run build
 npm audit --omit=dev
 ```
 
-The 32-test suite covers card uniqueness, exhaustion, adult/deep filters, mixed mode, voting, persisted progress, two-client room isolation, host authorization, voice delivery and playback, accessibility, reduced motion, modal scrolling, the growing composer, profiles, and Neon authorization. Responsive flows cover 320×568, 390×844, 768×1024, 1024×768, and 844×390. These are browser viewport checks; physical iOS/Android devices were not available. Browser audio checks use a fake microphone. Set `AFTERHOURS_TEST_URL` to test a deployed production build.
+The test suite covers card uniqueness, exhaustion, adult/deep filters, mixed mode, voting, persisted progress, two-client room isolation, host authorization, voice delivery and playback, accessibility, reduced motion, modal scrolling, the growing composer, profiles, Neon authorization, and the landing page's keyboard card flip and question preview. Responsive flows cover 320×568, 390×844, 768×1024, 1024×768, and 844×390. These are browser viewport checks; physical iOS/Android devices were not available. Browser audio checks use a fake microphone. Set `AFTERHOURS_TEST_URL` to test a deployed production build.
 
 Production dependencies currently pass `npm audit --omit=dev`. The full development dependency audit reports an upstream `picomatch` advisory through the current Vite toolchain; no patched current `picomatch` release was available during this build. The dev server binds to loopback by default.
 

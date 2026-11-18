@@ -3,6 +3,7 @@
 tests
 database
 node_modules
+dist
 work
 playwright-report
 test-results

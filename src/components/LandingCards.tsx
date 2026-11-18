@@ -1,0 +1,243 @@
+import { useId } from "react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "motion/react";
+import { prompts, type GameId } from "../data/prompts";
+import { ArrowUpRight, CornerDownLeft, RotateCw } from "lucide-react";
+import FlipCard from "./reactbits/FlipCard";
+
+export function DeckInsignia({ game }: { game: GameId }) {
+  const id = useId();
+  return (
+    <svg
+      className={`deck-insignia insignia-${game}`}
+      viewBox="0 0 180 180"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient
+          id={id}
+          x1="20"
+          y1="20"
+          x2="160"
+          y2="155"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="currentColor" stopOpacity=".4" />
+          <stop offset=".32" stopColor="currentColor" />
+          <stop offset=".58" stopColor="currentColor" stopOpacity=".6" />
+          <stop offset="1" stopColor="currentColor" />
+        </linearGradient>
+      </defs>
+      <g stroke={`url(#${id})`} strokeWidth="1.3">
+        {game === "truth" &&
+          Array.from({ length: 13 }, (_, i) => (
+            <ellipse
+              key={i}
+              cx="90"
+              cy="90"
+              rx={23 + i * 3.7}
+              ry={68 - i * 2.3}
+              transform={`rotate(${i * 13.85} 90 90)`}
+            />
+          ))}
+        {game === "never" &&
+          Array.from({ length: 13 }, (_, i) => (
+            <ellipse
+              key={i}
+              cx={70 + i * 3.2}
+              cy="90"
+              rx={25 + i * 2.4}
+              ry={68 - i * 1.7}
+              transform="rotate(-22 90 90)"
+            />
+          ))}
+        {game === "likely" &&
+          Array.from({ length: 9 }, (_, i) => (
+            <rect
+              key={i}
+              x={35 + i * 4.3}
+              y={35 + i * 4.3}
+              width={110 - i * 8.6}
+              height={110 - i * 8.6}
+              rx={19 - i}
+              transform={`rotate(${i * 8} 90 90)`}
+            />
+          ))}
+        {game === "rather" &&
+          Array.from({ length: 12 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${28 + i * 4} 90a${62 - i * 4} ${62 - i * 4} 0 0 1 ${124 - i * 8} 0M${28 + i * 4} 96a${62 - i * 4} ${62 - i * 4} 0 0 0 ${124 - i * 8} 0`}
+            />
+          ))}
+      </g>
+    </svg>
+  );
+}
+
+const titles: Record<GameId, React.ReactNode> = {
+  truth: (
+    <>
+      Truth
+      <br />
+      <em>or dare.</em>
+    </>
+  ),
+  never: (
+    <>
+      Never
+      <br />
+      have I <em>ever.</em>
+    </>
+  ),
+  likely: (
+    <>
+      Most
+      <br />
+      <em>likely to.</em>
+    </>
+  ),
+  rather: (
+    <>
+      Would
+      <br />
+      you <em>rather?</em>
+    </>
+  ),
+};
+const sampleQuestion = prompts.filter(
+  (p) => p.kind === "truth" && p.heat === "bold" && !p.adult,
+)[2].text;
+
+export function PrintedCard({
+  game,
+  back = false,
+}: {
+  game: GameId;
+  back?: boolean;
+}) {
+  return (
+    <div
+      className={`printed-card printed-${game} ${back ? "printed-reverse" : ""}`}
+      aria-hidden={!back}
+    >
+      <div className="printed-top">
+        <span>
+          afterhours<span>.</span>
+        </span>
+        <ArrowUpRight size={15} />
+      </div>
+      {back ? (
+        <>
+          <span className="print-question-label">A LITTLE TRUTH</span>
+          <p className="print-question">{sampleQuestion}</p>
+          <span className="printed-foot">
+            Your story. Your call. <RotateCw size={12} />
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="printed-name">{titles[game]}</span>
+          <DeckInsignia game={game} />
+          <div className="printed-foot">
+            <span>
+              GOOD COMPANY.
+              <br />
+              UNEXPECTED ANSWERS.
+            </span>
+            <span>18+</span>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function CardScene() {
+  const reduced = useReducedMotion();
+  const mx = useMotionValue(0),
+    my = useMotionValue(0);
+  const rotateY = useSpring(mx, { stiffness: 70, damping: 22 });
+  const rotateX = useSpring(my, { stiffness: 70, damping: 22 });
+  return (
+    <div
+      className="card-scene"
+      onPointerMove={(e) => {
+        if (reduced || e.pointerType !== "mouse") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        mx.set(((e.clientX - r.left - r.width / 2) / r.width) * 7);
+        my.set((-(e.clientY - r.top - r.height / 2) / r.height) * 7);
+      }}
+      onPointerLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
+    >
+      <div className="scene-light" />
+      <div className="scene-orbit orbit-a" />
+      <div className="scene-orbit orbit-b" />
+      <div className="scene-floor" />
+      <motion.div className="scene-hand" style={{ rotateX, rotateY }}>
+        <motion.div
+          className="scene-card scene-card-left"
+          initial={{ opacity: 0, x: 40, rotate: -8 }}
+          animate={{ opacity: 1, x: 0, rotate: -22 }}
+          transition={{ duration: 1.3, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <PrintedCard game="never" />
+        </motion.div>
+        <motion.div
+          className="scene-card scene-card-right"
+          initial={{ opacity: 0, x: -40, rotate: 8 }}
+          animate={{ opacity: 1, x: 0, rotate: 18 }}
+          transition={{ duration: 1.3, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <PrintedCard game="rather" />
+        </motion.div>
+        <motion.div
+          className="scene-card scene-card-front"
+          initial={{ opacity: 0, y: 65 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <motion.div
+            animate={reduced ? {} : { y: [0, -10, 0], rotate: [-7, -5, -7] }}
+            transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <FlipCard
+              width={286}
+              height={390}
+              radius={17}
+              background="#ec9a77"
+              color="#35221c"
+              stiffness={70}
+              damping={21}
+              tiltMax={5}
+              hoverScale={1.025}
+              glareOpacity={0.1}
+              ariaLabel="Flip the sample Truth or Dare card"
+              front={<PrintedCard game="truth" />}
+              back={<PrintedCard game="truth" back />}
+            />
+          </motion.div>
+        </motion.div>
+      </motion.div>
+      <span className="scene-edition">
+        THE AFTERHOURS COLLECTION
+        <br />
+        <b>FOUR DECKS. NO SMALL TALK.</b>
+      </span>
+      <span className="scene-note">
+        <CornerDownLeft size={30} strokeWidth={1.25} /> a little curious? flip
+        it.
+      </span>
+      <div className="scene-dot dot-one" />
+      <div className="scene-dot dot-two" />
+    </div>
+  );
+}

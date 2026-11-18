@@ -226,6 +226,7 @@ export default function App() {
       reducedMotion="user"
       transition={{ type: "spring", stiffness: 200, damping: 27, mass: 1 }}
     >
+      <div className={view === "lobby" ? "landing-site" : "game-site"}>
       <a className="skip-link" href="#main">
         Skip to the game
       </a>
@@ -495,6 +496,7 @@ export default function App() {
           onClose={() => setNotice((n) => (n?.id === notice.id ? null : n))}
         />
       )}
+      </div>
     </MotionConfig>
   );
 }
