@@ -345,6 +345,13 @@ test("chat opens as a contained mobile sheet with accessible controls", async ({
     exact: true,
   });
   await expect(dialog).toBeVisible();
+  await dialog.evaluate((el) =>
+    Promise.all(
+      el.getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  );
   expect(
     await dialog.evaluate((el) => {
       const r = el.getBoundingClientRect();
