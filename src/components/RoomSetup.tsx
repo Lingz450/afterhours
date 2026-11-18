@@ -101,7 +101,7 @@ export function RoomSetup({
                 type="button"
                 key={game.id}
                 className={`studio-deck studio-deck-${game.id}`}
-                aria-label={`${game.name} ${game.min}–12 players`}
+                aria-label={`${game.name} 2 players`}
                 aria-pressed={mode === game.id}
                 onClick={() => setMode(game.id)}
                 style={{ "--deck-tint": game.color } as CSSProperties}
@@ -114,9 +114,7 @@ export function RoomSetup({
                   </span>
                 </span>
                 <span className="studio-deck-name">{game.name}</span>
-                <span className="studio-deck-players">
-                  {game.min}–12 players
-                </span>
+                <span className="studio-deck-players">2 players</span>
                 <span className="studio-selection" aria-hidden="true">
                   {mode === game.id && <Check size={13} />}
                 </span>

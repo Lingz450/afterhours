@@ -19,7 +19,7 @@ test("mobile lobby fits, filters decks, and has no serious accessibility violati
     .click();
   await expect(
     page.getByRole("button", { name: "Play Most Likely To", exact: true }),
-  ).toHaveCount(0);
+  ).toBeVisible();
   const audit = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa"])
     .analyze();

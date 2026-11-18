@@ -1,6 +1,8 @@
 import { test, expect, type BrowserContext } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { parse } from "dotenv";
+import { Pool } from "pg";
 
 const fixturePath =
   process.env.AFTERHOURS_ONLINE_FIXTURES ??
@@ -27,6 +29,7 @@ test("verified online accounts own their seats and choices stay private until re
   browser,
 }) => {
   test.skip(users.length < 3, "Private account fixtures not configured");
+  test.setTimeout(90000);
   const contexts = await Promise.all(
     [0, 1, 2].map(() => browser.newContext({ baseURL: base })),
   );
@@ -80,7 +83,32 @@ test("verified online accounts own their seats and choices stay private until re
     expect(roster.members).toHaveLength(1);
     expect(roster.members[0].id).toBe(roster.you);
     expect(JSON.stringify(roster.members)).not.toContain("Invented stranger");
-    await call(1, req("join"));
+    await call(0, req("start"), 400);
+    const joined = await call(1, req("join"));
+    const full = await call(2, req("join"), 409);
+    expect(JSON.stringify(full)).toContain("both seats are taken");
+    // Reproduce mobile background suspension without a 25-second sleep.
+    // Only mutate this reserved development room, never a remote deployment.
+    if (["127.0.0.1", "localhost"].includes(new URL(base).hostname)) {
+      const localEnv = existsSync(".env") ? parse(readFileSync(".env")) : {};
+      const pool = new Pool({
+        connectionString: (
+          process.env.DATABASE_URL ?? localEnv.DATABASE_URL
+        )?.replace(/sslmode=require\b/, "sslmode=verify-full"),
+      });
+      try {
+        await pool.query(
+          "UPDATE afterhours.online_members SET seen_at=now()-interval '2 minutes' WHERE room_id=$1 AND profile_id=$2",
+          [roomId, joined.room.you],
+        );
+        const away = (await call(0, req("poll"))).room.members.find(
+          (member: { id: string }) => member.id === joined.room.you,
+        );
+        expect(away.online).toBe(false);
+      } finally {
+        await pool.end();
+      }
+    }
     await call(1, req("start"), 403);
     const started = await call(0, req("start"));
     const cardId = started.room.prompt.id;
@@ -118,6 +146,15 @@ test("verified online accounts own their seats and choices stay private until re
     await call(0, req("next", { round: 1 }), 409);
     await call(0, req("leave"));
     await call(1, req("poll"), 404);
+    const pairGame = await call(0, {
+      action: "create",
+      input: { mode: "likely", heat: "afterdark", rounds: 8, deep: true },
+    });
+    roomId = pairGame.room.id;
+    await call(1, { roomId, action: "join", invite: pairGame.invite });
+    const pairStarted = await call(0, { roomId, action: "start" });
+    expect(pairStarted.room.game).toBe("likely");
+    expect(pairStarted.room.members).toHaveLength(2);
   } finally {
     if (roomId && tokens[0])
       await contexts[0].request.post("/api/online/room", {
@@ -153,7 +190,7 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
     await host.getByRole("switch", { name: "Go deeper", exact: true }).click();
     await host
       .getByRole("button", {
-        name: "Would You Rather 2–12 players",
+        name: "Would You Rather 2 players",
         exact: true,
       })
       .click();

@@ -222,7 +222,7 @@ function RoomStory() {
           </li>
           <li>
             <Users size={17} />
-            One link. Up to twelve people.
+            One link. Just the two of you.
           </li>
         </ul>
         <span className="room-story-note">
@@ -318,7 +318,7 @@ export function Lobby({
                 <span>
                   Your people. Your pace.
                   <br />
-                  <b>2–12 players · Verified accounts</b>
+                  <b>2 players · Verified accounts</b>
                 </span>
               </div>
             </motion.div>

@@ -34,7 +34,7 @@ export function RoomWaiting({
 }) {
   const reduced = useReducedMotion();
   const host = state.hostId === you;
-  const ready = state.members.filter((member) => member.online).length;
+  const ready = state.members.length;
   const remaining = Math.max(0, minimum - ready);
   const game = games.find((game) => game.id === state.mode);
   return (
@@ -107,7 +107,7 @@ export function RoomWaiting({
           <h2>At the table</h2>
           <span>
             {state.members.length}
-            <small>/12</small>
+            <small>/2</small>
           </span>
         </div>
         <ul>
@@ -161,10 +161,7 @@ export function RoomWaiting({
                   ? "A seat for your friend"
                   : "A few seats to fill"}
               </strong>
-              <p>
-                {remaining} more signed-in{" "}
-                {remaining === 1 ? "player" : "players"} before the first card.
-              </p>
+              <p>Your friend needs to join with their own account.</p>
             </div>
           </div>
         )}
@@ -173,14 +170,14 @@ export function RoomWaiting({
             <span>
               {ready >= minimum
                 ? "Ready when you are"
-                : `${ready} of ${minimum} ready`}
+                : `${ready} of ${minimum} joined`}
             </span>
-            <span>{game?.min ?? 2}–12 players</span>
+            <span>2 players</span>
           </div>
           <div
             className="lounge-ready-track"
             role="progressbar"
-            aria-label="Players ready to start"
+            aria-label="Players joined"
             aria-valuemin={0}
             aria-valuemax={minimum}
             aria-valuenow={Math.min(ready, minimum)}
@@ -198,7 +195,7 @@ export function RoomWaiting({
         {host ? (
           <button
             className="online-primary"
-            disabled={pending || remaining > 0}
+            disabled={pending || ready !== 2}
             onClick={onStart}
           >
             {pending ? "Starting…" : "Start together"}
