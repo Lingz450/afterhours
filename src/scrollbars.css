@@ -1,0 +1,102 @@
+/* One scrollbar theme for the page, dialogs, lists, menus, and form fields. */
+:root {
+  --scrollbar-thumb: #aaa59f;
+  --scrollbar-thumb-hover: #d4e895;
+  --scrollbar-track: #242225;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+html {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports selector(::-webkit-scrollbar) {
+  /* Non-auto standard colours override WebKit styling in modern Chromium.
+     Let the custom parts own the appearance so Windows arrows stay hidden. */
+  *, html {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+    background: transparent;
+  }
+
+  html::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: var(--scrollbar-track);
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+    border: 0;
+    margin: 8px 0;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    margin-block: 12px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    min-height: 36px;
+    min-width: 36px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--scrollbar-thumb);
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover,
+  *::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  *::-webkit-scrollbar-button,
+  *::-webkit-scrollbar-button:single-button,
+  *::-webkit-scrollbar-button:double-button {
+    display: none;
+    width: 0;
+    height: 0;
+    min-width: 0;
+    min-height: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-corner,
+  *::-webkit-resizer {
+    background: transparent;
+    border: 0;
+  }
+
+  .modal-scroll::-webkit-scrollbar-track,
+  .shelf-list::-webkit-scrollbar-track,
+  .chat-thread::-webkit-scrollbar-track {
+    margin-block: 22px;
+  }
+}
+
+/* The message composer keeps its auto-growing, scrollbar-free appearance. */
+.chat-composer textarea {
+  scrollbar-width: none;
+}
+
+.chat-composer textarea::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@media (forced-colors: active) {
+  *, html {
+    scrollbar-color: auto;
+  }
+}

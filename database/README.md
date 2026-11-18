@@ -1,0 +1,36 @@
+# Afterhours on Neon
+
+Created and verified on 18 November 2026 with the user's explicit choice of a separate project.
+
+- Project: **Afterhours** (`flat-surf-43828380`)
+- Branch: **development** (`br-polished-resonance-b9xf2blz`)
+- Region: **AWS Frankfurt** (`aws-eu-central-1`)
+- Database: `afterhours`; PostgreSQL 18
+- [Open the Neon project](https://console.neon.tech/app/projects/flat-surf-43828380)
+
+The checked-in migration has been applied to the development branch. The `main` branch and unrelated application projects are unchanged. `neon-project.json` records non-secret identifiers. Connection credentials live only in git-ignored `.env`.
+
+## Live features
+
+- Profile creation and updates, with name, bio, avatar, and colour.
+- Anonymous browser identities authenticated by a random HttpOnly SameSite cookie. Database rows contain only the credential's hash. This is not a registered user account or a cross-device login.
+- Played-card history uploads, downloads, duplicate prevention, and explicit reset for the current identity.
+- 1,620 original seeded cards, including 850 adult-first cards and 790 deep/intimacy cards.
+- Private ownership checks for each profile/history request, input validation, SQL parameters, cross-origin write rejection, and no credentials in client bundles.
+
+Saved favourites, custom cards, and game progress remain browser-local. Migration 002 adds production live rooms, members, and messages with private bytea voice data, capability hashes, expiry, and cascade deletion. Production uses branch `br-empty-leaf-b90n9e7k`; runtime requests have a restricted role and the server enforces identity and membership checks. RLS permits only this private server role; it is never exposed to browsers.
+
+The administrative `provision-runtime.mjs` creates a new restricted role and writes its credentials only to an ignored `.env.production.runtime.local`. Run it once, with the intended production branch's `DIRECT_DATABASE_URL`. It refuses implicit credential rotation. Configure only the runtime `DATABASE_URL` and a random `CRON_SECRET` in Vercel. Daily cleanup deletes rooms expired by age or inactivity, with their messages and audio. API access expires immediately even before physical cleanup.
+
+## Commands
+
+```sh
+npm run db:migrate
+npm run db:seed
+```
+
+Migrations use `DIRECT_DATABASE_URL`; application requests use pooled `DATABASE_URL` with TLS verification. The initial migration is versioned in `afterhours.schema_migrations`, and the card seed is idempotent. Run migrations on this development branch before choosing a branch for deployment.
+
+`npm test` includes Neon integration tests when `/api/health` reports the database is connected. They check profile round-trips, identity isolation, history ownership, field validation, and origin checks. The development branch contains clearly named QA profiles created by those checks.
+
+Row-level security is enabled on application tables with no public browser policies. The current server connection is a privileged project role and the server performs authorization; introduce a narrower runtime role and fully designed policies before public production deployment. Do not expose this connection through a browser-facing Data API.

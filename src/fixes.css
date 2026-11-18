@@ -1,0 +1,115 @@
+/* One translation system: Tailwind's individual translate property must not
+   compound with the track's custom transform. Thumb travel = 44 - 6 - 18 = 20. */
+[data-slot="switch"].app-switch {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 44px !important;
+  height: 26px !important;
+  min-width: 44px;
+  border: 3px solid transparent !important;
+  padding: 0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+[data-slot="switch-thumb"].app-switch-thumb {
+  display: block;
+  flex: 0 0 18px;
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50%;
+  translate: none !important;
+  transform: translateX(0) !important;
+  background: #f5f0f7 !important;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 180ms ease;
+  box-shadow: 0 1px 3px #0002;
+}
+[data-slot="switch"][data-state="checked"] .app-switch-thumb {
+  transform: translateX(20px) !important;
+  background: #29252c !important;
+}
+.headline-star {
+  right: -35px;
+  margin-left: 0;
+}
+.deep-setting {
+  margin-top: 2px;
+  border-top: 0;
+}
+.deep-setting + .rounds-row {
+  border-top: 0;
+  margin-top: 0;
+}
+.history-note {
+  padding: 0 0 17px 35px;
+}
+.history-note strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.history-note p {
+  color: #bca9cb;
+  font-size: 11px;
+  line-height: 1.8;
+  margin-top: 6px;
+}
+.history-note .quiet-button {
+  font-size: 10px;
+  margin-left: -6px;
+}
+
+/* Scroll inside the rounded frame, leaving both end caps completely clear. */
+[data-slot="dialog-content"].app-dialog {
+  padding: 0 !important;
+  overflow: clip !important;
+  display: block !important;
+}
+.modal-scroll {
+  position: relative;
+  min-height: 0;
+  padding: 32px;
+  max-height: calc(100dvh - 44px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.consent {
+  position: relative;
+}
+.consent > input {
+  z-index: 1;
+  cursor: pointer;
+  top: 1px;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.checkbox-visual,
+.checkbox-visual * {
+  pointer-events: none;
+}
+.modal-close {
+  position: absolute;
+  z-index: 2;
+}
+body {
+  overflow-x: clip;
+}
+@media (max-width: 420px) {
+  .modal-scroll {
+    padding: 25px 21px;
+    max-height: calc(100dvh - 28px);
+  }
+}
+@media (max-width: 420px) {
+  .hero h1 .headline-star {
+    right: -21px;
+    margin-left: 0;
+  }
+}

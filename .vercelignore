@@ -1,0 +1,8 @@
+.env
+.env.*
+tests
+database
+node_modules
+work
+playwright-report
+test-results

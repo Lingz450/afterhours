@@ -1,0 +1,40 @@
+.wordmark > .brand-mark { width: 2.25rem; height: 2.25rem; color: var(--lime); flex-shrink: 0; }
+.wordmark { letter-spacing: -.065em; }
+@media (max-width: 420px) {
+  .hero-stage .mini-card-side { left: calc(50% - 165px); transform: rotate(-15deg); }
+  .hero-stage .mini-card-back { left: calc(50% - 32px); transform: rotate(15deg); }
+  .hero-stage .stage-note { bottom: -12px; right: -8px; }
+  .hero-stage .stage-stamp { bottom: -30px; }
+}
+@media (max-width: 389px) { .hero-stage { scale: .74; } }
+@media (pointer: coarse) {
+  button.icon-button, .chat-icon-button, .audio-play, .composer-icon, .profile-edit, .chat-name-edit { min-width: 2.75rem; min-height: 2.75rem; }
+  input:not([type="checkbox"]):not([type="range"]), textarea, select { font-size: 1rem !important; }
+  .chat-composer { gap: .25rem; }
+  .chat-composer textarea { min-width: 0; }
+  .player-chip button { min-width: 2rem; min-height: 2rem; }
+}
+.chat-mobile[data-slot="dialog-content"] {
+  bottom: max(.75rem, env(safe-area-inset-bottom)) !important;
+  max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+@media (max-height: 500px) {
+  .chat-mobile[data-slot="dialog-content"] { height: calc(100dvh - 1.5rem); max-width: 36rem !important; }
+  .chat-panel-header { padding-top: .65rem; padding-bottom: .65rem; }
+  .chat-panel-members { padding-top: .35rem; padding-bottom: .35rem; }
+  .chat-empty { gap: .5rem; padding-block: .75rem; }
+  .chat-empty-doodle, .chat-empty > span { display: none; }
+  .chat-empty h3 { font-size: 1.1rem; }
+  .chat-empty > p { font-size: .75rem; }
+  .chat-composer-area { padding-block: .5rem; }
+}
+@media (max-width: 359px) {
+  .hero-stage { scale: .66; margin-top: -25px; margin-bottom: -40px; }
+  .wordmark { font-size: 1.1rem; gap: .35rem; }
+  .wordmark > .brand-mark { width: 1.7rem; height: 1.7rem; }
+  .hero-meta { gap: .5rem; font-size: .65rem; }
+  .chat-panel-header { padding-inline: .75rem; gap: .5rem; }
+  .chat-panel-header h2 { font-size: 1.1rem; }
+  .chat-thread { padding-inline: .75rem; }
+  .chat-composer-area { padding-inline: .65rem; }
+}
