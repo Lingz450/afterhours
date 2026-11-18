@@ -17,7 +17,7 @@ Account release update: migrations 001–006 are now applied to both development
 - Profile creation and updates, with name, bio, avatar, and colour.
 - Anonymous browser identities authenticated by a random HttpOnly SameSite cookie. Database rows contain only the credential's hash. This is not a registered user account or a cross-device login.
 - Played-card history uploads, downloads, duplicate prevention, and explicit reset for the current identity.
-- 1,620 original seeded cards, including 850 adult-first cards and 790 deep/intimacy cards.
+- 2,620 original seeded cards, including 1,600 adult-first cards and 1,165 deep/intimacy cards (overlapping groups). The latest 1,000 are additive; existing IDs and played-card history are preserved.
 - Private ownership checks for each profile/history request, input validation, SQL parameters, cross-origin write rejection, and no credentials in client bundles.
 
 Saved favourites, custom cards, and game progress remain browser-local. Migration 002 adds production live rooms, members, and messages with private bytea voice data, capability hashes, expiry, and cascade deletion. Production uses branch `br-empty-leaf-b90n9e7k`; runtime requests have a restricted role and the server enforces identity and membership checks. RLS permits only this private server role; it is never exposed to browsers.
