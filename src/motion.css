@@ -1,0 +1,144 @@
+/* Gentle entrances share one ease and never override the dialog's -50% anchor. */
+:root {
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-slot="dialog-overlay"][data-state="open"] {
+  animation: soft-backdrop-in 620ms var(--ease-soft) both !important;
+}
+[data-slot="dialog-overlay"][data-state="closed"] {
+  animation: soft-backdrop-out 440ms cubic-bezier(0.4, 0, 0.2, 1) both !important;
+}
+[data-slot="dialog-content"].app-dialog[data-state="open"] {
+  animation: soft-dialog-in 680ms var(--ease-soft) both !important;
+  transform-origin: 50% 55%;
+}
+[data-slot="dialog-content"].app-dialog[data-state="closed"] {
+  animation: soft-dialog-out 420ms cubic-bezier(0.4, 0, 0.2, 1) both !important;
+  pointer-events: none;
+}
+.app-dialog[data-state="open"] [data-slot="dialog-header"] {
+  animation: soft-content-in 620ms var(--ease-soft) 70ms both;
+}
+.app-dialog[data-state="open"] .rules-list li {
+  animation: soft-content-in 650ms var(--ease-soft) both;
+}
+.app-dialog[data-state="open"] .rules-list li:nth-child(1) {
+  animation-delay: 110ms;
+}
+.app-dialog[data-state="open"] .rules-list li:nth-child(2) {
+  animation-delay: 155ms;
+}
+.app-dialog[data-state="open"] .rules-list li:nth-child(3) {
+  animation-delay: 200ms;
+}
+.app-dialog[data-state="open"] .rules-list li:nth-child(4) {
+  animation-delay: 245ms;
+}
+.app-dialog[data-state="open"] > .full-width,
+.app-dialog[data-state="open"] .setup-section,
+.app-dialog[data-state="open"] .player-input,
+.app-dialog[data-state="open"] .shelf-list,
+.app-dialog[data-state="open"] .setting-row,
+.app-dialog[data-state="open"] .privacy-note {
+  animation: soft-content-in 650ms var(--ease-soft) 120ms both;
+}
+.playing-card-wrap {
+  animation: soft-card-in 650ms var(--ease-soft) both;
+}
+.truth-choice {
+  animation: soft-content-in 600ms var(--ease-soft) both;
+}
+.revealed-actions {
+  animation: soft-content-in 650ms var(--ease-soft) 130ms both;
+}
+.tile-arrow,
+.game-tile .deck-art,
+.mix-icon {
+  transition-duration: 420ms;
+  transition-timing-function: var(--ease-soft);
+}
+.mix-banner:hover .mix-icon {
+  transform: rotate(0);
+}
+.button {
+  transition-duration: 300ms;
+  transition-timing-function: var(--ease-soft);
+}
+.glide-select__menu {
+  --gs-ease-out: var(--ease-soft);
+}
+@keyframes soft-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes soft-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+}
+@keyframes soft-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes soft-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes soft-content-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 9px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes soft-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) rotate(-1deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body [data-slot="dialog-content"].app-dialog[data-state],
+  body [data-slot="dialog-content"].app-dialog[data-state] *,
+  body [data-slot="dialog-overlay"][data-state] {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"].app-dialog,
+  .app-dialog *,
+  .playing-card-wrap,
+  .truth-choice,
+  .revealed-actions {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transform: none;
+  }
+}
