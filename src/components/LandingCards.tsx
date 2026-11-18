@@ -8,6 +8,7 @@ import {
 import { prompts, type GameId } from "../data/prompts";
 import { ArrowUpRight, CornerDownLeft, RotateCw } from "lucide-react";
 import FlipCard from "./reactbits/FlipCard";
+import { FlameFrame } from "./FlameFrame";
 
 export function DeckInsignia({ game }: { game: GameId }) {
   const id = useId();
@@ -126,6 +127,7 @@ export function PrintedCard({
       className={`printed-card printed-${game} ${back ? "printed-reverse" : ""}`}
       aria-hidden={!back}
     >
+      <FlameFrame game={game} />
       <div className="printed-top">
         <span>
           afterhours<span>.</span>

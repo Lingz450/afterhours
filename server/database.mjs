@@ -2,7 +2,8 @@ import "dotenv/config";
 import pg from "pg";
 import express from "express";
 import { createHash, randomBytes } from "node:crypto";
-import { attachRoomApi } from "./room-api.mjs";
+import { attachOnlineApi } from "./online-api.mjs";
+import { attachAuthProxy } from "./auth-proxy.mjs";
 
 const connectionString = process.env.DATABASE_URL?.replace(
   /sslmode=require\b/,
@@ -16,6 +17,13 @@ const pool = connectionString
       connectionTimeoutMillis: 10000,
     })
   : null;
+// Idle connections may be closed by the network or a suspended compute. The
+// pool removes that connection; a listener prevents an unhandled process exit.
+pool?.on("error", () => {
+  process.stderr.write(
+    "Afterhours: an idle database connection closed; reconnecting on demand.\n",
+  );
+});
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 function identityToken(req) {
   const value = (req.headers.cookie ?? "")
@@ -78,20 +86,16 @@ export function createApiRouter() {
   );
   const route = (fn) => async (req, res, next) => {
     if (!pool)
-      return res
-        .status(503)
-        .json({
-          error: "Cloud sync is not configured. Your local game still works.",
-          database: "local",
-        });
+      return res.status(503).json({
+        error: "Cloud sync is not configured. Your local game still works.",
+        database: "local",
+      });
     try {
       await fn(req, res, next);
     } catch {
-      res
-        .status(503)
-        .json({
-          error: "Cloud sync is taking a break. Your local copy is still here.",
-        });
+      res.status(503).json({
+        error: "Cloud sync is taking a break. Your local copy is still here.",
+      });
     }
   };
   router.get(
@@ -222,6 +226,13 @@ export function createApiRouter() {
       res.json(result.rows[0]);
     }),
   );
-  attachRoomApi(router, pool);
+  attachAuthProxy(router);
+  // Retire nickname/capability rooms: all playable rooms now require accounts.
+  router.use("/api/room", (_req, res) =>
+    res.status(410).json({
+      error: "This guest room has closed. Sign in to create an account room.",
+    }),
+  );
+  attachOnlineApi(router, pool);
   return router;
 }

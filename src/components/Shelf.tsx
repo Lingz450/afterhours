@@ -10,6 +10,7 @@ import {
   type Prompt,
 } from "../data/prompts";
 import { Modal } from "./Modal";
+import { FlameFrame } from "./FlameFrame";
 import GlideSelect from "./reactbits/GlideSelect";
 
 export function Shelf({
@@ -183,6 +184,7 @@ export function Shelf({
         ) : (
           cards.map((p) => (
             <article className="shelf-card" key={p.id}>
+              <FlameFrame game={p.kind === "dare" ? "truth" : p.kind} />
               <div>
                 <span className="eyebrow">
                   {p.kind} · {heatLabels[p.heat]}

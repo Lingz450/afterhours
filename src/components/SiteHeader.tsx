@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Bookmark,
   CircleHelp,
+  Globe,
   Menu,
   Settings2,
   Volume2,
@@ -21,6 +22,7 @@ export function SiteHeader({
   sound,
   onHome,
   onStart,
+  onOnline,
   onHelp,
   onShelf,
   onProfile,
@@ -32,6 +34,7 @@ export function SiteHeader({
   sound: boolean;
   onHome: () => void;
   onStart: () => void;
+  onOnline: () => void;
   onHelp: () => void;
   onShelf: () => void;
   onProfile: () => void;
@@ -78,6 +81,13 @@ export function SiteHeader({
             if (!e.currentTarget.contains(e.relatedTarget)) setHighlight(null);
           }}
         >
+          <button
+            onClick={onOnline}
+            onPointerEnter={() => setHighlight(3)}
+            onFocus={() => setHighlight(3)}
+          >
+            Play online{indicator(3)}
+          </button>
           <a
             href="#decks-heading"
             onPointerEnter={() => setHighlight(0)}
@@ -151,6 +161,13 @@ export function SiteHeader({
                   <a href="#decks-heading">
                     The games <ArrowUpRight size={17} />
                   </a>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  className="header-menu-item menu-mobile"
+                  onSelect={onOnline}
+                >
+                  Play online
+                  <Globe size={17} />
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
                   className="header-menu-item menu-mobile"
