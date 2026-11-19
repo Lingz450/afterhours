@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { ArrowRight, Check, UserRound, Volume2 } from "lucide-react";
-import { type Mode, type Prompt } from "./data/prompts";
+import { prompts, type Mode, type Prompt } from "./data/prompts";
 import { isPromptList, readLocal, writeLocal } from "./lib/storage";
 import { useSound } from "./lib/sound";
 import { emptyProfile } from "./lib/profile";
@@ -15,6 +15,7 @@ import { TableLoading } from "./components/TableLoading";
 
 type Notice = { id: number; title: string; description?: string };
 const OnlineExperience = lazy(() => import("./components/OnlineExperience"));
+const currentCards = new Map(prompts.map((card) => [card.id, card]));
 
 export default function App() {
   const [online, setOnline] = useState(() => {
@@ -22,7 +23,9 @@ export default function App() {
     return query.has("online") || query.has("room");
   });
   const [favorites, setFavorites] = useState<Prompt[]>(() =>
-    readLocal("favorites", [], isPromptList),
+    readLocal<Prompt[]>("favorites", [], isPromptList).map((card) =>
+      card.custom ? card : (currentCards.get(card.id) ?? card),
+    ),
   );
   const [custom, setCustom] = useState<Prompt[]>(() =>
     readLocal("custom", [], isPromptList),

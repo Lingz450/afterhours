@@ -32,7 +32,14 @@ try {
     `INSERT INTO afterhours.cards (id,kind,intensity,prompt,option_a,option_b,deep,adult,content_fingerprint)
     SELECT id,kind,intensity,prompt,option_a,option_b,deep,adult,content_fingerprint
     FROM jsonb_to_recordset($1::jsonb) AS x(id text,kind text,intensity text,prompt text,option_a text,option_b text,deep boolean,adult boolean,content_fingerprint text)
-    ON CONFLICT (id) DO NOTHING`,
+    ON CONFLICT (id) DO UPDATE SET
+      prompt=EXCLUDED.prompt,
+      option_a=EXCLUDED.option_a,
+      option_b=EXCLUDED.option_b,
+      content_fingerprint=EXCLUDED.content_fingerprint
+    WHERE afterhours.cards.owner_profile_id IS NULL
+      AND (afterhours.cards.prompt,afterhours.cards.option_a,afterhours.cards.option_b,afterhours.cards.content_fingerprint)
+      IS DISTINCT FROM (EXCLUDED.prompt,EXCLUDED.option_a,EXCLUDED.option_b,EXCLUDED.content_fingerprint)`,
     [JSON.stringify(data)],
   );
   await client.query("COMMIT");

@@ -4,6 +4,8 @@
 
 Four adult party games, 2,820 original cards, private account rooms, shared reveals, profiles, text, and voice notes. Built with React, TypeScript, Vite, Motion, Radix, and Neon PostgreSQL/Auth.
 
+The latest wording pass simplifies 867 cards using everyday English. The catalogue size, IDs, heat/deep/adult settings, and played-card history stay intact. [QUESTION-STYLE.md](QUESTION-STYLE.md) sets the writing standard for future cards.
+
 **Live for private testing:** account-only play, redesigned account screens, and flame cards are deployed. Production Neon Auth, trusted origins, migrations, and Vercel configuration are connected. The shared Neon email sender is being used for the user-approved private test; real inbox delivery still needs an owned-account check. See [ONLINE-SETUP.md](ONLINE-SETUP.md).
 
 ![Actual account screen and flame cards](public/account-preview.png)

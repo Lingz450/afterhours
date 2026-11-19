@@ -1,16 +1,24 @@
 # Research and component provenance
 
+## Plain-English wording pass — 19 November 2026
+
+Reworded 867 existing cards across truth, dare, never, likely, and rather. The catalogue remains 2,820 cards with the same IDs and category/adult/deep flags. The pass replaces abstract relationship terms, formal acting/writing instructions, and unnecessarily wordy phrasing with direct questions and everyday language. See [QUESTION-STYLE.md](QUESTION-STYLE.md).
+
+Tone/topic references reviewed: [Cosmopolitan truth or dare](https://www.cosmopolitan.com/relationships/a3120/truth-or-dare-game/), [Never Have I Ever](https://www.cosmopolitan.com/lifestyle/a64057930/never-have-i-ever-questions/), [Would You Rather](https://www.cosmopolitan.com/lifestyle/a64128614/would-you-rather-questions/), and [Most Likely To](https://www.cosmopolitan.com/uk/entertainment/a36801028/most-likely-to-questions-dirty-funny/). The takeaway is conversational questions with distinct playful, romantic, and personal topics. No question collection was copied into the app or closely paraphrased; the edits are to Afterhours' own existing cards.
+
+The seed now synchronizes wording on existing system card IDs so the online database receives the same edit as the browser catalogue. Catalogue verification checks unchanged IDs/flags, valid two-choice options, no duplicate normalized wording, and no collision with another old card's fingerprint during synchronization. Development seeding is checked twice for idempotence.
+
 Research checked on 18 November 2026. Product name Afterhours is a working name, not a trademark clearance.
 
 ## React and animation
 
-| Project           | Role in this app                                                                                                 | Source                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Motion            | View changes, card transitions, interactive feedback, chat drawer, message entrances                             | https://github.com/motiondivision/motion |
+| Project           | Role in this app                                                                                                             | Source                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Motion            | View changes, card transitions, interactive feedback, chat drawer, message entrances                                         | https://github.com/motiondivision/motion |
 | React Bits        | Actual TypeScript source for Flip Card, Jelly Radio, Glide Select, Swipe Toast, Slosh Gauge, Magnet, Click Spark, Code Slots | https://github.com/DavidHDev/react-bits  |
-| shadcn/ui + Radix | Dialogs, switches, button, tooltip; focus management, keyboard dismissal, accessible primitives                  | https://github.com/shadcn-ui/ui          |
-| Animate UI        | Researched as a compatible Motion/shadcn component source; no source copied into this build                      | https://github.com/imskyleen/animate-ui  |
-| Socket.IO         | Live rooms, text messages, binary voice notes, presence, typing, host card broadcasts                            | https://socket.io/docs/v4/               |
+| shadcn/ui + Radix | Dialogs, switches, button, tooltip; focus management, keyboard dismissal, accessible primitives                              | https://github.com/shadcn-ui/ui          |
+| Animate UI        | Researched as a compatible Motion/shadcn component source; no source copied into this build                                  | https://github.com/imskyleen/animate-ui  |
+| Socket.IO         | Live rooms, text messages, binary voice notes, presence, typing, host card broadcasts                                        | https://socket.io/docs/v4/               |
 
 React Bits upstream commit: `d01aa914dcbe76da8b2923ebf872b5c8b1066e4c`.
 
