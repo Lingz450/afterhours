@@ -1,5 +1,13 @@
 # Research and component provenance
 
+## User-supplied adult adaptations — 19 November 2026
+
+The user supplied sexual truth/dare lists in the chat and a pasted-text attachment, then asked for simpler wording and equivalent material in the other three games. The new 200-card pack adapts those supplied topics into 40 truths, 40 text/voice dares, 40 Never Have I Ever statements, 40 Most Likely To questions, and 40 Would You Rather choices. This is a transformation of provided material, not a claim that the source questions were written originally for Afterhours or newly collected from websites.
+
+The pack retains the supplied adult subject matter without adding new sexual acts or descriptive detail. Strangers, relatives, involuntary exposure, public posting, unsafe physical challenges, and required intimate media are not part of the room dares. Questions about history are framed around adult experiences. Dares use conversation within the room.
+
+All 200 have After dark/adult/deep/spicy flags. The spicy flag makes the supplied pack eligible with either Go deeper setting and gives it priority before the lighter adult pool; both participants' played-card history is still enforced. Migration 008 constrains the flag to adult After dark cards. The catalogue now has 3,020 cards, 1,900 adult and 1,415 deep, with 200 in the priority pack. The separately prepared 500-question non-graphic review document is outside the app repository and was not installed.
+
 ## Plain-English wording pass — 19 November 2026
 
 Reworded 867 existing cards across truth, dare, never, likely, and rather. The catalogue remains 2,820 cards with the same IDs and category/adult/deep flags. The pass replaces abstract relationship terms, formal acting/writing instructions, and unnecessarily wordy phrasing with direct questions and everyday language. See [QUESTION-STYLE.md](QUESTION-STYLE.md).

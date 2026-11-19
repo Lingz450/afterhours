@@ -159,7 +159,7 @@ export function RoomSetup({
             </div>
             <p className="studio-mood-note">
               {heat === "afterdark"
-                ? "Attraction, dating, and the things usually left unsaid."
+                ? "Direct questions about sex and what you both enjoy."
                 : heat === "bold"
                   ? "For friends who don’t mind a little honesty."
                   : "Easy questions. A good place to warm up."}

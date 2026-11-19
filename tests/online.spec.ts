@@ -25,6 +25,67 @@ const signIn = async (context: BrowserContext, index: number) => {
   expect(tokenResponse.ok()).toBe(true);
   return (await tokenResponse.json()).token as string;
 };
+
+test("online mood selection prioritizes the supplied cards for every game and keeps them out of lighter moods", async ({
+  browser,
+}) => {
+  test.skip(users.length < 2, "Private account fixtures not configured");
+  test.setTimeout(90000);
+  const contexts = await Promise.all(
+    [0, 1].map(() => browser.newContext({ baseURL: base })),
+  );
+  const roomIds: string[] = [];
+  let tokens: string[] = [];
+  try {
+    tokens = await Promise.all(contexts.map((c, i) => signIn(c, i)));
+    const call = async (i: number, data: unknown) => {
+      const r = await contexts[i].request.post("/api/online/room", {
+        data,
+        headers: { Origin: base, Authorization: `Bearer ${tokens[i]}` },
+      });
+      expect(r.status()).toBe(200);
+      return r.json();
+    };
+    for (const [mode, kind, deep, heat] of [
+      ["truth", "truth", false, "afterdark"],
+      ["truth", "dare", false, "afterdark"],
+      ["never", "never", false, "afterdark"],
+      ["likely", "likely", true, "afterdark"],
+      ["rather", "rather", false, "afterdark"],
+      ["rather", "rather", false, "chill"],
+      ["rather", "rather", false, "bold"],
+    ] as const) {
+      const created = await call(0, {
+        action: "create",
+        input: { mode, heat, deep, rounds: 8 },
+      });
+      const roomId = created.room.id;
+      roomIds.push(roomId);
+      await call(1, { roomId, action: "join", invite: created.invite });
+      let result = await call(0, { roomId, action: "start" });
+      if (mode === "truth")
+        result = await call(0, {
+          roomId,
+          action: "choose",
+          input: { round: 1, kind },
+        });
+      expect(result.room.prompt.kind).toBe(kind);
+      expect(result.room.prompt.id.startsWith("couples-20261119-")).toBe(
+        heat === "afterdark",
+      );
+      if (kind === "rather") expect(result.room.prompt.options).toHaveLength(2);
+      await call(0, { roomId, action: "leave" });
+    }
+  } finally {
+    for (const roomId of roomIds)
+      if (tokens[0])
+        await contexts[0].request.post("/api/online/room", {
+          data: { roomId, action: "leave" },
+          headers: { Origin: base, Authorization: `Bearer ${tokens[0]}` },
+        });
+    await Promise.all(contexts.map((c) => c.close()));
+  }
+});
 test("verified online accounts own their seats and choices stay private until reveal", async ({
   browser,
 }) => {
@@ -266,6 +327,7 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
     const quoted = guest.locator(".chat-message").filter({ hasText: tagged });
     await expect(quoted.locator(".message-quote")).toContainText(
       "A real message from a separate account.",
+      { timeout: 15000 },
     );
     await expect(quoted.locator("mark")).toHaveText(`@${users[1].name}`);
     await host

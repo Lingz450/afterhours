@@ -7,6 +7,7 @@ import { adultPrompts } from "./adult-prompts";
 import { nightPrompts } from "./night-prompts";
 import { morePrompts } from "./more-prompts";
 import { naijaPrompts } from "./naija-prompts";
+import { suppliedCouplesPrompts } from "./supplied-couples-prompts";
 export interface Prompt {
   id: string;
   kind: Kind;
@@ -16,6 +17,7 @@ export interface Prompt {
   custom?: boolean;
   deep?: boolean;
   adult?: boolean;
+  spicy?: boolean;
 }
 
 export const games = [
@@ -349,6 +351,7 @@ export const prompts: Prompt[] = [
   ...nightPrompts,
   ...morePrompts,
   ...naijaPrompts,
+  ...suppliedCouplesPrompts,
 ];
 
 export const heatRank: Record<Heat, number> = {

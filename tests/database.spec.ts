@@ -14,9 +14,10 @@ test("Neon catalog is seeded and anonymous profile access does not expose anothe
 }) => {
   const count = await request.get("/api/cards/count");
   expect(await count.json()).toMatchObject({
-    total: 2820,
-    adult: 1700,
-    deep: 1215,
+    total: 3020,
+    adult: 1900,
+    deep: 1415,
+    spicy: 200,
   });
   expect(await (await request.get("/api/profile")).json()).toMatchObject({
     profile: null,
