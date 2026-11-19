@@ -11,6 +11,7 @@ import { Lobby } from "./components/Lobby";
 import { Shelf } from "./components/Shelf";
 import { Switch } from "./components/ui/switch";
 import SwipeToast from "./components/reactbits/SwipeToast";
+import { TableLoading } from "./components/TableLoading";
 
 type Notice = { id: number; title: string; description?: string };
 const OnlineExperience = lazy(() => import("./components/OnlineExperience"));
@@ -66,22 +67,15 @@ export default function App() {
     );
     notify(has ? "Back in the deck." : "That one’s a keeper.");
   };
+  const leaveOnline = () => {
+    history.replaceState(null, "", location.pathname);
+    setOnline(false);
+  };
   if (online)
     return (
       <MotionConfig reducedMotion="user">
-        <Suspense
-          fallback={
-            <main className="online-loading">
-              <p>Opening your table…</p>
-            </main>
-          }
-        >
-          <OnlineExperience
-            onHome={() => {
-              history.replaceState(null, "", location.pathname);
-              setOnline(false);
-            }}
-          />
+        <Suspense fallback={<TableLoading onHome={leaveOnline} />}>
+          <OnlineExperience onHome={leaveOnline} />
         </Suspense>
       </MotionConfig>
     );

@@ -17,6 +17,7 @@ import type { PlayerProfile } from "../lib/profile";
 import { Logo } from "./Lobby";
 import { PrintedCard } from "./LandingCards";
 import { VerificationCode } from "./VerificationCode";
+import { TableLoader } from "./TableLoading";
 import type { CodeSlotsStatus } from "./reactbits/CodeSlots";
 
 export interface OnlineProfile extends PlayerProfile {
@@ -158,10 +159,11 @@ export function AccountGate({
           aria-busy={loading}
         >
           {loading ? (
-            <div className="account-loading">
-              <LoaderCircle className="spin" size={28} />
-              <p>Checking your sign-in…</p>
-            </div>
+            <TableLoader
+              compact
+              title="Checking your sign-in…"
+              description="Getting your account ready."
+            />
           ) : user?.emailVerified ? (
             <>
               <h1>Make yourself at home.</h1>
