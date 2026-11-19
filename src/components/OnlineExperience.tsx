@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  LoaderCircle,
   LogOut,
   ShieldCheck,
 } from "lucide-react";
@@ -22,6 +21,7 @@ import { ProfileAvatar, ProfileSettings } from "./ProfileSettings";
 import { ChatDock } from "./ChatDock";
 import { RoomSetup } from "./RoomSetup";
 import { RoomWaiting } from "./RoomWaiting";
+import { TableLoader } from "./TableLoading";
 import "../online.css";
 import "../auth-design.css";
 import "../room-studio.css";
@@ -222,10 +222,11 @@ function OnlineTable({
         </div>
       )}
       {waiting ? (
-        <div className="online-loading">
-          <LoaderCircle className="spin" size={28} />
-          <h1>Opening your room…</h1>
-        </div>
+        <TableLoader
+          compact
+          title="Opening your room…"
+          description="Connecting to your private table."
+        />
       ) : state.phase === "waiting" ? (
         <RoomWaiting
           state={state}
