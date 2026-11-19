@@ -1,12 +1,12 @@
 # Afterhours
 
-[Public site](https://afterhours-five-rose.vercel.app) · [Private repository](https://github.com/Lingz450/afterhours)
+[Public site](https://afterhours.casa) · [Private repository](https://github.com/Lingz450/afterhours)
 
 Four adult party games, 3,020 cards, private account rooms, shared reveals, profiles, text, and voice notes. The catalogue includes 2,820 original cards and 200 adaptations of material supplied by the user. Built with React, TypeScript, Vite, Motion, Radix, and Neon PostgreSQL/Auth.
 
 The latest wording pass simplifies 867 cards using everyday English. The catalogue size, IDs, heat/deep/adult settings, and played-card history stay intact. [QUESTION-STYLE.md](QUESTION-STYLE.md) sets the writing standard for future cards.
 
-**Live for private testing:** account-only play, redesigned account screens, and flame cards are deployed. Production Neon Auth, trusted origins, migrations, and Vercel configuration are connected. The shared Neon email sender is being used for the user-approved private test; real inbox delivery still needs an owned-account check. See [ONLINE-SETUP.md](ONLINE-SETUP.md).
+**Production domain:** [afterhours.casa](https://afterhours.casa), with HTTPS and a permanent redirect from `www.afterhours.casa`. The existing production database, verified accounts, rooms, and history are preserved. Neon Auth trusts the custom origin and uses Resend SMTP from `noreply@afterhours.casa`, with a sending-only key restricted to this domain. See [ONLINE-SETUP.md](ONLINE-SETUP.md) for operations and verification limits.
 
 ![Actual account screen and flame cards](public/account-preview.png)
 
@@ -57,7 +57,7 @@ Verification and password recovery use React Bits Code Slots, adapted for six di
 
 Neon project `Afterhours` (`flat-surf-43828380`) is in AWS Frankfurt. Development uses `br-polished-resonance-b9xf2blz`; production uses `br-empty-leaf-b90n9e7k`. Unrelated projects and original main are unchanged. Migrations 001–008 are applied to both branches. Migration connections are administrative; deployed requests use a restricted runtime role.
 
-The official Neon Auth proxy issues HttpOnly cookies through Express. Account APIs validate signed JWTs and stored verification/ban status. [ONLINE-SETUP.md](ONLINE-SETUP.md) covers configuration, runtime grants, fixtures, and production verification. Configure production variables from `.env.example` and deploy the merged commit through the authenticated Vercel CLI. The Git integration still needs repository access for automatic deployment.
+The official Neon Auth proxy issues HttpOnly cookies through Express. Account APIs validate signed JWTs and stored verification/ban status. [ONLINE-SETUP.md](ONLINE-SETUP.md) covers configuration, runtime grants, fixtures, and production verification. Production variables are server-only except for the public Auth URL. The private GitHub repository is connected to Vercel with `main` as the production branch; the authenticated CLI remains available for controlled releases and recovery.
 
 ## Verification
 

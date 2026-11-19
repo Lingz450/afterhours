@@ -234,5 +234,22 @@ export function createApiRouter() {
     }),
   );
   attachOnlineApi(router, pool);
+  router.use((error, _req, res, _next) => {
+    const status =
+      error.type === "entity.too.large"
+        ? 413
+        : error.type === "entity.parse.failed"
+          ? 400
+          : 503;
+    res.status(status).json({
+      ok: false,
+      error:
+        status === 413
+          ? "This request is too large. Try a shorter message or upload the voice note in parts."
+          : status === 400
+            ? "This request could not be read. Try again."
+            : "The service is taking a moment. Try again.",
+    });
+  });
   return router;
 }
