@@ -315,21 +315,6 @@
   border-radius: 13px;
   font-size: 14px;
 }
-.studio-account-note {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  color: #b9aa9b;
-  font-size: 10px;
-  line-height: 1.7;
-  margin-top: -7px;
-  text-align: center;
-}
-.studio-account-note svg {
-  flex-shrink: 0;
-  color: #c7b990;
-}
 .room-lounge {
   grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.9fr);
   gap: 40px;
@@ -471,39 +456,6 @@
   font-size: 12px;
   white-space: nowrap;
   border-radius: 9px;
-}
-.lounge-link-note {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #b8a48f;
-  font-size: 10px;
-  line-height: 1.6;
-  margin-top: 12px;
-}
-.lounge-house-rule {
-  display: flex;
-  gap: 11px;
-  margin-top: 20px;
-  padding: 0 4px;
-  color: #c4af97;
-}
-.lounge-house-rule > svg {
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.lounge-house-rule strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 500;
-  color: #c9b9a8;
-}
-.lounge-house-rule p > span {
-  display: block;
-  font-size: 11px;
-  line-height: 1.6;
-  color: #ab9c8c;
-  margin-top: 5px;
 }
 .lounge-roster {
   padding: 24px;
@@ -759,9 +711,6 @@
     display: grid;
     gap: 6px;
   }
-  .studio-account-note {
-    font-size: 9px;
-  }
   .lounge-invitation {
     padding: 22px;
   }
@@ -784,17 +733,6 @@
     min-width: 90px;
     padding-inline: 10px;
     font-size: 11px;
-  }
-  .lounge-house-rule {
-    margin-top: 17px;
-  }
-  .lounge-link-note {
-    align-items: flex-start;
-    font-size: 9px;
-  }
-  .lounge-link-note svg {
-    flex-shrink: 0;
-    margin-top: 1px;
   }
   .lounge-roster {
     padding: 22px;
