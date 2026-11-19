@@ -23,6 +23,8 @@ export function AudioNote({
     if (playing) audio.current.pause();
     else
       try {
+        setError(false);
+        if (audio.current.ended) audio.current.currentTime = 0;
         await audio.current.play();
       } catch {
         setError(true);
@@ -83,8 +85,12 @@ export function AudioNote({
           onChange={(e) => {
             const next = Number(e.target.value);
             if (audio.current) {
-              audio.current.currentTime = next;
-              setTime(next);
+              try {
+                audio.current.currentTime = next;
+                setTime(next);
+              } catch {
+                setError(true);
+              }
             }
           }}
         />
@@ -99,7 +105,13 @@ export function AudioNote({
   );
 }
 
-export function VoiceMessage({ message }: { message: ChatMessage }) {
+export function VoiceMessage({
+  message,
+  onRetry,
+}: {
+  message: ChatMessage;
+  onRetry?: () => void;
+}) {
   const [src, setSrc] = useState("");
   useEffect(() => {
     if (!message.data) return;
@@ -115,6 +127,11 @@ export function VoiceMessage({ message }: { message: ChatMessage }) {
       duration={message.duration ?? 0}
       label={`voice note from ${message.author}`}
     />
+  ) : message.audioError ? (
+    <span className="voice-download-error" role="status">
+      Couldn’t load this voice note.
+      <button onClick={onRetry}>Retry voice note</button>
+    </span>
   ) : (
     <span className="field-hint">Loading voice note…</span>
   );

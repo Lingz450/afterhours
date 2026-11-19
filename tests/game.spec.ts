@@ -12,12 +12,16 @@ import {
 } from "../src/lib/game";
 import { isSession, isPrompt } from "../src/lib/storage";
 import { morePrompts } from "../src/data/more-prompts";
+import { naijaPrompts } from "../src/data/naija-prompts";
 
-test("all 2620 cards have unique IDs, unique text, valid options, and safe lengths", () => {
-  expect(prompts).toHaveLength(2620);
-  expect(prompts.filter((p) => p.deep)).toHaveLength(1165);
-  expect(prompts.filter((p) => p.adult)).toHaveLength(1600);
+test("all 2820 cards have unique IDs, unique text, valid options, and safe lengths", () => {
+  expect(prompts).toHaveLength(2820);
+  expect(prompts.filter((p) => p.deep)).toHaveLength(1215);
+  expect(prompts.filter((p) => p.adult)).toHaveLength(1700);
   expect(morePrompts).toHaveLength(1000);
+  expect(naijaPrompts).toHaveLength(200);
+  for (const kind of ["truth", "dare", "never", "likely", "rather"])
+    expect(naijaPrompts.filter((p) => p.kind === kind)).toHaveLength(40);
   for (const kind of ["truth", "dare", "never", "likely", "rather"])
     expect(morePrompts.filter((p) => p.kind === kind)).toHaveLength(200);
   expect(new Set(prompts.map((p) => p.id)).size).toBe(prompts.length);

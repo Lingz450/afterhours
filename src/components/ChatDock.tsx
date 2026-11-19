@@ -8,6 +8,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
+  AtSign,
   Check,
   CheckCheck,
   Copy,
@@ -16,6 +17,7 @@ import {
   MessageCircle,
   Mic,
   Pencil,
+  Reply,
   Send,
   Square,
   Trash2,
@@ -33,6 +35,9 @@ import { clockText } from "../lib/audio-time";
 import { useVoiceNote } from "../lib/use-voice-note";
 import type { RoomConnection } from "../lib/use-room";
 import { ProfileAvatar } from "./ProfileSettings";
+import { mentionParts, mentionedMembers } from "../lib/chat-text";
+import type { ChatMessage } from "../lib/room-types";
+import "../chat-updates.css";
 
 const subscribeScreen = (callback: () => void) => {
   const query = matchMedia("(max-width: 1199px)");
@@ -58,6 +63,10 @@ function ChatPanel({
   const [copied, setCopied] = useState(false);
   const [showLink, setShowLink] = useState(false);
   const [replyTo, setReplyTo] = useState(false);
+  const [replyMessage, setReplyMessage] = useState<ChatMessage | null>(null);
+  const [showMentions, setShowMentions] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [sendError, setSendError] = useState("");
   const [nearBottom, setNearBottom] = useState(true);
   const thread = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -78,6 +87,62 @@ function ChatPanel({
     `${location.origin}/?room=${encodeURIComponent(room.roomId)}`;
   const latest = room.messages[room.messages.length - 1]?.id;
   const tableQuestion = room.table?.prompt;
+  const mentioned = mentionedMembers(draft, room.members, room.clientId);
+  const quote = replyMessage
+    ? {
+        author:
+          replyMessage.authorId === room.clientId ? "You" : replyMessage.author,
+        text:
+          replyMessage.type === "voice"
+            ? `Voice note · ${clockText(replyMessage.duration ?? 0)}`
+            : replyMessage.text,
+      }
+    : replyTo && tableQuestion
+      ? {
+          author: "The card",
+          text: tableQuestion.options?.join(" / ") ?? tableQuestion.text,
+        }
+      : null;
+  const clearReply = () => {
+    setReplyMessage(null);
+    setReplyTo(false);
+  };
+  const replyPayload = () => ({
+    ...(replyMessage
+      ? { replyToId: replyMessage.id }
+      : replyTo && tableQuestion?.id
+        ? { replyToCardId: tableQuestion.id }
+        : {}),
+    ...(mentioned.length
+      ? { mentionIds: mentioned.map((member) => member.id) }
+      : {}),
+  });
+  const tag = (name: string) => {
+    const textarea = input.current;
+    const position = textarea?.selectionStart ?? draft.length;
+    const before = draft.slice(0, position);
+    const prefix = before.replace(/@[^\s@]*$/, "");
+    const insertion = `${prefix}${prefix && !/\s$/.test(prefix) ? " " : ""}@${name} `;
+    setDraft(insertion + draft.slice(position));
+    setShowMentions(false);
+    requestAnimationFrame(() => {
+      input.current?.focus();
+      input.current?.setSelectionRange(insertion.length, insertion.length);
+    });
+  };
+  const jumpTo = (id: string) => {
+    const original = document.getElementById(`chat-message-${id}`);
+    if (original) {
+      original.scrollIntoView({
+        block: "nearest",
+        behavior: reduced ? "instant" : "smooth",
+      });
+      original.focus({ preventScroll: true });
+    } else
+      setNotice(
+        "The original message is no longer in this room’s recent history.",
+      );
+  };
   useEffect(() => {
     if (thread.current && nearBottom)
       thread.current.scrollTo({
@@ -114,35 +179,56 @@ function ChatPanel({
   const send = async () => {
     if (sending || !draft.trim() || room.status !== "connected") return;
     setSending(true);
+    setSendError("");
     setNearBottom(true);
     const prefix =
-      replyTo && tableQuestion
+      replyTo && tableQuestion && !tableQuestion.id
         ? `“${tableQuestion.options?.join(" or ") ?? tableQuestion.text}”\n\n`
         : "";
     const ok = await room.send({
       type: "text",
       text: `${prefix}${draft.trim()}`.slice(0, 1000),
+      ...replyPayload(),
     });
     setSending(false);
     if (ok) {
       setDraft("");
-      setReplyTo(false);
+      clearReply();
+      setShowMentions(false);
       room.setTyping(false);
       input.current?.focus();
-    }
+    } else
+      setSendError(
+        "That message didn’t send. Your draft is still here—try again.",
+      );
   };
   const sendVoice = async () => {
     if (!voice.blob || sending || room.status !== "connected") return;
     setSending(true);
+    setSendError("");
     setNearBottom(true);
-    const ok = await room.send({
-      type: "voice",
-      data: await voice.blob.arrayBuffer(),
-      mime: voice.blob.type,
-      duration: voice.elapsed,
-    });
-    setSending(false);
-    if (ok) voice.cancel();
+    try {
+      const ok = await room.send({
+        type: "voice",
+        data: await voice.blob.arrayBuffer(),
+        mime: voice.blob.type,
+        duration: voice.elapsed,
+        ...replyPayload(),
+      });
+      if (ok) {
+        voice.cancel();
+        clearReply();
+      } else
+        setSendError(
+          "Your recording is still here. Send it again to retry or resume the upload.",
+        );
+    } catch {
+      setSendError(
+        "That voice note didn’t send. Your recording is still here—try again.",
+      );
+    } finally {
+      setSending(false);
+    }
   };
   const saveName = (e: React.FormEvent) => {
     e.preventDefault();
@@ -303,8 +389,10 @@ function ChatPanel({
             return (
               <motion.article
                 key={message.id}
-                className={`chat-message ${own ? "own" : ""}`}
-                initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                id={`chat-message-${message.id}`}
+                tabIndex={-1}
+                className={`chat-message ${own ? "own" : ""} ${message.mentions?.some((mention) => mention.id === room.clientId) ? "mentions-you" : ""}`}
+                initial={reduced ? false : { opacity: 0, y: 8, scale: 0.985 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               >
@@ -327,14 +415,66 @@ function ChatPanel({
                   </time>
                 </div>
                 <div className="message-bubble">
+                  {message.reply && (
+                    <button
+                      className="message-quote"
+                      onClick={() =>
+                        message.reply?.type === "card"
+                          ? setNotice(
+                              `Reply to the card from round ${message.reply.round ?? message.round}.`,
+                            )
+                          : jumpTo(message.reply!.id)
+                      }
+                      aria-label={`View quoted ${message.reply.type === "voice" ? "voice note" : message.reply.type === "card" ? "card" : "message"} from ${message.reply.author}`}
+                    >
+                      <strong>
+                        {message.reply.authorId === room.clientId
+                          ? "You"
+                          : message.reply.author}
+                      </strong>
+                      <span>
+                        {message.reply.type === "voice"
+                          ? `Voice note · ${clockText(message.reply.duration ?? 0)}`
+                          : message.reply.text}
+                      </span>
+                    </button>
+                  )}
+                  {message.type === "voice" &&
+                    Boolean(message.mentions?.length) && (
+                      <span className="voice-mentions">
+                        {message
+                          .mentions!.map((mention) => `@${mention.name}`)
+                          .join(" ")}
+                      </span>
+                    )}
                   {message.type === "voice" ? (
-                    <VoiceMessage message={message} />
+                    <VoiceMessage message={message} onRetry={room.reconnect} />
                   ) : (
-                    <p>{message.text}</p>
+                    <p>
+                      {mentionParts(message.text ?? "", message.mentions).map(
+                        (part, index) =>
+                          part.mention ? (
+                            <mark key={index}>{part.text}</mark>
+                          ) : (
+                            part.text
+                          ),
+                      )}
+                    </p>
                   )}
                 </div>
                 <span className="message-foot">
                   ROUND {message.round}
+                  <button
+                    className="message-reply"
+                    aria-label={`Reply to ${message.type === "voice" ? "voice note" : "message"} from ${own ? "you" : message.author}`}
+                    onClick={() => {
+                      setReplyMessage(message);
+                      setReplyTo(false);
+                      input.current?.focus();
+                    }}
+                  >
+                    <Reply size={12} /> Reply
+                  </button>
                   {own && <CheckCheck size={12} aria-label="Delivered" />}
                 </span>
               </motion.article>
@@ -368,7 +508,36 @@ function ChatPanel({
           <span>{voice.error}</span>
         </div>
       )}
+      {(sendError || notice) && (
+        <div className="chat-error" role="status">
+          <span>{sendError || notice}</span>
+          <button
+            aria-label="Dismiss chat notice"
+            onClick={() => {
+              setSendError("");
+              setNotice("");
+            }}
+          >
+            <X size={13} />
+          </button>
+        </div>
+      )}
       <div className="chat-composer-area">
+        {quote && (
+          <div className="reply-preview message-reply-preview" role="status">
+            <span>
+              <span>Replying to {quote.author}</span>
+              {quote.text}
+            </span>
+            <button
+              className="icon-button"
+              aria-label="Cancel reply"
+              onClick={clearReply}
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
         {voice.status === "recording" ? (
           <div className="recording-composer">
             <span className="recording-dot" />
@@ -434,24 +603,44 @@ function ChatPanel({
                 ) : (
                   <Send size={14} />
                 )}
-                Send voice note
+                {sending
+                  ? room.uploadProgress != null
+                    ? `Sending ${Math.round(room.uploadProgress * 100)}%`
+                    : "Sending voice note…"
+                  : "Send voice note"}
               </button>
+              {sending && room.cancelUpload && (
+                <button className="quiet-button" onClick={room.cancelUpload}>
+                  Pause upload
+                </button>
+              )}
             </div>
           </div>
         ) : (
           <>
-            {replyTo && tableQuestion && (
-              <div className="reply-preview">
-                <span>
-                  <span>REPLYING TO THE CARD</span>
-                  {tableQuestion.options?.join(" / ") ?? tableQuestion.text}
-                </span>
+            {showMentions && (
+              <div
+                className="mention-picker"
+                role="group"
+                aria-label="Mention a player"
+              >
+                {room.members
+                  .filter((member) => member.id !== room.clientId)
+                  .map((member) => (
+                    <button key={member.id} onClick={() => tag(member.name)}>
+                      <AtSign size={14} />
+                      {member.name}
+                      <span>Tag player</span>
+                    </button>
+                  ))}
+                {room.members.length < 2 && (
+                  <p>Your friend can be tagged after joining.</p>
+                )}
                 <button
-                  className="icon-button"
-                  aria-label="Remove quoted card"
-                  onClick={() => setReplyTo(false)}
+                  className="mention-dismiss"
+                  onClick={() => setShowMentions(false)}
                 >
-                  <X size={13} />
+                  Close mentions
                 </button>
               </div>
             )}
@@ -461,9 +650,24 @@ function ChatPanel({
                 rows={1}
                 maxLength={800}
                 value={draft}
-                onChange={(e) => setDraft(e.target.value)}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  setShowMentions(
+                    /(?:^|\s)@[^\s@]*$/.test(
+                      e.target.value.slice(0, e.target.selectionStart),
+                    ),
+                  );
+                }}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
+                  if (e.key === "Escape" && showMentions) {
+                    e.stopPropagation();
+                    setShowMentions(false);
+                  }
+                  if (
+                    e.key === "Enter" &&
+                    !e.shiftKey &&
+                    !e.nativeEvent.isComposing
+                  ) {
                     e.preventDefault();
                     void send();
                   }
@@ -475,6 +679,15 @@ function ChatPanel({
                     : "Your draft can wait right here…"
                 }
               />
+              <button
+                className="mention-button"
+                aria-label="Mention a player"
+                aria-expanded={showMentions}
+                onClick={() => setShowMentions((value) => !value)}
+                disabled={sending}
+              >
+                <AtSign size={17} />
+              </button>
               <button
                 className="record-button"
                 disabled={room.status !== "connected" || sending}
@@ -500,10 +713,11 @@ function ChatPanel({
               </button>
             </div>
             <div className="composer-footnote">
-              <span>Voice notes up to 60 seconds</span>
+              <span>Voice notes · 60 seconds · up to 10 MB</span>
               {tableQuestion && (
                 <button
                   onClick={() => {
+                    setReplyMessage(null);
                     setReplyTo(true);
                     input.current?.focus();
                   }}

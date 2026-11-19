@@ -169,7 +169,7 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
   browser,
 }) => {
   test.skip(users.length < 2, "Private account fixtures not configured");
-  test.setTimeout(90000);
+  test.setTimeout(150000);
   const a = await browser.newContext({
     baseURL: base,
     viewport: { width: 1440, height: 1000 },
@@ -240,6 +240,61 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
       }),
     ).toBeVisible({ timeout: 15000 });
     await host
+      .getByRole("button", {
+        name: `Reply to message from ${users[1].name}`,
+        exact: true,
+      })
+      .click();
+    await expect(host.locator(".message-reply-preview")).toContainText(
+      "A real message from a separate account.",
+    );
+    await host
+      .getByRole("textbox", { name: "Message the room", exact: true })
+      .fill("@");
+    await host
+      .getByRole("group", { name: "Mention a player", exact: true })
+      .getByRole("button")
+      .filter({ hasText: users[1].name })
+      .click();
+    const tagged = `@${users[1].name} no wahala, tell me more.`;
+    await host
+      .getByRole("textbox", { name: "Message the room", exact: true })
+      .fill(tagged);
+    await host
+      .getByRole("button", { name: "Send message", exact: true })
+      .click();
+    const quoted = guest.locator(".chat-message").filter({ hasText: tagged });
+    await expect(quoted.locator(".message-quote")).toContainText(
+      "A real message from a separate account.",
+    );
+    await expect(quoted.locator("mark")).toHaveText(`@${users[1].name}`);
+    await host
+      .getByRole("button", {
+        name: `Reply to message from ${users[1].name}`,
+        exact: true,
+      })
+      .click();
+    // A failed upload must keep the recorded preview available for retry.
+    let failVoice = true;
+    await host.route("**/api/online/room", async (route) => {
+      const body = route.request().postDataJSON();
+      if (
+        failVoice &&
+        body?.action === "send" &&
+        body.input?.type === "voice"
+      ) {
+        failVoice = false;
+        await route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          body: JSON.stringify({
+            ok: false,
+            error: "Temporary upload problem. Try again.",
+          }),
+        });
+      } else await route.continue();
+    });
+    await host
       .getByRole("button", { name: "Record a voice note", exact: true })
       .click();
     await expect(
@@ -252,11 +307,29 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
     await host
       .getByRole("button", { name: "Send voice note", exact: true })
       .click();
+    await expect(
+      host.getByRole("button", { name: "Send voice note", exact: true }),
+    ).toBeEnabled();
+    await expect(
+      host.getByRole("button", {
+        name: "Play voice note preview",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await host
+      .getByRole("button", { name: "Send voice note", exact: true })
+      .click();
     const play = guest.getByRole("button", {
       name: `Play voice note from ${users[0].name}`,
       exact: true,
     });
     await expect(play).toBeVisible({ timeout: 15000 });
+    await expect(
+      guest
+        .locator(".chat-message")
+        .filter({ has: play })
+        .locator(".message-quote"),
+    ).toContainText("A real message from a separate account.");
     await play.click();
     await expect(
       guest.getByRole("button", {
@@ -264,6 +337,35 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
         exact: true,
       }),
     ).toBeVisible();
+    await guest
+      .getByRole("button", {
+        name: `Reply to voice note from ${users[0].name}`,
+        exact: true,
+      })
+      .click();
+    await expect(guest.locator(".message-reply-preview")).toContainText(
+      "Voice note",
+    );
+    await guest
+      .getByRole("textbox", { name: "Message the room", exact: true })
+      .fill("Your voice note landed.");
+    await guest
+      .getByRole("button", { name: "Send message", exact: true })
+      .click();
+    await expect(
+      host
+        .locator(".chat-message")
+        .filter({ hasText: "Your voice note landed." })
+        .locator(".message-quote"),
+    ).toContainText("Voice note");
+    await guest.reload();
+    await guest.getByRole("button", { name: /^Open chat(?:,| and)/ }).click();
+    await expect(
+      guest
+        .locator(".chat-message")
+        .filter({ hasText: tagged })
+        .locator("mark"),
+    ).toHaveText(`@${users[1].name}`);
     expect(
       await guest.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

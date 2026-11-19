@@ -4,6 +4,11 @@ import type { RoomConnection } from "./use-room";
 import type { ChatMessage, Member, PublicTable } from "./room-types";
 import type { GameId, Heat, Kind, Mode } from "../data/prompts";
 import type { OnlineProfile } from "../components/AccountGate";
+import {
+  encodeVoice,
+  VOICE_PART_BYTES,
+  VOICE_MAX_BYTES,
+} from "./voice-transfer";
 
 export interface OnlineAnswer {
   type: "choice" | "pass" | "done";
@@ -52,7 +57,10 @@ export function useOnlineRoom(
   const [error, setError] = useState("");
   const [pending, setPending] = useState("");
   const [retry, setRetry] = useState(0);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const sendAbort = useRef<AbortController | null>(null);
   const audio = useRef(new Map<string, ArrayBuffer>());
+  const failedAudio = useRef(new Map<string, string>());
   const sequence = useRef(0);
   const pendingMessage = useRef<{ fingerprint: string; id: string } | null>(
     null,
@@ -88,25 +96,62 @@ export function useOnlineRoom(
         const requestSequence = ++sequence.current;
         const hydrated: ChatMessage[] = [];
         for (const message of data.room.messages as ChatMessage[]) {
-          if (message.type === "voice" && !audio.current.has(message.id)) {
+          if (
+            message.type === "voice" &&
+            !audio.current.has(message.id) &&
+            !failedAudio.current.has(message.id)
+          ) {
             try {
-              audio.current.set(
-                message.id,
-                await onlineRequest(
-                  "/api/online/room",
-                  { roomId, action: "audio", input: { id: message.id } },
-                  abort.signal,
-                  true,
-                ),
-              );
+              if ((message.bytes ?? 0) > 2097152) {
+                if (message.bytes! > VOICE_MAX_BYTES)
+                  throw new Error("This voice note is too large.");
+                const data = new Uint8Array(message.bytes!);
+                for (
+                  let offset = 0;
+                  offset < data.length;
+                  offset += VOICE_PART_BYTES
+                ) {
+                  const part = await onlineRequest(
+                    "/api/online/room",
+                    {
+                      roomId,
+                      action: "audio",
+                      input: { id: message.id, offset },
+                    },
+                    abort.signal,
+                    true,
+                  );
+                  if (
+                    part.byteLength !==
+                    Math.min(VOICE_PART_BYTES, data.length - offset)
+                  )
+                    throw new Error(
+                      "The voice note download was interrupted. Try again.",
+                    );
+                  data.set(new Uint8Array(part), offset);
+                }
+                audio.current.set(message.id, data.buffer);
+              } else
+                audio.current.set(
+                  message.id,
+                  await onlineRequest(
+                    "/api/online/room",
+                    { roomId, action: "audio", input: { id: message.id } },
+                    abort.signal,
+                    true,
+                  ),
+                );
             } catch (e) {
-              if (!disposed) setError(messageOf(e));
+              if (!disposed) failedAudio.current.set(message.id, messageOf(e));
             }
           }
           hydrated.push({
             ...message,
             ...(audio.current.has(message.id)
               ? { data: audio.current.get(message.id) }
+              : {}),
+            ...(failedAudio.current.has(message.id)
+              ? { audioError: failedAudio.current.get(message.id) }
               : {}),
           });
         }
@@ -115,6 +160,8 @@ export function useOnlineRoom(
         const keep = new Set(hydrated.map((m) => m.id));
         for (const id of audio.current.keys())
           if (!keep.has(id)) audio.current.delete(id);
+        for (const id of failedAudio.current.keys())
+          if (!keep.has(id)) failedAudio.current.delete(id);
       } catch (e) {
         if (!disposed) {
           setStatus("offline");
@@ -160,14 +207,36 @@ export function useOnlineRoom(
         setError("Reconnect before sending. Your draft is still here.");
         return false;
       }
+      const abort = new AbortController();
+      sendAbort.current = abort;
       try {
-        let encoded: string | undefined;
+        if (
+          payload.type === "voice" &&
+          payload.data.byteLength > VOICE_MAX_BYTES
+        )
+          throw new Error(
+            "Voice notes can be up to 10 MB. Try a shorter recording.",
+          );
         const bytes =
           payload.type === "text"
             ? new TextEncoder().encode(payload.text)
             : payload.data;
+        const context = new TextEncoder().encode(
+          JSON.stringify({
+            type: payload.type,
+            reply: payload.replyToId,
+            card: payload.replyToCardId,
+            mentions: payload.mentionIds,
+            ...(payload.type === "voice"
+              ? { mime: payload.mime, duration: payload.duration }
+              : {}),
+          }),
+        );
+        const content = new Uint8Array(context.length + bytes.byteLength);
+        content.set(context);
+        content.set(new Uint8Array(bytes), context.length);
         const fingerprint = Array.from(
-          new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+          new Uint8Array(await crypto.subtle.digest("SHA-256", content)),
         )
           .map((n) => n.toString(16).padStart(2, "0"))
           .join("");
@@ -176,19 +245,75 @@ export function useOnlineRoom(
           pendingMessage.current.fingerprint !== fingerprint
         )
           pendingMessage.current = { fingerprint, id: crypto.randomUUID() };
-        if (payload.type === "voice")
-          encoded = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result).split(",")[1]);
-            reader.onerror = () =>
-              reject(new Error("Could not read that recording."));
-            reader.readAsDataURL(new Blob([payload.data]));
-          });
-        const result = await request("send", {
-          ...payload,
+        const metadata = {
+          type: payload.type,
           id: pendingMessage.current.id,
-          ...(encoded ? { data: encoded } : {}),
-        });
+          replyToId: payload.replyToId,
+          replyToCardId: payload.replyToCardId,
+          mentionIds: payload.mentionIds,
+        };
+        let result;
+        if (payload.type === "voice" && payload.data.byteLength > 2097152) {
+          setUploadProgress(0);
+          const upload = await request(
+            "upload-start",
+            {
+              id: metadata.id,
+              mime: payload.mime,
+              duration: payload.duration,
+              bytes: payload.data.byteLength,
+            },
+            abort.signal,
+          );
+          if (upload.complete) result = upload;
+          else {
+            const parts = Math.ceil(payload.data.byteLength / VOICE_PART_BYTES);
+            for (let part = 0; part < parts; part++) {
+              if (abort.signal.aborted)
+                throw new DOMException("Cancelled", "AbortError");
+              if (!upload.uploadedParts.includes(part))
+                await request(
+                  "upload-chunk",
+                  {
+                    uploadId: upload.uploadId,
+                    part,
+                    data: await encodeVoice(
+                      payload.data.slice(
+                        part * VOICE_PART_BYTES,
+                        (part + 1) * VOICE_PART_BYTES,
+                      ),
+                    ),
+                  },
+                  abort.signal,
+                );
+              setUploadProgress((part + 1) / parts);
+            }
+            result = await request(
+              "send",
+              {
+                ...metadata,
+                uploadId: upload.uploadId,
+                mime: payload.mime,
+                duration: payload.duration,
+              },
+              abort.signal,
+            );
+          }
+        } else
+          result = await request(
+            "send",
+            {
+              ...metadata,
+              ...(payload.type === "text"
+                ? { text: payload.text }
+                : {
+                    data: await encodeVoice(payload.data),
+                    mime: payload.mime,
+                    duration: payload.duration,
+                  }),
+            },
+            abort.signal,
+          );
         const message: ChatMessage = {
           ...result.message,
           ...(payload.type === "voice" ? { data: payload.data } : {}),
@@ -205,8 +330,15 @@ export function useOnlineRoom(
         setError("");
         return true;
       } catch (e) {
-        setError(messageOf(e));
+        setError(
+          abort.signal.aborted
+            ? "Upload paused. Your recording is still here—send it again to resume."
+            : messageOf(e),
+        );
         return false;
+      } finally {
+        setUploadProgress(null);
+        if (sendAbort.current === abort) sendAbort.current = null;
       }
     },
     [request, status],
@@ -251,12 +383,17 @@ export function useOnlineRoom(
     error,
     clearError: () => setError(""),
     messages,
-    members: state?.members.filter((m) => m.online) ?? [],
+    members: state?.members ?? [],
     typing: state?.typing ?? [],
     table,
     send,
+    uploadProgress,
+    cancelUpload: () => sendAbort.current?.abort(),
     setTyping,
-    reconnect: () => setRetry((v) => v + 1),
+    reconnect: () => {
+      failedAudio.current.clear();
+      setRetry((v) => v + 1);
+    },
   };
   return { state, error, pending, action, connection, inviteUrl };
 }

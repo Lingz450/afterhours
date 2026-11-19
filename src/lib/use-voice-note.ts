@@ -1,5 +1,6 @@
 /* oxlint-disable react/set-state-in-effect -- MediaRecorder and object URLs are external resources with effect-bound cleanup. */
 import { useEffect, useRef, useState } from "react";
+import { createVoiceRecorder } from "./voice-recorder";
 
 export function useVoiceNote() {
   const [status, setStatus] = useState<
@@ -64,54 +65,61 @@ export function useVoiceNote() {
         return;
       }
       stream.current = media;
-      const mime = [
-        "audio/webm;codecs=opus",
-        "audio/mp4",
-        "audio/ogg;codecs=opus",
-        "audio/webm",
-      ].find((type) => MediaRecorder.isTypeSupported(type));
-      const recorder = new MediaRecorder(media, {
-        ...(mime ? { mimeType: mime } : {}),
-        audioBitsPerSecond: 48000,
-      });
-      const chunks: BlobPart[] = [];
+      const recorder = createVoiceRecorder(media);
+      const chunks: Blob[] = [];
+      let failed = false;
       recording.current = recorder;
       recorder.ondataavailable = (event) => {
         if (event.data.size) chunks.push(event.data);
       };
       recorder.onerror = () => {
+        failed = true;
         media.getTracks().forEach((track) => track.stop());
         if (current === generation.current) {
           clearTimers();
           setError("The microphone stopped responding. Please try again.");
           setStatus("idle");
+          recording.current = null;
         }
       };
       recorder.onstop = () => {
         media.getTracks().forEach((track) => track.stop());
         if (current !== generation.current) return;
+        recording.current = null;
         if (stream.current === media) stream.current = null;
         clearTimers();
+        if (failed) return;
+        // Mobile interruptions can stop the recorder without the Stop button.
+        const seconds =
+          duration.current ||
+          Math.min(60, (performance.now() - started.current) / 1000);
         const audio = new Blob(chunks, {
-          type: recorder.mimeType || mime || "audio/webm",
+          type:
+            chunks.find((chunk) => chunk.type)?.type ||
+            recorder.mimeType ||
+            "audio/webm",
         });
-        if (!audio.size || duration.current < 0.2) {
+        if (!audio.size || seconds < 0.2) {
           setStatus("idle");
           setError("That was a little quick. Try a slightly longer note.");
           return;
         }
-        if (audio.size > 2 * 1024 * 1024) {
+        if (audio.size > 10 * 1024 * 1024) {
           setStatus("idle");
-          setError("That note is too large. Try a shorter one.");
+          setError("Voice notes can be up to 10 MB. Try a shorter recording.");
           return;
         }
         setBlob(audio);
-        setElapsed(duration.current);
+        setElapsed(seconds);
         setStatus("preview");
       };
       started.current = performance.now();
       duration.current = 0;
-      recorder.start(250);
+      try {
+        recorder.start(250);
+      } catch {
+        recorder.start();
+      }
       setStatus("recording");
       setElapsed(0);
       interval.current = setInterval(
@@ -123,6 +131,8 @@ export function useVoiceNote() {
       );
       timeout.current = setTimeout(stop, 60000);
     } catch (err) {
+      clearTimers();
+      recording.current = null;
       stopTracks();
       if (current !== generation.current) return;
       const name = err instanceof DOMException ? err.name : "";

@@ -17,6 +17,9 @@ const fail = (message, status = 400) =>
   Object.assign(new Error(message), { status });
 export async function expireRooms(pool) {
   await pool.query(
+    "DELETE FROM afterhours.online_voice_uploads WHERE expires_at < now()",
+  );
+  await pool.query(
     "DELETE FROM afterhours.live_rooms WHERE expires_at < now() OR touched_at < now()-interval '30 minutes'",
   );
   await pool.query(
@@ -334,14 +337,12 @@ export function attachRoomApi(app, pool) {
       });
     } catch (error) {
       if (c) await c.query("ROLLBACK").catch(() => {});
-      res
-        .status(error.status ?? 503)
-        .json({
-          ok: false,
-          error: error.status
-            ? error.message
-            : "The room is taking a moment. Try reconnecting.",
-        });
+      res.status(error.status ?? 503).json({
+        ok: false,
+        error: error.status
+          ? error.message
+          : "The room is taking a moment. Try reconnecting.",
+      });
     } finally {
       c?.release();
     }

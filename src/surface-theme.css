@@ -1,0 +1,77 @@
+:root {
+  --bg: #181616;
+  --panel: #211e1c;
+  --ink: #f1eee7;
+  --muted: #bcae9f;
+  --line: #ffffff14;
+  --lime: #e6b99a;
+  --lilac: #d3b59c;
+  background: #181616;
+}
+body [data-slot="dialog-content"].app-dialog {
+  background: #211e1c;
+  color: #f1eee7;
+  border-color: #ffffff14;
+}
+body .app-dialog .modal-scroll > [data-slot="dialog-header"] {
+  padding-right: 34px;
+}
+body .app-dialog .modal-description {
+  color: #bcae9f !important;
+}
+body .app-dialog .rules-list p {
+  color: #c5b6a7;
+}
+body .app-dialog .rules-list li > span {
+  color: #e6b99a;
+}
+body .app-dialog .room-pledge {
+  background: #e6b99a06;
+  color: #d5c5b5;
+  border-color: #ffffff0b;
+}
+body .chat-dock,
+body .chat-mobile[data-slot="dialog-content"] {
+  background: #211e1c;
+  border-color: #ffffff18;
+}
+body .chat-composer-area {
+  background: #24201d;
+  border-color: #ffffff14;
+}
+body .chat-composer,
+body .chat-name-form > div {
+  background: #1c1917;
+  border-color: #ffffff22;
+}
+body .chat-composer:focus-within {
+  border-color: #b99679;
+}
+body .message-bubble {
+  background: #302923;
+  border-color: #ffffff10;
+}
+body .own .message-bubble {
+  background: #49362b;
+  border-color: #e6b99a21;
+}
+body .chat-empty h3 {
+  color: #f1eee7;
+}
+body .chat-empty > p,
+body .chat-empty > span {
+  color: #bcaa9a;
+}
+body .chat-launcher {
+  background: #2b241f;
+  border-color: #ffffff22;
+}
+body .audio-note {
+  flex-wrap: wrap;
+}
+body .audio-error {
+  position: static;
+  flex-basis: 100%;
+  font-size: 11px;
+  padding-top: 5px;
+}

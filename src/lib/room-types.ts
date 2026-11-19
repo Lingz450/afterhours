@@ -8,9 +8,30 @@ export interface PublicTable {
   round: number;
   rounds: number;
   finished: boolean;
-  prompt: { kind: Kind; text: string; options?: [string, string] } | null;
+  prompt: {
+    id?: string;
+    kind: Kind;
+    text: string;
+    options?: [string, string];
+  } | null;
 }
+export interface MessageQuote {
+  id: string;
+  authorId?: string;
+  author: string;
+  type: "text" | "voice" | "card";
+  text: string;
+  duration?: number;
+  round?: number;
+}
+export type ChatPayload = (
+  | { type: "text"; text: string }
+  | { type: "voice"; data: ArrayBuffer; mime: string; duration: number }
+) & { replyToId?: string; replyToCardId?: string; mentionIds?: string[] };
 export interface ChatMessage {
+  reply?: MessageQuote;
+  mentions?: { id: string; name: string }[];
+  audioError?: string;
   authorAvatar?: number;
   authorColor?: number;
   id: string;
@@ -24,6 +45,7 @@ export interface ChatMessage {
   data?: ArrayBuffer;
   mime?: string;
   duration?: number;
+  bytes?: number;
 }
 export interface Member {
   id: string;
@@ -51,6 +73,7 @@ export function publicTable(session: Session): PublicTable {
     finished: session.finished,
     prompt: p
       ? {
+          id: p.id,
           kind: p.kind,
           text: p.text,
           ...(p.options ? { options: p.options } : {}),

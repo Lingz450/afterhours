@@ -9,6 +9,7 @@ import {
   type Member,
   type PublicTable,
   type RoomReply,
+  type ChatPayload,
 } from "./room-types";
 import { readLocal, writeLocal } from "./storage";
 import type { PlayerProfile } from "./profile";
@@ -197,11 +198,7 @@ export function useRoom(
   }, [hostSession, status]);
 
   const send = useCallback(
-    (
-      payload:
-        | { type: "text"; text: string }
-        | { type: "voice"; data: ArrayBuffer; mime: string; duration: number },
-    ): Promise<boolean> =>
+    (payload: ChatPayload): Promise<boolean> =>
       new Promise((resolve) => {
         const socket = socketRef.current;
         if (!socket?.connected || status !== "connected") {
@@ -262,4 +259,6 @@ export function useRoom(
 export type RoomConnection = Omit<ReturnType<typeof useRoom>, "localOnly"> & {
   inviteUrl?: string;
   localOnly?: boolean;
+  uploadProgress?: number | null;
+  cancelUpload?: () => void;
 };

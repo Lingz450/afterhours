@@ -2,7 +2,7 @@
 
 [Public site](https://afterhours-five-rose.vercel.app) · [Private repository](https://github.com/Lingz450/afterhours)
 
-Four adult party games, 2,620 original cards, private account rooms, shared reveals, profiles, text, and voice notes. Built with React, TypeScript, Vite, Motion, Radix, and Neon PostgreSQL/Auth.
+Four adult party games, 2,820 original cards, private account rooms, shared reveals, profiles, text, and voice notes. Built with React, TypeScript, Vite, Motion, Radix, and Neon PostgreSQL/Auth.
 
 **Live for private testing:** account-only play, redesigned account screens, and flame cards are deployed. Production Neon Auth, trusted origins, migrations, and Vercel configuration are connected. The shared Neon email sender is being used for the user-approved private test; real inbox delivery still needs an owned-account check. See [ONLINE-SETUP.md](ONLINE-SETUP.md).
 
@@ -27,7 +27,7 @@ Every play entry opens the account flow. Players create an account, verify their
 
 The shared-phone nickname setup and resume entry are retired. Legacy `/api/room` requests return 410. Anonymous Socket.IO is no longer mounted in development or production. Old saved sessions cannot resume a nickname game. Historical local-game source and migrations remain without an app entry point.
 
-Rooms are for exactly two verified accounts. All four games, including Most Likely To and the rotating mix, work with two people. A third account cannot join a full room. The host can start once both accounts have joined, even if a mobile browser briefly pauses its presence heartbeat; the Away indicator remains truthful and answers still require the correct accounts. Choose Chill, Bold, or After dark; deeper questions; and 8, 16, or 24 rounds. The catalogue contains 1,600 adult cards and 1,165 reflection/intimacy cards (overlapping groups). Questions remain conversational and non-graphic. IDs and normalized text are unique.
+Rooms are for exactly two verified accounts. All four games, including Most Likely To and the rotating mix, work with two people. A third account cannot join a full room. The host can start once both accounts have joined, even if a mobile browser briefly pauses its presence heartbeat; the Away indicator remains truthful and answers still require the correct accounts. Choose Chill, Bold, or After dark; deeper questions; and 8, 16, or 24 rounds. The catalogue contains 1,700 adult cards and 1,215 reflection/intimacy cards (overlapping groups). Questions remain conversational and non-graphic. IDs and normalized text are unique.
 
 The latest collection adds 1,000 fixed cards: 200 each for truth, dare, never, likely, and rather. It includes 750 After dark cards, 250 Bold cards, and 375 opt-in Go deeper cards. Themes include flirting, romantic mishaps, long-distance connection, sexual communication and boundaries, playful choices, and personal reflection. Dares work through voice or text without requiring physical contact, purchases, public posts, or contacting anyone outside the room. Research informed topic coverage; source question lists were not copied or lightly paraphrased.
 
@@ -39,7 +39,7 @@ Profiles support names, six original avatar faces, colours, and bios. Saved/cust
 
 Chat docks beside the table on wide screens and becomes a contained sheet on phones and tablets. It supports typing, presence, card replies, delivery acknowledgements, and voice recording with preview, discard, playback, and seeking. The composer grows without native scrollbar controls. Empty conversations stay still.
 
-Recording requires microphone permission and localhost or HTTPS. Notes are capped at 60 seconds and 2 MB. Tracks release on stop, cancel, and unmount. Authenticated authorship and retry IDs prevent impersonation and duplicate sends. Audio downloads require membership and are cached once per connection.
+Recording requires microphone permission and localhost or HTTPS. Notes are capped at 60 seconds and 10 MB. Audio above 2 MB uses resumable 512 KB upload chunks and bounded download chunks, keeping each request and response below hosting limits. Pending chunks expire after inactivity and are removed by cleanup. Upload pause/retry keeps the recording available, and codec-parameter MIME types are normalized. Tracks release on stop, cancel, and unmount. Authenticated authorship and retry IDs prevent impersonation and duplicate sends. Audio downloads require membership and are cached once per connection.
 
 PostgreSQL stores rooms. Active tabs poll about every 1.4 seconds; background tabs every 5 seconds. Each room retains at most 120 messages and 16 MB of audio. Access expires after four hours or 30 minutes without activity. An authenticated daily Vercel cleanup removes expired rows and audio.
 
@@ -53,7 +53,7 @@ Account screens cover sign-in, signup, email verification, password recovery, an
 
 Verification and password recovery use React Bits Code Slots, adapted for six digits, native one-time-code autofill, whole-code paste, keyboard editing, and the copper palette. Success waits for the auth response; rejected codes drain for retry. Online setup pairs illustrated deck selection with compact mood and round controls. The invitation screen brings the private link, genuine member roster, and readiness into one responsive layout. Empty seats are labeled placeholders, never invented players.
 
-Neon project `Afterhours` (`flat-surf-43828380`) is in AWS Frankfurt. Development uses `br-polished-resonance-b9xf2blz`; production uses `br-empty-leaf-b90n9e7k`. Unrelated projects and original main are unchanged. Migrations 001–006 are applied to both branches. Migration connections are administrative; deployed requests use a restricted runtime role.
+Neon project `Afterhours` (`flat-surf-43828380`) is in AWS Frankfurt. Development uses `br-polished-resonance-b9xf2blz`; production uses `br-empty-leaf-b90n9e7k`. Unrelated projects and original main are unchanged. Migrations 001–007 are applied to both branches. Migration connections are administrative; deployed requests use a restricted runtime role.
 
 The official Neon Auth proxy issues HttpOnly cookies through Express. Account APIs validate signed JWTs and stored verification/ban status. [ONLINE-SETUP.md](ONLINE-SETUP.md) covers configuration, runtime grants, fixtures, and production verification. Configure production variables from `.env.example` and deploy the merged commit through the authenticated Vercel CLI. The Git integration still needs repository access for automatic deployment.
 
@@ -66,8 +66,10 @@ npm test
 npm audit --omit=dev
 ```
 
-All 36 local checks passed with private development fixtures enabled. The previous account release passed 17 live UI and unauthenticated-access checks. Coverage includes catalogue uniqueness, exhaustion, game rules, account validation, keyboard access, membership, private picks, profile persistence, reconnect, text, recorded voice, responsive layouts, and accessibility. Code Slots tests intercept auth requests to exercise rejection, retry, paste, selection replacement, native input updates, partial-submit prevention, and password reset without sending email. Shared-phone UI checks were replaced when that flow was retired. Production dependencies report zero vulnerabilities. The Impeccable source detector returned no mechanical findings; it is not a universal AI-content classifier.
+All 41 local checks passed with private development fixtures enabled. The previous account release passed 17 live UI and unauthenticated-access checks. Coverage includes catalogue uniqueness, exhaustion, game rules, account validation, keyboard access, membership, private picks, profile persistence, reconnect, text, recorded voice, responsive layouts, and accessibility. Code Slots tests intercept auth requests to exercise rejection, retry, paste, selection replacement, native input updates, partial-submit prevention, and password reset without sending email. Shared-phone UI checks were replaced when that flow was retired. Production dependencies report zero vulnerabilities. The Impeccable source detector returned no mechanical findings; it is not a universal AI-content classifier.
 
 Private integration checks use ignored `AFTERHOURS_ONLINE_FIXTURES` or `.env.online-fixtures.local`. Reserved test accounts were verified by a development-only seed, without an application bypass, and were not copied to production. CI skips these tests without fixtures. Real inbox delivery, physical mobile devices, and a two-account production session remain unverified. Browser audio checks use a fake microphone. `AFTERHOURS_TEST_URL` selects an existing server.
 
 [LANDING-RESEARCH.md](LANDING-RESEARCH.md), [DESIGN-AUDIT.md](DESIGN-AUDIT.md), and [RESEARCH.md](RESEARCH.md) record provenance and review limits. Published question lists and commercial card decks were not copied.
+
+The 19 November update adds 200 Nigerian cards, direct replies to text/voice/cards, real-account mentions, and 10 MB voice support. Rules, settings, saved cards, and chat share the landing page's warm ink/cream/copper palette. Apply migration 007 before deployment. See RESEARCH.md for audio compatibility sources, test coverage, and physical-device limits.

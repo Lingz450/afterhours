@@ -36,7 +36,7 @@ Most Likely To and Would You Rather were chosen because they appear alongside Tr
 - Truth or Dare Challenge, deep question categories: https://www.truthordarechallenge.com/deep-truth-questions/
 - PsyCat, party prompt categories: https://psycatgames.com/magazine/party-games/truth-or-dare/
 
-These informed topic selection and pacing. The app contains 2,620 original cards, including 1,165 marked for Go deeper and 1,600 adult-first cards (overlapping groups). After dark prioritizes adult cards. Question collections and commercial decks were not scraped or reproduced. The supplied Google redirect could not be resolved. No prompt-generation service runs at play time.
+These informed topic selection and pacing. The app contains 2,820 original cards, including 1,215 marked for Go deeper and 1,700 adult-first cards (overlapping groups). After dark prioritizes adult cards. Question collections and commercial decks were not scraped or reproduced. The supplied Google redirect could not be resolved. No prompt-generation service runs at play time.
 
 ### Additional 1,000-card collection — 18 November 2026
 
@@ -55,3 +55,15 @@ The entire 2,620-card catalogue passes normalized-text and ID uniqueness checks,
 - Microphone permission and secure contexts: https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
 
 Recording is user initiated, capped at 60 seconds, supports preview and discard, and releases microphone tracks when stopped, cancelled, or unmounted. Incoming notes never autoplay.
+
+## Nigerian cards, message replies, and voice uploads — 19 November 2026
+
+The release adds 200 original Nigerian cards, 40 per kind, covering everyday life, dating, family introductions, local food, owambes, and diaspora relationships. There are 100 After dark and 100 Bold cards; 50 are opt-in Go deeper. They make no demographic or tribal generalizations and do not require transfers, outside contacts, or physical contact. Existing IDs and played-card history remain intact.
+
+Messages and voice notes support direct replies, server-created quote snapshots, and mentions resolved to actual room account IDs. Replies cannot quote another room, and client-supplied author/quote text is not trusted. Card replies also retain their round context.
+
+Voice recording follows browser-supported formats, preferring AAC/MP4 where supported and retaining Opus fallbacks. Optional bitrate settings are retried without those options when rejected. The server normalizes codec parameters instead of rejecting valid extended MIME strings. See [MDN MediaRecorder.mimeType](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/mimeType) and [WebKit MediaRecorder](https://webkit.org/blog/11353/). No audio transcoding service or claim of universal codec support is made.
+
+Migration 007 adds private upload headers and chunks with row-level security, runtime grants, ownership checks, inactivity expiry, and cascade cleanup. A 5 MB synthetic-byte transport test checks upload resumption, duplicate chunks/final sends, ownership, completed-upload cleanup, and byte-for-byte bounded downloads. A separate two-browser test records playable browser audio through a fake microphone, simulates a failed send, retries the same preview, plays the received note, replies to text and voice, tags the other account, and verifies persistence after reload. This does not replace physical iPhone/Android verification.
+
+Rules, chat, settings, and saved-card surfaces now use warm ink, cream, and copper. Eight reviews of rules/chat at 320, 390, 768, and 1440px found no horizontal overflow, page errors, or serious/critical WCAG A/AA axe findings. A mobile heading now reserves room for the close button.
