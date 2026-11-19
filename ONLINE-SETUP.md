@@ -1,6 +1,21 @@
 # Account rooms — operations and testing
 
-Account rooms, redesigned account screens, and flame cards are merged through PR #6 and deployed at https://afterhours-five-rose.vercel.app for private testing. The runtime release is merge commit `29e90c5d294d879d43944f95d07a544dee9da11b`. Development uses Neon branch `br-polished-resonance-b9xf2blz`; production is the separate `br-empty-leaf-b90n9e7k` branch.
+The production address is https://afterhours.casa. Development uses Neon branch `br-polished-resonance-b9xf2blz`; production is the separate `br-empty-leaf-b90n9e7k` branch. The earlier Vercel address is https://afterhours-five-rose.vercel.app. Historical release notes below record the original private-test rollout.
+
+## Custom-domain production launch — 19 November 2026
+
+- Vercel owns and serves `afterhours.casa`; `www.afterhours.casa` permanently redirects to the apex. HTTPS and public DNS were verified.
+- Production Auth trusts `https://afterhours.casa` and the earlier production alias. Localhost stays disabled; verification codes remain required and password resets revoke sessions.
+- Resend has verified the sending domain through DKIM and its sending CNAME records. DMARC is published in monitoring mode (`p=none`). Neon uses `smtp.resend.com:465`, sender `Afterhours <noreply@afterhours.casa>`, and a sending-only credential restricted to this domain. The credential is stored in Neon, not in source or browser bundles.
+- The first email credential was replaced after a browser response exposed it; the superseded credential was revoked. The replacement retains the same domain-only sending scope.
+- The private GitHub repository is connected to the existing Vercel project with `main` as production. Existing production environment variables and the restricted database role are preserved. Preview environments must not inherit production database credentials.
+- Standard Vercel Authentication protects preview and generated deployment URLs; production domain aliases remain public.
+- Security headers disallow framing, objects, external scripts and connections, and insecure production resources. Inline styles remain permitted for Motion and component styling; same-origin and blob audio remain available for voice notes. Malformed JSON and oversized API requests return generic JSON errors without stack traces.
+- Read-only database checks verified all eight migrations, 3,020 system cards, application-table RLS, and the runtime role's lack of superuser, database-creation, role-creation, and RLS-bypass privileges. No production users, rooms, or histories were created or changed for QA.
+- Local verification covered 41 existing non-fixture tests, the new malformed/oversized-request regression, all four private account integration tests, and the resumable 5 MB voice transport test. Production dependencies reported zero known vulnerabilities. Private fixture runs use the ignored fixture file in the previous development checkout; never point those tests at production.
+- A test email sent through Neon's custom SMTP provider reached the owner's Gmail Inbox. Resend reported Delivered; Gmail showed `rsend.afterhours.casa` as mailed-by, `afterhours.casa` as signed-by, and TLS transport. This verifies this test's delivery, not every future recipient or the full signup/password-reset flow.
+
+Check the live custom domain after each release: HTTP redirects to HTTPS, the www redirect preserves invitation queries, health and card counts return successfully, account routes require authentication, cross-origin writes fail, and cleanup rejects requests without its secret. Test landing/account/settings layouts and check console/CSP errors. A complete signup, password reset, and session between two owned production accounts require separate acceptance; development fixtures do not prove them. Physical iPhone/Android microphone checks remain a manual acceptance item.
 
 ## Local configuration
 
