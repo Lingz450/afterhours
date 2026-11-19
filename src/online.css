@@ -232,8 +232,9 @@
 .online-setup-intro em,
 .online-waiting em {
   color: #e6b99a;
-  font-family: var(--editorial, "Instrument Serif", Georgia, serif);
-  font-weight: 400;
+  font-family: var(--heading);
+  font-style: normal;
+  font-weight: 550;
 }
 .online-setup-intro > p,
 .online-waiting-copy > p,

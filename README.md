@@ -49,7 +49,7 @@ PostgreSQL stores rooms. Active tabs poll about every 1.4 seconds; background ta
 
 ## Design and infrastructure
 
-The editorial landing uses ink, ivory, copper, and locally bundled Manrope, DM Sans, and Instrument Serif. Original patterned cards have soft tilt and paper depth. The header uses React Bits Magnet, a Motion underline, and a Radix menu. Eight React Bits components are vendored with licences; six came from the requested micro-interaction catalogue.
+The editorial landing uses ink, ivory, copper, and locally bundled Manrope and DM Sans. Accent words use upright Manrope with colour and weight for emphasis. Original patterned cards have soft tilt and paper depth. The header uses React Bits Magnet, a Motion underline, and a Radix menu. Eight React Bits components are vendored with licences; six came from the requested micro-interaction catalogue.
 
 Account screens cover sign-in, signup, email verification, password recovery, and profile onboarding. Wide screens pair compact forms with layered card artwork. Phones prioritize the form and password visibility controls. Original SVG flame borders give each deck different geometry and colour: amber, violet, lime, or pink/blue. Edge artwork stays narrow on landscape cards. Slow movement pauses offscreen and stops for reduced motion. Modal openings settle over 680 ms; clipped scroll areas use themed scrollbars and neutral focus.
 

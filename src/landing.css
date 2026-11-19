@@ -1,10 +1,8 @@
-@import "@fontsource/instrument-serif/latin-400-italic.css";
-
 .landing-site {
   --night: #181616;
   --paper: #f1eee7;
   --copper: #e6b99a;
-  --editorial: "Instrument Serif", Georgia, serif;
+  --editorial: var(--heading);
   background: var(--night);
   color: var(--paper);
   overflow-x: clip;
@@ -71,7 +69,8 @@
 }
 .landing-main h2 em {
   font-family: var(--editorial);
-  font-weight: 400;
+  font-style: normal;
+  font-weight: 550;
   letter-spacing: -0.035em;
 }
 .landing-resume {
@@ -128,8 +127,9 @@
 }
 .night-hero h1 em {
   font-family: var(--editorial);
-  font-weight: 400;
-  font-size: 1.22em;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 1em;
   letter-spacing: -0.035em;
   color: var(--copper);
 }
@@ -325,7 +325,7 @@
   bottom: 43px;
   right: 3px;
   font-family: var(--editorial);
-  font-style: italic;
+  font-style: normal;
   font-size: 17px;
   color: #d4b99e;
   rotate: -9deg;
@@ -405,7 +405,7 @@
   z-index: 1;
 }
 .printed-name em {
-  font: 400 1.2em/0.9 var(--editorial);
+  font: 500 1em/0.96 var(--editorial);
   letter-spacing: -1px;
 }
 .printed-card .deck-insignia {
@@ -825,7 +825,7 @@
 }
 .preview-or {
   font-family: var(--editorial);
-  font-style: italic;
+  font-style: normal;
   display: block;
   margin-block: 12px;
   font-size: 0.7em;
@@ -931,7 +931,7 @@
   border-radius: 50%;
   color: #3c3027;
   background: #d4c0a2;
-  font: italic 20px var(--editorial);
+  font: 500 18px var(--editorial);
 }
 .chat-message-two .chat-demo-avatar {
   background: #9d8c72;
