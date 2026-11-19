@@ -4,7 +4,6 @@ import {
   Check,
   Copy,
   Link2,
-  LockKeyhole,
   ShieldCheck,
   UsersRound,
 } from "lucide-react";
@@ -89,17 +88,6 @@ export function RoomWaiting({
               </button>
             </div>
           </div>
-          <p className="lounge-link-note">
-            <LockKeyhole size={13} />
-            Keep this link between the people you’re inviting.
-          </p>
-        </div>
-        <div className="lounge-house-rule">
-          <ShieldCheck size={17} />
-          <p>
-            <strong>Everyone signs in. Everyone gets a pass.</strong>
-            <span>Only verified accounts can take a seat.</span>
-          </p>
         </div>
       </div>
       <div className="online-roster lounge-roster">

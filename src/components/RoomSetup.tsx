@@ -6,7 +6,6 @@ import {
   Check,
   Heart,
   LockKeyhole,
-  ShieldCheck,
   Shuffle,
 } from "lucide-react";
 import { games, type Heat, type Mode } from "../data/prompts";
@@ -220,10 +219,6 @@ export function RoomSetup({
               <ArrowRight size={18} />
             </button>
           </Magnet>
-          <p className="studio-account-note">
-            <ShieldCheck size={14} />
-            Your link. Verified accounts. No random guests.
-          </p>
         </section>
       </form>
     </motion.main>
