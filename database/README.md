@@ -31,7 +31,7 @@ npm run db:migrate
 npm run db:seed
 ```
 
-Migrations use `DIRECT_DATABASE_URL`; application requests use pooled `DATABASE_URL` with TLS verification. The initial migration is versioned in `afterhours.schema_migrations`, and the card seed is idempotent. Run migrations on this development branch before choosing a branch for deployment.
+Migrations use `DIRECT_DATABASE_URL`; application requests use pooled `DATABASE_URL` with TLS verification. The initial migration is versioned in `afterhours.schema_migrations`, and the card seed is idempotent. It inserts new system cards and updates wording/options/fingerprints on existing system IDs when those fields change. It does not update user-owned cards, IDs, category flags, creation dates, or played-card history. Run migrations on this development branch before choosing a branch for deployment.
 
 `npm test` includes Neon integration tests when `/api/health` reports the database is connected. They check profile round-trips, identity isolation, history ownership, field validation, and origin checks. The development branch contains clearly named QA profiles created by those checks.
 

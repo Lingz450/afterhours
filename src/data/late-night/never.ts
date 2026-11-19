@@ -2,49 +2,49 @@ export default `
 practised answering a video call so I looked casually unprepared.
 chosen a seat because it gave me a better view of a crush.
 changed my route home hoping to extend a good conversation.
-pretended to understand a hobby because somebody attractive loved it.
+pretended to understand a hobby because someone attractive loved it.
 let my tea go cold while rereading a flirty message.
 used an unnecessary question as an excuse to message someone.
-noticed somebody's voice before noticing their face.
+noticed someone's voice before noticing their face.
 spent longer choosing a message reaction than writing a reply.
 kept a mediocre photograph because of who was beside me.
 remembered a stranger's compliment longer than their name.
-planned a fictional second date before the first one started.
-used a shared playlist to communicate something I hadn't said aloud.
+planned the second date before the first one had started.
+used songs to say what I couldn't say out loud.
 felt more nervous about a phone call than an in-person date.
 changed a boring errand into an excuse to see someone.
 mistaken a thoughtful message for a romantic declaration.
 asked a friend to decode punctuation in a dating conversation.
 smiled at my screen and immediately tried to look serious.
-felt unexpectedly attracted to somebody handling a minor crisis calmly.
+felt unexpectedly attracted to someone handling a minor crisis calmly.
 kept talking after both people had said they needed to leave.
 chosen a film because it offered a convenient reason to talk again.
 noticed that I was copying a crush's favourite expressions.
 looked forward to a particular person's terrible jokes.
-invented an elaborate theory about one unusually quick reply.
+read too much into a reply that came back fast.
 changed my profile picture with one specific person in mind.
 stayed on a call while doing completely different things together.
 remembered the exact place where someone first made me blush.
-become flustered because somebody used my name unexpectedly.
+become flustered because someone used my name unexpectedly.
 pretended to take longer ordering so a date wouldn't feel rushed.
 realised a friendship was becoming a crush during an ordinary conversation.
 kept a ticket from an evening that felt promising.
 been distracted at work by an entirely innocent good-morning message.
-felt competitive with a fictional character my date found attractive.
+felt jealous of a TV character my date fancied.
 forgotten an anecdote halfway through because of eye contact.
 been more excited by a thoughtful follow-up question than a compliment.
 admitted a crush by making a joke that was barely a joke.
-looked for a harmless reason to compliment somebody twice.
+looked for a harmless reason to compliment someone twice.
 noticed a person's hands while they explained their favourite hobby.
 felt butterflies because someone remembered a tiny detail about me.
 delayed putting my headphones away after an especially good call.
-chosen a café partly because I hoped somebody would like it.
-imagined what somebody would think of a song before sending it.
+chosen a café partly because I hoped someone would like it.
+imagined what someone would think of a song before sending it.
 been caught staring at my phone while waiting for one particular notification.
 started enjoying a food because it reminded me of a date.
 rehearsed a casual greeting that came out completely differently.
 felt relieved when a date admitted being nervous first.
-stayed up to match somebody else's time zone.
+stayed up to match someone else's time zone.
 thought a person's cooking confidence was more impressive than their cooking.
 saved a joke specifically to tell someone I liked later.
 realised I was dressing for a video call nobody had called a date.
@@ -56,11 +56,11 @@ ordered something difficult to eat while trying to appear composed.
 been rescued from a bad date by an unexpectedly good dessert.
 met someone whose profile completely undersold their personality.
 overprepared for a casual date and underprepared for the weather.
-forgotten where I parked after an emotionally distracting evening.
+been so distracted after a date that I forgot where I parked.
 laughed so hard on a date that I lost my explanation.
 been politely corrected about something I had claimed to know impressively well.
 turned up with an unnecessary backup plan for a first date.
-changed my mind about somebody because of their manners.
+changed my mind about someone because of their manners.
 discovered a surprising shared interest halfway through an awkward date.
 been unable to remember a date's outfit but remembered their exact words.
 spent a romantic evening discussing a completely unromantic subject.
@@ -79,12 +79,12 @@ been more impressed by a thoughtful apology than an expensive plan.
 changed my opinion of long-distance dating because of one person.
 shared an unexpectedly honest conversation in a noisy place.
 been asked a simple question that changed the direction of a date.
-felt relieved when somebody admitted they disliked the restaurant too.
+felt relieved when someone admitted they disliked the restaurant too.
 started a connection in a place where I usually avoid conversation.
-seen a familiar place differently after visiting with somebody I liked.
+seen a familiar place differently after visiting with someone I liked.
 been the person who suggested another walk instead of saying goodbye.
 had a date that felt like catching up with an old friend.
-noticed that somebody's confidence disappeared in a charming way.
+noticed that someone's confidence disappeared in a charming way.
 discovered a romantic deal-breaker through an ordinary daily habit.
 explained an embarrassing preference and found out it was shared.
 had a conversation that was better than the event we attended.
@@ -92,76 +92,76 @@ found someone's practical kindness more memorable than their flirting.
 misjudged how much I would enjoy a daytime date.
 made a good impression by admitting I didn't know something.
 changed my dating priorities after a surprisingly peaceful relationship.
-felt understood by somebody who asked me to explain rather than assuming.
-had to clarify whether an invitation was romantic or friendly.
+felt understood by someone who asked me to explain rather than assuming.
+asked "is this a date or are we just hanging out?"
 been glad I didn't let a bad first impression decide everything.
 realised that attraction alone wasn't enough to arrange another date.
 looked back fondly on a date that never became anything more.
 been someone's unexpected reason for trying a new hobby.
 learned something useful about myself from a polite romantic rejection.
-asked for more time before answering an intimate question.
-felt closer to someone after discussing a sexual boundary clearly.
-changed my mind about intimacy and been glad I said so.
-realised I had been treating affection as a promise of something else.
+asked for time to think before answering a personal question.
+felt closer to someone after talking about what we won't do in bed.
+been glad I said I'd changed my mind about sex.
+thought a cuddle meant someone wanted more.
 been relieved when a partner asked instead of guessing what I wanted.
-found it easier to discuss sexual wellbeing in writing first.
-had to clarify that wanting company wasn't the same as wanting sex.
-recognised that stress was affecting the affection I wanted.
-changed an expectation about intimacy after an honest conversation.
+found talking about sexual health easier by text.
+explained that wanting company didn't mean wanting sex.
+noticed that stress changed how much I wanted to be hugged.
+changed what I wanted from sex after an honest talk.
 appreciated a partner making space for an uncertain answer.
 discussed what private messages should remain private after a breakup.
 been nervous about a sexual-health conversation that went better than expected.
-felt respected when somebody accepted a boundary without debating it.
-needed reassurance that saying no wouldn't damage a connection.
+felt respected when someone accepted my no without arguing.
+worried that saying no would make someone leave.
 realised an old idea about sexual confidence didn't suit me.
-asked a partner to avoid a particular joke about intimacy.
-discovered that my comfort with public affection had changed over time.
+asked a partner to stop a sex joke I didn't like.
+changed my mind about kissing in public.
 felt closer after explaining why a certain topic was personal.
 noticed that pressure made attraction harder to enjoy.
 learned that a partner wanted comfort when I had offered advice.
 asked for a slower pace without having a dramatic reason.
-been grateful that someone didn't ask me to justify a private boundary.
-felt reassured by a straightforward discussion about exclusivity.
+been glad someone didn't ask me to explain my limits.
+felt better after agreeing we weren't dating other people.
 realised I had mistaken a partner's tiredness for rejection.
-had a personal assumption corrected by asking a respectful question.
-found discussing sexual expectations easier after agreeing nobody had to impress anyone.
+asked a polite question and found out I'd guessed wrong.
+found talking about sex easier once we stopped trying to impress each other.
 asked for privacy around a romantic experience I shared.
 been surprised that a difficult conversation made attraction feel safer.
-needed a different kind of affection than I wanted the previous day.
+wanted a different kind of comfort from the day before.
 been glad a partner didn't treat my past as a competition.
-recognised that an overnight invitation needed clearer expectations.
-found a kind way to say an intimate topic wasn't for the group chat.
-felt more confident after admitting something made me self-conscious.
-revisited a boundary because my circumstances changed.
+realised a sleepover invite could mean different things to us.
+kindly said my sex life wasn't for the group chat.
+felt more confident after admitting what made me shy.
+changed a personal limit because my life had changed.
 learned that different levels of desire didn't automatically mean a lack of care.
 asked someone whether flirty messages were welcome before continuing.
 been relieved that a partner valued honesty over an impressive answer.
-made an agreement about keeping intimate photos off shared devices.
-realised I wanted emotional reassurance before discussing anything physical.
-felt seen when a partner remembered a boundary without being reminded.
-needed time alone after a vulnerable conversation even though it went well.
-corrected an assumption about how experienced or inexperienced I was.
-been glad somebody asked about comfort rather than making a confident guess.
+agreed to keep private photos off a shared phone.
+needed kind words before I could talk about sex.
+felt cared for when someone remembered what I wasn't okay with.
+needed alone time after a deep chat, even though it went well.
+corrected someone about how much sexual experience I had.
+been glad someone asked about comfort rather than making a confident guess.
 found a conversation about bodies easier when nobody made comparisons.
-learned that an intimate disagreement could be handled without humiliation.
+disagreed about sex without either of us feeling ashamed.
 changed the subject because a question felt more public than I wanted.
-asked for an affectionate moment without expecting it to lead anywhere.
-had a conversation about sexual compatibility that changed what I thought mattered.
+asked for a kiss without wanting anything else.
+changed what mattered to me after talking about what we like in bed.
 felt grateful that a partner could hear disappointment without making it my obligation.
-become more comfortable talking about desire as I learned my own boundaries.
+found it easier to say what I wanted once I knew my limits.
 kept a box because it looked too useful to throw away.
 forgotten why I entered a room while carrying the thing I needed.
 pretended a recipe was flexible after ignoring half its instructions.
 been disproportionately proud of choosing the fastest queue.
 bought a notebook as if it would immediately organise my life.
-developed a strong opinion about somebody else's kitchen layout.
+developed a strong opinion about someone else's kitchen layout.
 kept a ridiculous souvenir because the story was good.
-turned a five-minute task into an elaborate afternoon project.
+spent all afternoon on a five-minute job.
 rearranged furniture instead of dealing with the actual problem.
 saved a restaurant menu without having any plan to visit.
 talked to an appliance as though it had deliberately disappointed me.
-made a spreadsheet for something that did not need one.
-been emotionally invested in a stranger's cooking competition.
+made a spreadsheet for something that didn't need one.
+cared too much about a stranger winning a cooking show.
 packed an entirely unnecessary outfit for a short trip.
 defended a bad film because I watched it at the right moment in life.
 celebrated cancelling a plan I had enthusiastically suggested.
@@ -172,10 +172,10 @@ thought I had discovered a shortcut and made the journey longer.
 kept using a broken item because I understood its particular problems.
 bought a snack for later and eaten it on the way home.
 apologised to an object after walking into it.
-planned to be spontaneous with an unreasonable amount of detail.
+planned every detail of a "last-minute" day out.
 judged a hotel primarily on the quality of its breakfast.
 accepted help without immediately offering something in return.
-changed my mind after somebody explained their experience patiently.
+changed my mind after someone explained their experience patiently.
 enjoyed a quiet celebration more than a large one.
 stopped pursuing a goal because it belonged to an older version of me.
 felt proud of something I wasn't ready to announce publicly.
@@ -184,18 +184,18 @@ been surprised by which ordinary memory became important later.
 learned to ask a clearer question instead of assuming someone was upset.
 decided that doing less was the responsible choice.
 let myself enjoy a hobby without needing to become good at it.
-reconnected with somebody after admitting I didn't know how to restart the conversation.
+reconnected with someone after admitting I didn't know how to restart the conversation.
 accepted an apology while still needing time to feel close again.
 recognised a personal limit before reaching complete exhaustion.
 felt grateful that a friend remembered something I mentioned casually.
 changed a routine because it made my days feel kinder.
-learned a useful lesson from a person I initially underestimated.
+learned something useful from someone I hadn't taken seriously.
 been honest that I wanted celebration rather than practical advice.
 discovered that saying a worry aloud made it more manageable.
-felt cared for by somebody helping with an unglamorous task.
+felt cared for by someone helping with an unglamorous task.
 chosen a peaceful ending over winning an argument.
-been relieved when somebody asked what support would actually help.
-outgrown an expectation I once defended fiercely.
+been relieved when someone asked what support would actually help.
+stopped wanting something I once insisted I needed.
 noticed that a familiar friendship had become easier over time.
 felt proud of handling a hard conversation more calmly than before.
 realised that an ordinary evening was exactly what I needed.
