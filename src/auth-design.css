@@ -61,10 +61,11 @@
   text-wrap: balance;
 }
 .auth-story h2 em {
-  font-family: var(--editorial, "Instrument Serif", Georgia, serif);
+  font-family: var(--heading);
+  font-style: normal;
   color: #edbc9b;
-  font-size: 1.12em;
-  font-weight: 400;
+  font-size: 1em;
+  font-weight: 550;
 }
 .auth-story > p {
   margin-top: 20px;
