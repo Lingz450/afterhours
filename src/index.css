@@ -3,39 +3,39 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #242225;
+  --color-background: #252322;
   --color-foreground: #f3f0e9;
-  --color-primary: #d4e895;
+  --color-primary: #e6b99a;
   --color-primary-foreground: #24251e;
-  --color-muted: #343035;
-  --color-muted-foreground: #b8b2bc;
-  --color-popover: #2d2a2f;
+  --color-muted: #353230;
+  --color-muted-foreground: #bcb7b2;
+  --color-popover: #2f2c2a;
   --color-popover-foreground: #f3f0e9;
-  --color-accent: #3a353d;
+  --color-accent: #3d3935;
   --color-accent-foreground: #f3f0e9;
-  --color-border: #49424b;
-  --color-input: #514a55;
-  --color-ring: #c0aff2;
+  --color-border: #4b4642;
+  --color-input: #554f4a;
+  --color-ring: #dbd0c6;
   --color-destructive: #f48b6d;
-  --color-secondary: #3a353d;
+  --color-secondary: #3d3935;
   --color-secondary-foreground: #f3f0e9;
 }
 
 :root {
   font-family: "DM Sans Variable", sans-serif;
   color: #f3f0e9;
-  background: #242225;
+  background: #252322;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --bg: #242225;
-  --panel: #2c292e;
+  --bg: #252322;
+  --panel: #2e2b29;
   --ink: #f3f0e9;
-  --muted: #b1aab5;
-  --subtle: #837d88;
-  --line: #413b44;
-  --lime: #d4e895;
-  --lilac: #c0aff2;
+  --muted: #b5afaa;
+  --subtle: #88827d;
+  --line: #443f3b;
+  --lime: #e6b99a;
+  --lilac: #dbd0c6;
   --orange: #f48b6d;
   --heading: "Manrope Variable", sans-serif;
   color-scheme: dark;
@@ -105,8 +105,8 @@ button svg {
   pointer-events: none;
 }
 ::selection {
-  background: #c0aff2;
-  color: #242225;
+  background: #dbd0c6;
+  color: #252322;
 }
 .muted {
   color: var(--subtle);
@@ -118,7 +118,7 @@ button svg {
   line-height: 1.5;
 }
 .site-header {
-  border-bottom: 1px solid #39343d;
+  border-bottom: 1px solid #3d3834;
 }
 .header-inner {
   max-width: 1256px;
@@ -155,7 +155,7 @@ button svg {
   gap: 34px;
   margin-left: 30px;
   font-size: 13px;
-  color: #c5beca;
+  color: #cac4be;
 }
 .site-header nav > * {
   padding: 12px 0;
@@ -176,13 +176,13 @@ button svg {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  color: #d0c9d4;
+  color: #d4cec9;
   transition:
     background 0.2s,
     color 0.2s;
 }
 .icon-button:hover {
-  background: #3b353f;
+  background: #3f3a35;
   color: var(--ink);
 }
 .saved-link {
@@ -224,7 +224,7 @@ button svg {
 .hero-eyebrow {
   font-size: 9px;
   letter-spacing: 1.55px;
-  color: #d6cedc;
+  color: #dcd5ce;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -263,7 +263,7 @@ button svg {
 .hero-copy > p {
   font-size: 14px;
   line-height: 1.85;
-  color: #c6becb;
+  color: #cbc4be;
   margin-top: 23px;
 }
 .hero-actions {
@@ -301,36 +301,36 @@ button svg {
   box-shadow: 0 5px 20px #d4e89512;
 }
 .button-secondary {
-  border: 1px solid #625869;
+  border: 1px solid #696058;
   color: var(--ink);
-  background: #302b34;
+  background: #342f2b;
 }
 .button-secondary:hover {
-  background: #42384a;
+  background: #4a4038;
 }
 .button-text {
-  color: #d3cbd8;
+  color: #d8d1cb;
   padding: 13px 15px;
   gap: 9px;
   font-weight: 400;
 }
 .button-text:hover {
   color: var(--ink);
-  background: #302b34;
+  background: #342f2b;
 }
 .hero-meta {
   display: flex;
   align-items: center;
   gap: 12px;
   font-size: 10px;
-  color: #b4acbb;
+  color: #bbb3ac;
   margin-top: 23px;
 }
 .hero-meta i {
   height: 3px;
   width: 3px;
   border-radius: 100%;
-  background: #6d6674;
+  background: #746d66;
 }
 .hero-stage {
   position: relative;
@@ -343,7 +343,7 @@ button svg {
   height: 354px;
   left: calc(50% - 177px);
   top: 24px;
-  border: 1px solid #71637925;
+  border: 1px solid #796d6325;
   border-radius: 50%;
   z-index: -2;
 }
@@ -353,7 +353,7 @@ button svg {
   left: calc(50% - 219px);
   top: -18px;
   border-style: dashed;
-  border-color: #7163791c;
+  border-color: #796d631c;
 }
 .hero-front-card {
   position: absolute;
@@ -445,7 +445,7 @@ button svg {
   flex-direction: column;
   padding: 21px;
   border-radius: 18px;
-  color: #2e2734;
+  color: #342d27;
   box-shadow: 0 12px 28px #0003;
   overflow: hidden;
 }
@@ -522,7 +522,7 @@ button svg {
   font-size: 13px;
   font-style: italic;
   font-family: Georgia, serif;
-  color: #c0b8c8;
+  color: #c8bfb8;
   transform: rotate(-10deg);
   z-index: 4;
 }
@@ -545,7 +545,7 @@ button svg {
   font-size: 6px;
   letter-spacing: 2px;
   white-space: nowrap;
-  color: #aaa1b4;
+  color: #b4aaa1;
 }
 .stage-stamp svg {
   color: var(--orange);
@@ -562,7 +562,7 @@ button svg {
   gap: 20px;
 }
 .section-eyebrow {
-  color: #b3a9bb;
+  color: #bbb1a9;
   font-size: 8px;
   letter-spacing: 2px;
   display: block;
@@ -581,7 +581,7 @@ button svg {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #c5bbc9;
+  color: #c9c2bb;
   font-size: 11px;
   padding: 5px 0;
 }
@@ -593,7 +593,7 @@ button svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #49404d;
+  border-bottom: 1px solid #4d4640;
   gap: 16px;
   margin-bottom: 23px;
 }
@@ -605,7 +605,7 @@ button svg {
   position: relative;
   min-height: 42px;
   font-size: 11px;
-  color: #a89daf;
+  color: #afa59d;
   padding: 0 0 15px;
 }
 .filter-tabs > button.active {
@@ -621,7 +621,7 @@ button svg {
 }
 .decks-count {
   font-size: 9px;
-  color: #b3a8bc;
+  color: #bcb1a8;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -724,7 +724,7 @@ button svg {
   align-items: center;
   gap: 5px;
   font-size: 10px;
-  color: #b0a5b9;
+  color: #b9aea5;
 }
 .mix-banner {
   display: flex;
@@ -732,8 +732,8 @@ button svg {
   align-items: center;
   position: relative;
   text-align: left;
-  background: #302b33;
-  border: 1px solid #49404f;
+  background: #332f2b;
+  border: 1px solid #4f4740;
   border-radius: 12px;
   margin-top: 30px;
   padding: 21px 24px;
@@ -744,16 +744,16 @@ button svg {
     border-color 0.25s;
 }
 .mix-banner:hover {
-  background: #3a3240;
-  border-color: #80708d;
+  background: #403932;
+  border-color: #8d7e70;
 }
 .mix-icon {
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
-  background: #43374d;
-  border: 1px solid #5d4b6a;
+  background: #4d4137;
+  border: 1px solid #6a594b;
   border-radius: 10px;
   color: var(--lilac);
   transform: rotate(-6deg);
@@ -773,7 +773,7 @@ button svg {
 }
 .mix-copy > span {
   font-size: 11px;
-  color: #bcb0c6;
+  color: #c6bab0;
 }
 .mix-cta {
   display: flex;
@@ -790,7 +790,7 @@ button svg {
   height: 130px;
   right: 100px;
   top: -21px;
-  color: #473b501c;
+  color: #50453b1c;
   transform: rotate(-5deg);
 }
 .little-details {
@@ -811,7 +811,7 @@ button svg {
 }
 .small-icon {
   grid-row: 1/3;
-  color: #b8acbf;
+  color: #bfb5ac;
   margin-top: 1px;
 }
 .little-details strong {
@@ -820,7 +820,7 @@ button svg {
 }
 .little-details p {
   font-size: 10px;
-  color: #a99cb3;
+  color: #b3a79c;
   line-height: 1.7;
 }
 .little-details > button:hover strong {
@@ -833,8 +833,8 @@ button svg {
   color: var(--subtle);
 }
 .site-footer {
-  border-top: 1px solid #3a333e;
-  color: #a89aae;
+  border-top: 1px solid #3e3833;
+  color: #aea39a;
   font-size: 9px;
 }
 .site-footer > div {
@@ -859,7 +859,7 @@ button svg {
   color: var(--orange);
 }
 .footer-right > span {
-  border: 1px solid #615267;
+  border: 1px solid #675c52;
   padding: 4px;
   border-radius: 4px;
   font-size: 8px;
@@ -882,7 +882,7 @@ button svg {
   align-items: center;
 }
 .resume-detail {
-  color: #bcb4c2;
+  color: #c2bbb4;
   font-size: 10px;
 }
 .resume-banner button {
@@ -908,14 +908,14 @@ button svg {
 
 /* Locally themed shadcn/Radix primitives. */
 [data-slot="dialog-overlay"] {
-  background: #0c0a0eb8 !important;
+  background: #0e0c0ab8 !important;
   backdrop-filter: blur(9px);
   animation: overlay-in 0.2s ease-out;
 }
 [data-slot="dialog-content"].app-dialog {
-  background: #28252b;
+  background: #2b2825;
   color: var(--ink);
-  border: 1px solid #554a5e;
+  border: 1px solid #5e534a;
   border-radius: 22px;
   max-width: 550px;
   width: calc(100% - 32px);
@@ -943,13 +943,13 @@ button svg {
   font-weight: 600 !important;
 }
 .modal-description {
-  color: #bfb2c9 !important;
+  color: #c9bdb2 !important;
   font-size: 12px !important;
   line-height: 1.7 !important;
   margin: 10px 0 24px !important;
 }
 [data-slot="dialog-close"] {
-  color: #bdb0c6;
+  color: #c6bab0;
   top: 18px !important;
   right: 18px !important;
   padding: 7px;
@@ -961,12 +961,12 @@ button svg {
   opacity: 1 !important;
 }
 [data-slot="dialog-close"]:hover {
-  background: #44374d;
+  background: #4d4137;
 }
 [data-slot="switch"] {
   height: 24px !important;
   width: 42px !important;
-  background: #554b5f !important;
+  background: #5f544b !important;
   border: 2px solid transparent !important;
   flex-shrink: 0;
   cursor: pointer;
@@ -977,12 +977,12 @@ button svg {
 [data-slot="switch-thumb"] {
   width: 18px !important;
   height: 18px !important;
-  background: #f5f0f7 !important;
+  background: #f6f3f1 !important;
   transform: translateX(0);
 }
 [data-slot="switch-thumb"][data-state="checked"] {
   transform: translateX(18px) !important;
-  background: #29252c !important;
+  background: #2c2825 !important;
 }
 .field-heading {
   display: flex;
@@ -995,23 +995,23 @@ button svg {
 }
 .field-heading > span:last-child:not(:first-child) {
   font-size: 10px;
-  color: #b4a5c0;
+  color: #c0b2a5;
 }
 .player-input {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #64526f;
-  background: #302a35;
+  border: 1px solid #6f6052;
+  background: #352f2a;
   border-radius: 10px;
   padding: 5px 5px 5px 13px;
 }
 .player-input > svg {
-  color: #b2a0c0;
+  color: #c0afa0;
 }
 .player-input:focus-within {
   border-color: var(--lilac);
-  box-shadow: 0 0 0 2px #c0aff217;
+  box-shadow: 0 0 0 2px #dbd0c617;
 }
 .player-input input {
   min-width: 0;
@@ -1025,10 +1025,10 @@ button svg {
   height: 32px;
 }
 .player-input input::placeholder {
-  color: #ab9ab8;
+  color: #b8a89a;
 }
 .add-player {
-  background: #4f3e5d;
+  background: #5d4c3e;
   color: var(--lilac);
   border-radius: 7px;
   width: 34px;
@@ -1046,8 +1046,8 @@ button svg {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: #3b3142;
-  border: 1px solid #55455f;
+  background: #423931;
+  border: 1px solid #5f5145;
   border-radius: 50px;
   font-size: 11px;
   padding: 4px 7px 4px 4px;
@@ -1061,11 +1061,11 @@ button svg {
   border-radius: 50%;
   font-size: 10px;
   font-weight: 600;
-  color: #28212e;
+  color: #2e2721;
   flex-shrink: 0;
 }
 .avatar-0 {
-  background: #c0aff2;
+  background: #dbd0c6;
 }
 .avatar-1 {
   background: #d4e895;
@@ -1081,21 +1081,21 @@ button svg {
   height: 22px;
   display: grid;
   place-items: center;
-  color: #c4b1d0;
+  color: #cec0b3;
 }
 .remove-player:hover {
   color: var(--orange);
 }
 .empty-guests {
   font-size: 11px;
-  color: #ab9ab8;
+  color: #b8a89a;
   align-self: start;
   padding: 3px 0;
 }
 .setup-section {
   margin-top: 19px;
   padding-top: 17px;
-  border-top: 1px solid #45384e;
+  border-top: 1px solid #4e4238;
 }
 .mood-heading {
   display: flex;
@@ -1115,7 +1115,7 @@ button svg {
 .field-hint {
   font-size: 10px !important;
   line-height: 1.7;
-  color: #b9a7c8;
+  color: #c7b6a8;
   display: block;
   font-weight: 400;
 }
@@ -1125,7 +1125,7 @@ button svg {
   max-width: 400px;
 }
 .rounds-row {
-  border-top: 1px solid #45384e;
+  border-top: 1px solid #4e4238;
   padding-top: 16px;
   margin-top: 7px;
 }
@@ -1135,7 +1135,7 @@ button svg {
   justify-content: space-between;
   gap: 18px;
   padding: 17px 0;
-  border-bottom: 1px solid #493b53;
+  border-bottom: 1px solid #52463c;
 }
 .setting-row label {
   display: flex;
@@ -1166,7 +1166,7 @@ button svg {
   height: 20px;
 }
 .checkbox-visual {
-  border: 1px solid #a68bb8;
+  border: 1px solid #b6a08d;
   width: 18px;
   height: 18px;
   border-radius: 4px;
@@ -1181,7 +1181,7 @@ button svg {
 .consent > input:checked + .checkbox-visual {
   background: var(--lime);
   border-color: var(--lime);
-  color: #28252b;
+  color: #2b2825;
 }
 .consent > input:checked + .checkbox-visual svg {
   opacity: 1;
@@ -1192,7 +1192,7 @@ button svg {
 }
 .consent small {
   display: block;
-  color: #b5a2c3;
+  color: #c3b1a2;
   font-size: 10px;
   margin-top: 3px;
 }
@@ -1208,7 +1208,7 @@ button svg {
 .setup-footnote {
   text-align: center;
   margin-top: 12px;
-  color: #b7a4c5;
+  color: #c5b3a4;
   font-size: 9px;
 }
 .rules-list {
@@ -1236,7 +1236,7 @@ button svg {
 .rules-list p {
   font-size: 12px;
   line-height: 1.75;
-  color: #c4b4cf;
+  color: #cfc1b4;
 }
 .setting-action {
   display: flex;
@@ -1245,7 +1245,7 @@ button svg {
   font-size: 12px;
   padding: 21px 0;
   width: 100%;
-  border-bottom: 1px solid #493b53;
+  border-bottom: 1px solid #52463c;
 }
 .setting-action > svg:first-child {
   color: var(--lilac);
@@ -1259,7 +1259,7 @@ button svg {
   gap: 14px;
 }
 .privacy-note > svg {
-  color: #c0aff2;
+  color: #dbd0c6;
   margin-top: 2px;
 }
 .privacy-note strong {
@@ -1269,7 +1269,7 @@ button svg {
 .privacy-note p {
   font-size: 11px;
   line-height: 1.85;
-  color: #bca9cb;
+  color: #c9b9ab;
   margin-top: 6px;
 }
 .quiet-button {
@@ -1277,7 +1277,7 @@ button svg {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  color: #cbb7da;
+  color: #d4c8bd;
   font-size: 11px;
   padding: 10px 6px;
 }
@@ -1290,7 +1290,7 @@ button svg {
 .shelf-tabs {
   display: flex;
   gap: 25px;
-  border-bottom: 1px solid #4a3b55;
+  border-bottom: 1px solid #54473c;
   padding-bottom: 14px;
   margin-bottom: 18px;
 }
@@ -1299,7 +1299,7 @@ button svg {
   align-items: center;
   gap: 7px;
   font-size: 12px;
-  color: #ae97bf;
+  color: #bdaa99;
 }
 .shelf-tabs button[aria-pressed="true"] {
   color: var(--lilac);
@@ -1307,13 +1307,13 @@ button svg {
 .shelf-tabs button > span {
   font-size: 9px;
   border-radius: 20px;
-  background: #4d3c5a;
+  background: #574a3f;
   padding: 2px 6px;
 }
 .shelf-empty {
   padding: 30px 0 20px;
   text-align: center;
-  color: #bb9ece;
+  color: #c6b5a6;
 }
 .shelf-empty > svg {
   margin: 0 auto 15px;
@@ -1335,7 +1335,7 @@ button svg {
 }
 .shelf-card {
   padding: 17px 0;
-  border-bottom: 1px solid #493851;
+  border-bottom: 1px solid #4f443a;
   display: flex;
   align-items: start;
   gap: 12px;
@@ -1356,7 +1356,7 @@ button svg {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border-bottom: 1px solid #4a3b55;
+  border-bottom: 1px solid #54473c;
   padding-bottom: 18px;
   margin-bottom: 6px;
 }
@@ -1367,8 +1367,8 @@ button svg {
 }
 .custom-form textarea {
   width: 100%;
-  background: #322938;
-  border: 1px solid #6a4f7c;
+  background: #383029;
+  border: 1px solid #7c644f;
   border-radius: 10px;
   resize: vertical;
   color: var(--ink);
@@ -1378,7 +1378,7 @@ button svg {
   padding: 12px;
 }
 .custom-form textarea::placeholder {
-  color: #b99ecd;
+  color: #c6b4a5;
 }
 .modal-button-row {
   display: flex;
@@ -1407,7 +1407,7 @@ button svg {
   display: flex;
   align-items: center;
   gap: 4px;
-  color: #c8b9d3;
+  color: #d3c5b9;
   min-width: 160px;
 }
 .game-header > .header-controls {
@@ -1435,7 +1435,7 @@ button svg {
   border-radius: 5px;
   overflow: hidden;
   flex: 1;
-  background: #49404f;
+  background: #4f4740;
 }
 .progress-track > div {
   height: 100%;
@@ -1459,9 +1459,9 @@ button svg {
   margin-left: 5px;
   font-size: 9px;
   padding: 5px 9px;
-  border: 1px solid #675370;
+  border: 1px solid #706153;
   border-radius: 30px;
-  color: #d5bde5;
+  color: #dbd0c7;
 }
 .round-area {
   min-height: 415px;
@@ -1480,7 +1480,7 @@ button svg {
   margin-bottom: 12px;
 }
 .truth-choice > .eyebrow {
-  color: #c8b4d8;
+  color: #d3c5b9;
   font-size: 9px;
 }
 .truth-choice h2 {
@@ -1516,7 +1516,7 @@ button svg {
 }
 .truth-choice > p {
   font-size: 10px;
-  color: #b19bbf;
+  color: #bfac9b;
   margin-top: 18px;
 }
 .playing-card-wrap {
@@ -1636,10 +1636,10 @@ button svg {
   min-width: 190px;
 }
 .save-card {
-  border: 1px solid #6c5479;
+  border: 1px solid #796554;
   width: 45px;
   height: 45px;
-  color: #c2a9d2;
+  color: #ccbdaf;
 }
 .save-card.saved {
   color: var(--lime);
@@ -1647,7 +1647,7 @@ button svg {
 }
 .pass-button {
   font-size: 11px;
-  color: #c8b2d8;
+  color: #d2c4b8;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -1659,7 +1659,7 @@ button svg {
 }
 .game-reassurance {
   font-size: 9px;
-  color: #b29ac1;
+  color: #bfac9c;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1678,15 +1678,15 @@ button svg {
   align-items: center;
   gap: 6px;
   font-size: 10px;
-  color: #a991ba;
+  color: #b9a492;
   padding: 5px 9px 5px 5px;
   border: 1px solid transparent;
   border-radius: 25px;
 }
 .people-pill.current-player {
   color: var(--ink);
-  border-color: #6c4d80;
-  background: #38283f;
+  border-color: #7d6550;
+  background: #3c332b;
 }
 .tiny-avatar {
   width: 18px;
@@ -1694,7 +1694,7 @@ button svg {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #28252b;
+  color: #2b2825;
   font-size: 8px;
 }
 .ballot-panel,
@@ -1717,7 +1717,7 @@ button svg {
   width: 85px;
   height: 85px;
   font-size: 34px;
-  color: #2d2334;
+  color: #322b25;
   font-family: var(--heading);
   margin: 30px 0 23px;
   transform: rotate(-7deg);
@@ -1734,7 +1734,7 @@ button svg {
   font-size: 12px;
   line-height: 1.8;
   max-width: 370px;
-  color: #c9b4d8;
+  color: #d3c5b9;
   margin-top: 15px;
 }
 .ballot-panel > .button {
@@ -1762,15 +1762,15 @@ button svg {
   gap: 13px;
   text-align: left;
   padding: 14px 16px;
-  border: 1px solid #755488;
+  border: 1px solid #866c56;
   border-radius: 10px;
-  background: #35273e;
+  background: #3b322a;
   font-size: 13px;
   line-height: 1.6;
   transition: background 0.2s;
 }
 .vote-option:hover {
-  background: #50355e;
+  background: #55493e;
   border-color: var(--lilac);
 }
 .option-letter {
@@ -1778,7 +1778,7 @@ button svg {
   height: 28px;
   display: grid;
   place-items: center;
-  border: 1px solid #8c66a1;
+  border: 1px solid #9f8268;
   border-radius: 7px;
   font-size: 11px;
   flex-shrink: 0;
@@ -1816,13 +1816,13 @@ button svg {
 }
 .result-row > div:first-child > span:last-child {
   font-size: 10px;
-  color: #c0a7d0;
+  color: #cabbad;
   white-space: nowrap;
 }
 .result-track {
   height: 7px;
   border-radius: 5px;
-  background: #483052;
+  background: #4b4037;
   overflow: hidden;
 }
 .result-track > div {
@@ -1858,7 +1858,7 @@ button svg {
   display: grid;
   place-items: center;
   margin-bottom: 25px;
-  color: #2a252e;
+  color: #2e2925;
 }
 .summary-art > svg:first-child {
   position: absolute;
@@ -1870,7 +1870,7 @@ button svg {
 }
 .summary-content > .eyebrow {
   font-size: 9px;
-  color: #c0a1d2;
+  color: #c9b8aa;
   margin-bottom: 20px;
 }
 .summary-content h1 {
@@ -1883,7 +1883,7 @@ button svg {
   color: var(--lilac);
 }
 .summary-content > p {
-  color: #c7afda;
+  color: #d1c4b8;
   font-size: 13px;
   line-height: 1.9;
   margin-top: 22px;
@@ -1905,7 +1905,7 @@ button svg {
 }
 .night-stats span {
   font-size: 10px;
-  color: #bea0d1;
+  color: #c8b7a9;
 }
 .summary-actions {
   display: flex;
@@ -1913,7 +1913,7 @@ button svg {
 }
 .summary-note {
   font-size: 10px;
-  color: #b08bc8;
+  color: #bca897;
   margin-top: 30px;
 }
 .swipe-toast__title {
@@ -1921,7 +1921,7 @@ button svg {
   letter-spacing: -0.3px;
 }
 .swipe-toast__card {
-  border: 1px solid #685476 !important;
+  border: 1px solid #766454 !important;
 }
 @keyframes overlay-in {
   from {

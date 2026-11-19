@@ -1,5 +1,15 @@
 import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
+import {
+  normalizeAudioMime,
+  messageMentions,
+  messageQuote,
+} from "./chat-metadata.mjs";
+import {
+  voiceUploadAction,
+  uploadedVoice,
+  VOICE_PART_BYTES,
+} from "./voice-uploads.mjs";
 
 const uuid = (v) => typeof v === "string" && /^[a-f0-9-]{36}$/i.test(v);
 const hash = (v) => createHash("sha256").update(v).digest("hex");
@@ -25,13 +35,6 @@ const validProfile = (p) =>
   Number.isInteger(p.color) &&
   p.color >= 0 &&
   p.color <= 5;
-const audioMimes = new Set([
-  "audio/webm",
-  "audio/webm;codecs=opus",
-  "audio/ogg",
-  "audio/ogg;codecs=opus",
-  "audio/mp4",
-]);
 
 export function projectChoices(room, members, answers, you) {
   const expected =
@@ -383,6 +386,8 @@ export function attachOnlineApi(
       const members = await membersFor(c, room.id);
       const host = room.host_profile_id === me.id;
       const input = b.input ?? {};
+      if (["upload-start", "upload-chunk", "upload-cancel"].includes(b.action))
+        return voiceUploadAction(c, room, me.id, b.action, input);
       if (b.action === "start") {
         if (!host) throw fail("Only the host can start the game.", 403);
         if (room.status !== "waiting")
@@ -502,6 +507,42 @@ export function attachOnlineApi(
           round: Math.max(1, room.round_number),
           type: input.type,
         };
+        const mentions = messageMentions(input.mentionIds, members);
+        if (mentions.length) message.mentions = mentions;
+        if (input.replyToId !== undefined) {
+          if (!uuid(input.replyToId) || input.replyToCardId !== undefined)
+            throw fail("Choose a message in this room to reply to.");
+          const parent = (
+            await c.query(
+              "SELECT metadata FROM afterhours.online_messages WHERE room_id=$1 AND id=$2",
+              [room.id, input.replyToId],
+            )
+          ).rows[0]?.metadata;
+          if (!parent)
+            throw fail(
+              "That message is no longer available in this room.",
+              404,
+            );
+          message.reply = messageQuote(parent);
+        } else if (input.replyToCardId !== undefined) {
+          if (
+            !room.current_card ||
+            input.replyToCardId !== room.current_card.id
+          )
+            throw fail(
+              "That card has changed. Reply to the current card instead.",
+              409,
+            );
+          message.reply = {
+            id: room.current_card.id,
+            author: "The card",
+            type: "card",
+            text: (
+              room.current_card.options?.join(" / ") ?? room.current_card.text
+            ).slice(0, 180),
+            round: room.round_number,
+          };
+        }
         let audio = null;
         if (input.type === "text") {
           if (
@@ -512,26 +553,43 @@ export function attachOnlineApi(
             throw fail("Keep messages between 1 and 1,000 characters.");
           message.text = input.text.trim();
         } else if (input.type === "voice") {
-          if (
-            typeof input.data !== "string" ||
-            input.data.length > 2796204 ||
-            !/^[A-Za-z0-9+/]*={0,2}$/.test(input.data) ||
-            !audioMimes.has(input.mime) ||
-            !Number.isFinite(input.duration) ||
-            input.duration <= 0 ||
-            input.duration > 60
-          )
-            throw fail("Voice notes can be up to 60 seconds and 2 MB.");
-          audio = Buffer.from(input.data, "base64");
-          if (!audio.length || audio.length > 2097152)
-            throw fail("That voice note is too large.");
-          message.mime = input.mime;
-          message.duration = input.duration;
+          const mime = normalizeAudioMime(input.mime);
+          if (!mime)
+            throw fail(
+              "This recording format is not supported. Try recording again in an updated browser.",
+            );
+          if (input.uploadId !== undefined) {
+            const uploaded = await uploadedVoice(c, room, me.id, input);
+            audio = uploaded.audio;
+            message.mime = uploaded.mime;
+            message.duration = uploaded.duration;
+          } else {
+            if (
+              typeof input.data !== "string" ||
+              input.data.length > 2796204 ||
+              !/^[A-Za-z0-9+/]*={0,2}$/.test(input.data) ||
+              !Number.isFinite(input.duration) ||
+              input.duration <= 0 ||
+              input.duration > 60
+            )
+              throw fail("Voice notes can be up to 60 seconds and 2 MB.");
+            audio = Buffer.from(input.data, "base64");
+            if (!audio.length || audio.length > 2097152)
+              throw fail("That voice note is too large.");
+            message.mime = mime;
+            message.duration = input.duration;
+          }
+          message.bytes = audio.length;
         } else throw fail("This message type is not supported.");
         await c.query(
           "INSERT INTO afterhours.online_messages(id,room_id,author_id,client_message_id,metadata,audio) VALUES($1,$2,$3,$4,$5,$6)",
           [message.id, room.id, me.id, input.id, message, audio],
         );
+        if (input.uploadId)
+          await c.query(
+            "DELETE FROM afterhours.online_voice_uploads WHERE id=$1 AND room_id=$2 AND author_id=$3",
+            [input.uploadId, room.id, me.id],
+          );
         await c.query(
           `DELETE FROM afterhours.online_messages WHERE room_id=$1 AND id IN(SELECT id FROM(SELECT id,row_number() OVER w AS n,sum(coalesce(octet_length(audio),0)) OVER w AS bytes FROM afterhours.online_messages WHERE room_id=$1 WINDOW w AS(ORDER BY created_at DESC,id DESC)) q WHERE n>120 OR bytes>16777216)`,
           [room.id],
@@ -543,13 +601,29 @@ export function attachOnlineApi(
         return { message };
       } else if (b.action === "audio") {
         if (!uuid(input.id)) throw fail("Invalid voice note.");
+        if (
+          input.offset !== undefined &&
+          (!Number.isInteger(input.offset) ||
+            input.offset < 0 ||
+            input.offset % VOICE_PART_BYTES !== 0)
+        )
+          throw fail("Invalid voice note offset.");
+        const offset = input.offset ?? 0;
         const note = (
           await c.query(
-            "SELECT audio,metadata FROM afterhours.online_messages WHERE room_id=$1 AND id=$2 AND audio IS NOT NULL",
-            [room.id, input.id],
+            "SELECT substring(audio from $3 for $4) AS audio,metadata,octet_length(audio) AS bytes FROM afterhours.online_messages WHERE room_id=$1 AND id=$2 AND audio IS NOT NULL",
+            [
+              room.id,
+              input.id,
+              offset + 1,
+              input.offset !== undefined ? VOICE_PART_BYTES : 2097152,
+            ],
           )
         ).rows[0];
         if (!note) throw fail("That voice note is no longer available.", 404);
+        if (note.bytes > 2097152 && input.offset === undefined)
+          throw fail("Refresh the page to play this larger voice note.", 413);
+        if (offset >= note.bytes) throw fail("Invalid voice note offset.", 416);
         return { audio: note.audio, mime: note.metadata.mime };
       } else if (b.action === "leave") {
         if (host) {

@@ -10,14 +10,14 @@ Created and verified on 18 November 2026 with the user's explicit choice of a se
 
 The checked-in migration has been applied to the development branch. The `main` branch and unrelated application projects are unchanged. `neon-project.json` records non-secret identifiers. Connection credentials live only in git-ignored `.env`.
 
-Account release update: migrations 001–006 are now applied to both development and production. Neon Auth is enabled on each branch. The app uses verified account profiles for every playable room; the older anonymous browser/profile records described below are legacy storage and cannot add a game member. The guest room endpoint returns 410 and anonymous Socket.IO is unmounted. See [ONLINE-SETUP.md](../ONLINE-SETUP.md) for current production configuration and verification.
+Account release update: migrations 001–007 are now applied to both development and production. Neon Auth is enabled on each branch. The app uses verified account profiles for every playable room; the older anonymous browser/profile records described below are legacy storage and cannot add a game member. The guest room endpoint returns 410 and anonymous Socket.IO is unmounted. See [ONLINE-SETUP.md](../ONLINE-SETUP.md) for current production configuration and verification.
 
 ## Live features
 
 - Profile creation and updates, with name, bio, avatar, and colour.
 - Anonymous browser identities authenticated by a random HttpOnly SameSite cookie. Database rows contain only the credential's hash. This is not a registered user account or a cross-device login.
 - Played-card history uploads, downloads, duplicate prevention, and explicit reset for the current identity.
-- 2,620 original seeded cards, including 1,600 adult-first cards and 1,165 deep/intimacy cards (overlapping groups). The latest 1,000 are additive; existing IDs and played-card history are preserved.
+- 2,820 original seeded cards, including 1,700 adult-first cards and 1,215 deep/intimacy cards (overlapping groups). The latest 1,000 are additive; existing IDs and played-card history are preserved.
 - Private ownership checks for each profile/history request, input validation, SQL parameters, cross-origin write rejection, and no credentials in client bundles.
 
 Saved favourites, custom cards, and game progress remain browser-local. Migration 002 adds production live rooms, members, and messages with private bytea voice data, capability hashes, expiry, and cascade deletion. Production uses branch `br-empty-leaf-b90n9e7k`; runtime requests have a restricted role and the server enforces identity and membership checks. RLS permits only this private server role; it is never exposed to browsers.

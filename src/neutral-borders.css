@@ -1,9 +1,9 @@
-/* Quiet neutral edges throughout; lavender remains a card and typography colour. */
+/* Quiet warm edges; distinct deck and avatar colours remain independent. */
 :root {
-  --line: #49464a;
-  --color-border: #514d51;
-  --color-input: #615d61;
-  --color-ring: #c2bfb7;
+  --line: #ffffff18;
+  --color-border: #ffffff18;
+  --color-input: #ffffff25;
+  --color-ring: #e6b99a;
 }
 [data-slot="dialog-content"].app-dialog,
 .chat-dock,
@@ -38,7 +38,7 @@
 .chat-launcher,
 .swipe-toast__card,
 .footer-right > span {
-  border-color: #625c64 !important;
+  border-color: #ffffff25 !important;
 }
 .player-input:focus-within,
 .chat-composer:focus-within,

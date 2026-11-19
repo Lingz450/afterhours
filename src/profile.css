@@ -25,7 +25,7 @@
 }
 .profile-preview p {
   font-size: 11px;
-  color: #c5bacd;
+  color: #cdc3ba;
   line-height: 1.7;
   margin-top: 6px;
   overflow-wrap: anywhere;
@@ -34,7 +34,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #b5a8bf;
+  color: #bfb3a8;
   font-size: 6px;
   letter-spacing: 0.8px;
   margin-top: 12px;
@@ -54,8 +54,8 @@
 .profile-field textarea {
   font: inherit;
   font-size: 13px;
-  background: #302b34;
-  border: 1px solid #625c64;
+  background: #342f2b;
+  border: 1px solid #64605c;
   border-radius: 9px;
   padding: 12px;
   color: var(--ink);
@@ -65,7 +65,7 @@
 }
 .profile-field input::placeholder,
 .profile-field textarea::placeholder {
-  color: #a99eaf;
+  color: #afa69e;
 }
 .profile-field input:focus,
 .profile-field textarea:focus {
@@ -74,7 +74,7 @@
 .profile-field > small {
   align-self: end;
   font-size: 9px;
-  color: #b5a7bf;
+  color: #bfb2a7;
   margin-top: -3px;
 }
 .profile-field > .field-hint {
@@ -124,7 +124,7 @@
   place-items: center;
   background: var(--lime);
   color: #292321;
-  border: 2px solid #28252b;
+  border: 2px solid #2b2825;
   box-sizing: content-box;
 }
 .avatar-color-options {
@@ -144,12 +144,12 @@
 }
 .avatar-color-options > button[aria-pressed="true"] {
   box-shadow:
-    0 0 0 3px #28252b,
+    0 0 0 3px #2b2825,
     0 0 0 4px #ccc5bc;
 }
 .profile-footnote {
   font-size: 9px;
-  color: #b7aabf;
+  color: #bfb4aa;
   line-height: 1.9;
   text-align: center;
   margin-top: -9px;
@@ -172,7 +172,7 @@
   gap: 13px;
   padding: 2px 0 20px;
   width: 100%;
-  border-bottom: 1px solid #625c64;
+  border-bottom: 1px solid #64605c;
   text-align: left;
 }
 .profile-settings-link > span {
@@ -189,16 +189,16 @@
 }
 .profile-settings-link small {
   font-size: 10px;
-  color: #b9aebe;
+  color: #beb5ae;
 }
 .profile-settings-link > svg:last-child {
-  color: #c5bacd;
+  color: #cdc3ba;
 }
 .chat-member-profile {
   width: 24px;
   height: 24px;
   margin-left: -3px;
-  outline: 2px solid #2c2631;
+  outline: 2px solid #312b26;
   border-radius: 50%;
 }
 .chat-member-profile:first-child {
@@ -210,7 +210,7 @@
   gap: 9px;
   margin-left: auto;
   font-size: 10px;
-  color: #d7ccd9;
+  color: #d9d2cc;
 }
 .profile-guest-button > span {
   max-width: 110px;

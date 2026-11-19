@@ -1,0 +1,141 @@
+.chat-panel .message-reply {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 7px 5px;
+  min-height: 32px;
+  font-size: 10px;
+  letter-spacing: 0;
+  color: #ded4cc;
+  border-radius: 7px;
+}
+.chat-panel .message-reply:hover {
+  background: #ffffff0a;
+  color: #fff1df;
+}
+.chat-panel .message-quote {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  margin: 0 0 8px;
+  border-radius: 9px;
+  background: #27221d55;
+  color: #e6dfd9;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.chat-panel .message-quote strong {
+  font-size: 10px;
+  font-weight: 600;
+  color: #edc9a6;
+}
+.chat-panel .message-quote span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.chat-panel .message-bubble mark,
+.chat-panel .voice-mentions {
+  background: #e5b99217;
+  color: #ffe0b9;
+  border-radius: 4px;
+  padding: 1px 3px;
+}
+.chat-panel .voice-mentions {
+  display: inline-block;
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+.chat-panel .chat-message:focus {
+  outline: 1px solid #e6b99a;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+.chat-panel .message-reply-preview {
+  border: 1px solid #ffffff14;
+  border-radius: 10px;
+  background: #27211c55;
+  padding: 10px;
+  font-size: 12px;
+}
+.chat-panel .message-reply-preview > span > span {
+  font-size: 10px;
+  letter-spacing: 0;
+  color: #edc9a6;
+}
+.chat-panel .message-reply-preview .icon-button {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.chat-panel .mention-button {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  min-height: 32px;
+  color: #ddd2c9;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+.chat-panel .mention-button[aria-expanded="true"] {
+  background: #ffffff0d;
+  color: #edc9a6;
+}
+.chat-panel .mention-picker {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 7px;
+  background: #28221d;
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+}
+.chat-panel .mention-picker > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  min-height: 40px;
+}
+.chat-panel .mention-picker > button:hover {
+  background: #ffffff08;
+}
+.chat-panel .mention-picker > button > span {
+  color: #c9bbaf;
+  font-size: 10px;
+  margin-left: auto;
+}
+.chat-panel .mention-picker .mention-dismiss {
+  font-size: 10px;
+  min-height: 30px;
+  color: #cbc0b7;
+  justify-content: center;
+}
+.chat-panel .mention-picker p {
+  font-size: 11px;
+  padding: 10px;
+  color: #ded4cb;
+}
+.chat-panel .voice-download-error {
+  display: grid;
+  gap: 8px;
+  font-size: 11px;
+  color: #eed9d1;
+}
+.chat-panel .voice-download-error button {
+  color: #ffe0b9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 7px 0;
+}
+.chat-panel .mentions-you .message-meta {
+  color: #ffe0b9;
+}
