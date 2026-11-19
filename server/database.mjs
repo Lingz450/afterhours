@@ -221,7 +221,7 @@ export function createApiRouter() {
     "/api/cards/count",
     route(async (_req, res) => {
       const result = await pool.query(
-        "SELECT count(*)::int AS total,count(*) FILTER(WHERE adult)::int AS adult,count(*) FILTER(WHERE deep)::int AS deep FROM afterhours.cards WHERE owner_profile_id IS NULL",
+        "SELECT count(*)::int AS total,count(*) FILTER(WHERE adult)::int AS adult,count(*) FILTER(WHERE deep)::int AS deep,count(*) FILTER(WHERE spicy)::int AS spicy FROM afterhours.cards WHERE owner_profile_id IS NULL",
       );
       res.json(result.rows[0]);
     }),

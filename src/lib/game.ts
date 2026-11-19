@@ -74,13 +74,15 @@ export function pickPrompt(
       heatRank[p.heat] <= heatRank[heat] &&
       !usedIds.has(p.id) &&
       !usedTexts.has(fingerprint(p)) &&
-      (!deep || p.deep),
+      (!deep || p.deep || p.spicy),
   );
   // Prefer the selected intensity while retaining gentler cards for pacing.
   const preferred = candidates.filter((p) => p.heat === heat);
   const adult = candidates.filter((p) => p.adult);
-  const pool =
-    heat === "afterdark" && adult.length && random() < 0.85
+  const spicy = candidates.filter((p) => heat === "afterdark" && p.spicy);
+  const pool = spicy.length
+    ? spicy
+    : heat === "afterdark" && adult.length && random() < 0.85
       ? adult
       : preferred.length && random() < 0.7
         ? preferred

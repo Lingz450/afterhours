@@ -13,20 +13,48 @@ import {
 import { isSession, isPrompt } from "../src/lib/storage";
 import { morePrompts } from "../src/data/more-prompts";
 import { naijaPrompts } from "../src/data/naija-prompts";
+import { suppliedCouplesPrompts } from "../src/data/supplied-couples-prompts";
 
-test("all 2820 cards have unique IDs, unique text, valid options, and safe lengths", () => {
-  expect(prompts).toHaveLength(2820);
-  expect(prompts.filter((p) => p.deep)).toHaveLength(1215);
-  expect(prompts.filter((p) => p.adult)).toHaveLength(1700);
+test("all 3020 cards have unique IDs, unique text, valid options, and safe lengths", () => {
+  expect(prompts).toHaveLength(3020);
+  expect(prompts.filter((p) => p.deep)).toHaveLength(1415);
+  expect(prompts.filter((p) => p.adult)).toHaveLength(1900);
+  expect(suppliedCouplesPrompts).toHaveLength(200);
   expect(morePrompts).toHaveLength(1000);
   expect(naijaPrompts).toHaveLength(200);
   for (const kind of ["truth", "dare", "never", "likely", "rather"])
     expect(naijaPrompts.filter((p) => p.kind === kind)).toHaveLength(40);
   for (const kind of ["truth", "dare", "never", "likely", "rather"])
     expect(morePrompts.filter((p) => p.kind === kind)).toHaveLength(200);
+  for (const kind of ["truth", "dare", "never", "likely", "rather"])
+    expect(suppliedCouplesPrompts.filter((p) => p.kind === kind)).toHaveLength(
+      40,
+    );
   expect(new Set(prompts.map((p) => p.id)).size).toBe(prompts.length);
   expect(new Set(prompts.map(fingerprint)).size).toBe(prompts.length);
   prompts.forEach((p) => expect(isPrompt(p), p.id).toBe(true));
+});
+
+test("After dark draws the supplied couple cards first with either deeper setting and falls back without repeating", () => {
+  for (const kind of ["truth", "dare", "never", "likely", "rather"] as Kind[]) {
+    for (const deep of [false, true]) {
+      const used: string[] = [];
+      for (let i = 0; i < 40; i++) {
+        const p = pickPrompt(kind, "afterdark", used, [], () => 0.9999, deep)!;
+        expect(p.spicy).toBe(true);
+        expect(p.adult).toBe(true);
+        expect(used).not.toContain(p.id);
+        used.push(p.id);
+      }
+      expect(
+        pickPrompt(kind, "afterdark", used, [], () => 0, deep)?.spicy,
+      ).not.toBe(true);
+    }
+    for (const heat of ["chill", "bold"] as const)
+      expect(pickPrompt(kind, heat, [], [], () => 0.9999)?.spicy).not.toBe(
+        true,
+      );
+  }
 });
 
 test("a pack exhausts without repeats and never silently recycles", () => {

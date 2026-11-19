@@ -95,10 +95,11 @@ async function draw(c, room, members, kind) {
   const row = (
     await c.query(
       `SELECT id,kind,prompt,option_a,option_b FROM afterhours.cards
-    WHERE owner_profile_id IS NULL AND kind=$1 AND intensity=$2 AND (NOT deep OR $3)
+    WHERE owner_profile_id IS NULL AND kind=$1 AND intensity=$2 AND (spicy OR NOT deep OR $3)
     AND (NOT adult OR $2='afterdark') AND NOT(id=ANY($4::text[]))
     AND NOT EXISTS(SELECT 1 FROM afterhours.played_cards h WHERE h.card_id=cards.id AND h.profile_id=ANY($5::uuid[]))
-    ORDER BY CASE WHEN $2='afterdark' THEN adult ELSE false END DESC,random() LIMIT 1`,
+    ORDER BY CASE WHEN $2='afterdark' THEN spicy ELSE false END DESC,
+    CASE WHEN $2='afterdark' THEN adult ELSE false END DESC,random() LIMIT 1`,
       [
         kind,
         room.intensity,
