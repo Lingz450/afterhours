@@ -4,6 +4,7 @@ import express from "express";
 import { createHash, randomBytes } from "node:crypto";
 import { attachOnlineApi } from "./online-api.mjs";
 import { attachAuthProxy } from "./auth-proxy.mjs";
+import { attachDiscoveryApi } from "./discovery-api.mjs";
 
 const connectionString = process.env.DATABASE_URL?.replace(
   /sslmode=require\b/,
@@ -23,6 +24,11 @@ pool?.on("error", () => {
   process.stderr.write(
     "Afterhours: an idle database connection closed; reconnecting on demand.\n",
   );
+});
+// A checked-out connection can also drop between awaited queries. Queries still
+// reject and their route returns a retryable error; do not crash the process.
+pool?.on("connect", (client) => {
+  client.on("error", () => {});
 });
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 function identityToken(req) {
@@ -234,6 +240,7 @@ export function createApiRouter() {
     }),
   );
   attachOnlineApi(router, pool);
+  attachDiscoveryApi(router, pool);
   router.use((error, _req, res, _next) => {
     const status =
       error.type === "entity.too.large"

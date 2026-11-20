@@ -17,6 +17,12 @@ const fail = (message, status = 400) =>
   Object.assign(new Error(message), { status });
 export async function expireRooms(pool) {
   await pool.query(
+    "UPDATE afterhours.play_requests SET status='expired',responded_at=now() WHERE status='pending' AND expires_at<now()",
+  );
+  await pool.query(
+    "DELETE FROM afterhours.play_requests WHERE created_at<now()-interval '7 days'",
+  );
+  await pool.query(
     "DELETE FROM afterhours.online_voice_uploads WHERE expires_at < now()",
   );
   await pool.query(
