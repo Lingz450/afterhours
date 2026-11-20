@@ -35,7 +35,7 @@ test("Neon catalog is seeded and anonymous profile access does not expose anothe
     profile,
   );
   const isolated = await playwright.request.newContext({
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: process.env.AFTERHOURS_TEST_URL ?? "http://127.0.0.1:5173",
   });
   expect(
     (await (await isolated.get("/api/profile")).json()).profile,
@@ -61,7 +61,7 @@ test("synced played-card history is scoped to its profile and rejects unknown ca
     "chill-truth-0",
   ]);
   const other = await playwright.request.newContext({
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: process.env.AFTERHOURS_TEST_URL ?? "http://127.0.0.1:5173",
   });
   expect((await other.get("/api/history")).status()).toBe(401);
   await other.put("/api/profile", {

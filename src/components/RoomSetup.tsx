@@ -18,9 +18,11 @@ import Magnet from "./reactbits/Magnet";
 export function RoomSetup({
   onCreated,
   onHome,
+  onFindPlayers,
 }: {
   onCreated: (room: OnlineState, invite: string) => void;
   onHome: () => void;
+  onFindPlayers: () => void;
 }) {
   const reduced = useReducedMotion();
   const [mode, setMode] = useState<Mode>(() => {
@@ -74,6 +76,17 @@ export function RoomSetup({
           Your own private room
         </span>
       </div>
+      <button
+        type="button"
+        className="studio-find-players"
+        onClick={onFindPlayers}
+      >
+        <span>
+          <strong>Need someone to play with?</strong>
+          <span>Find a player and send them a nudge.</span>
+        </span>
+        <ArrowRight size={20} />
+      </button>
       <form className="studio-form" onSubmit={create}>
         <fieldset className="studio-deck-picker">
           <legend>Pick your deck</legend>

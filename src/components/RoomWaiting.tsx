@@ -21,6 +21,7 @@ export function RoomWaiting({
   onStart,
   pending,
   minimum,
+  canInvite,
 }: {
   state: OnlineState;
   you: string;
@@ -30,6 +31,7 @@ export function RoomWaiting({
   onStart: () => void;
   pending: boolean;
   minimum: number;
+  canInvite: boolean;
 }) {
   const reduced = useReducedMotion();
   const host = state.hostId === you;
@@ -46,7 +48,11 @@ export function RoomWaiting({
       <div className="lounge-invite-side">
         <div className="lounge-heading">
           <h1>Your room’s open.</h1>
-          <p>Send your friend a seat. They’ll sign in and meet you here.</p>
+          <p>
+            {canInvite
+              ? "Send your friend a seat. They’ll sign in and meet you here."
+              : "Your seats are saved. Meet here when you’re both ready."}
+          </p>
         </div>
         <div className="lounge-invitation">
           <div className="lounge-card-art" aria-hidden="true">
@@ -59,9 +65,13 @@ export function RoomWaiting({
           </div>
           <div className="lounge-invitation-copy">
             <span className="lounge-invitation-symbol">
-              <Link2 size={20} />
+              {canInvite ? <Link2 size={20} /> : <UsersRound size={20} />}
             </span>
-            <h2>One link. Your people.</h2>
+            <h2>
+              {canInvite
+                ? "One link. Your people."
+                : "Your table. Just you two."}
+            </h2>
             <p>
               {game?.name ?? "All four decks"}
               <span> · </span>
@@ -73,21 +83,23 @@ export function RoomWaiting({
                   : "Chill"}
             </p>
           </div>
-          <div className="online-invite lounge-copy">
-            <label htmlFor="online-invite">Your private invitation</label>
-            <div>
-              <input
-                id="online-invite"
-                readOnly
-                value={inviteUrl}
-                onFocus={(event) => event.target.select()}
-              />
-              <button onClick={onCopy} aria-label="Copy room invitation">
-                {copied ? <Check size={17} /> : <Copy size={17} />}
-                <span>{copied ? "Copied" : "Copy link"}</span>
-              </button>
+          {canInvite && (
+            <div className="online-invite lounge-copy">
+              <label htmlFor="online-invite">Your private invitation</label>
+              <div>
+                <input
+                  id="online-invite"
+                  readOnly
+                  value={inviteUrl}
+                  onFocus={(event) => event.target.select()}
+                />
+                <button onClick={onCopy} aria-label="Copy room invitation">
+                  {copied ? <Check size={17} /> : <Copy size={17} />}
+                  <span>{copied ? "Copied" : "Copy link"}</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
       <div className="online-roster lounge-roster">

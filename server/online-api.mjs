@@ -1,4 +1,5 @@
-import { randomBytes, randomUUID, createHash } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
+import { createAccountRoom } from "./create-account-room.mjs";
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
 import {
   normalizeAudioMime,
@@ -13,8 +14,6 @@ import {
 
 const uuid = (v) => typeof v === "string" && /^[a-f0-9-]{36}$/i.test(v);
 const hash = (v) => createHash("sha256").update(v).digest("hex");
-const modes = ["truth", "never", "likely", "rather", "mix"];
-const heats = ["chill", "bold", "afterdark"];
 const present = (p) => ({
   id: p.id,
   name: p.display_name,
@@ -287,48 +286,8 @@ export function attachOnlineApi(
       if (!me?.adult_confirmed_at)
         throw fail("Finish setting up your verified profile first.", 403);
       if (b.action === "create") {
-        const config = b.input ?? {};
-        if (
-          !modes.includes(config.mode) ||
-          !heats.includes(config.heat) ||
-          ![8, 16, 24].includes(config.rounds) ||
-          typeof config.deep !== "boolean"
-        )
-          throw fail("Choose a game, mood and number of rounds.");
-        await c.query(
-          "SELECT id FROM afterhours.profiles WHERE id=$1 FOR UPDATE",
-          [me.id],
-        );
-        const count = (
-          await c.query(
-            "SELECT count(*)::int AS n FROM afterhours.online_rooms WHERE host_profile_id=$1 AND expires_at>now() AND status<>'closed'",
-            [me.id],
-          )
-        ).rows[0].n;
-        if (count >= 10)
-          throw fail(
-            "You already have several rooms open. Close one before making another.",
-            429,
-          );
-        const token = randomBytes(24).toString("base64url");
-        const room = (
-          await c.query(
-            `INSERT INTO afterhours.online_rooms(host_profile_id,invite_hash,mode,intensity,deep,max_rounds) VALUES($1,$2,$3,$4,$5,$6) RETURNING *`,
-            [
-              me.id,
-              hash(token),
-              config.mode,
-              config.heat,
-              config.deep,
-              config.rounds,
-            ],
-          )
-        ).rows[0];
-        await c.query(
-          "INSERT INTO afterhours.online_members(room_id,profile_id,seat) VALUES($1,$2,0)",
-          [room.id, me.id],
-        );
-        return { room: await snapshot(c, room, me.id), invite: token };
+        const { room, invite } = await createAccountRoom(c, me.id, b.input);
+        return { room: await snapshot(c, room, me.id), invite };
       }
       if (!uuid(b.roomId)) throw fail("This invitation is not valid.");
       const room = (
@@ -347,6 +306,14 @@ export function attachOnlineApi(
           "This room has closed. Ask your friend for a new invitation.",
           404,
         );
+      const block = await c.query(
+        `SELECT 1 FROM afterhours.player_blocks b JOIN afterhours.online_members m
+        ON m.room_id=$2 AND m.active AND m.profile_id<>$1
+        WHERE (b.blocker_id=$1 AND b.blocked_id=m.profile_id)
+        OR (b.blocked_id=$1 AND b.blocker_id=m.profile_id) LIMIT 1`,
+        [me.id, room.id],
+      );
+      if (block.rows.length) throw fail("This room is not available.", 403);
       let membership = (
         await c.query(
           "SELECT * FROM afterhours.online_members WHERE room_id=$1 AND profile_id=$2",

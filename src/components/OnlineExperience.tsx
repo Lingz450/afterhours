@@ -7,6 +7,8 @@ import {
   Check,
   LogOut,
   ShieldCheck,
+  Users,
+  Hand,
 } from "lucide-react";
 import { games } from "../data/prompts";
 import { onlineRequest } from "../lib/account";
@@ -22,6 +24,8 @@ import { ChatDock } from "./ChatDock";
 import { RoomSetup } from "./RoomSetup";
 import { RoomWaiting } from "./RoomWaiting";
 import { TableLoader } from "./TableLoading";
+import { FindPlayers, type FinderTab } from "./FindPlayers";
+import { useDiscovery } from "../lib/use-discovery";
 import "../online.css";
 import "../auth-design.css";
 import "../room-studio.css";
@@ -49,16 +53,35 @@ function OnlineHome({
   const [editing, setEditing] = useState(false);
   const [profileKey, setProfileKey] = useState(0);
   const [error, setError] = useState("");
+  const [findingPlayers, setFindingPlayers] = useState(false);
+  const [finderTab, setFinderTab] = useState<FinderTab>("people");
+  const showPlayers = () => {
+    setFinderTab("people");
+    setFindingPlayers(true);
+  };
+  const discovery = useDiscovery(account.profile.id);
+  const nudges =
+    discovery.data?.requests.filter(
+      (request) =>
+        request.direction === "incoming" && request.status === "pending",
+    ) ?? [];
+  const acceptedNudge = discovery.data?.requests.find(
+    (request) =>
+      request.direction === "outgoing" &&
+      request.status === "accepted" &&
+      request.roomId &&
+      request.roomId !== roomId,
+  );
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [roomId]);
-  const enter = (room: OnlineState, token: string) => {
+  const enter = (room: Pick<OnlineState, "id">, token: string) => {
     setRoomId(room.id);
     setInvite(token);
     history.replaceState(
       null,
       "",
-      `/?online=${room.id}&invite=${encodeURIComponent(token)}`,
+      `/?online=${room.id}${token ? `&invite=${encodeURIComponent(token)}` : ""}`,
     );
   };
   const leave = () => {
@@ -79,6 +102,19 @@ function OnlineHome({
       <header className="online-header">
         <Logo onClick={home} />
         <div className="online-header-actions">
+          <button
+            className="discovery-launch"
+            aria-label="Find players"
+            onClick={showPlayers}
+          >
+            <Users size={17} />
+            <span>Find players</span>
+            {nudges.length > 0 && (
+              <b aria-label={`${nudges.length} pending nudges`}>
+                {nudges.length}
+              </b>
+            )}
+          </button>
           <button
             className="online-profile"
             aria-label="Your online profile"
@@ -101,6 +137,7 @@ function OnlineHome({
                     roomId,
                     action: "leave",
                   }).catch(() => {});
+                await discovery.action("away");
                 await account.signOut();
                 history.replaceState(null, "", location.pathname);
               })().catch((e) => setError(e.message));
@@ -115,6 +152,37 @@ function OnlineHome({
           {error}
         </p>
       )}
+      {!findingPlayers && (nudges.length > 0 || acceptedNudge) && (
+        <div className="discovery-banner" role="status">
+          <Hand size={18} />
+          <p>
+            {acceptedNudge
+              ? `${acceptedNudge.player.name} accepted your nudge.`
+              : `${nudges[0].player.name} sent you a nudge.${nudges.length > 1 ? ` +${nudges.length - 1} more` : ""}`}
+          </p>
+          <button
+            onClick={() => {
+              if (
+                acceptedNudge?.roomId &&
+                (!discovery.data?.busy ||
+                  discovery.data.activeRoomId === acceptedNudge?.roomId)
+              )
+                enter({ id: acceptedNudge.roomId }, "");
+              else {
+                setFinderTab("nudges");
+                setFindingPlayers(true);
+              }
+            }}
+          >
+            {acceptedNudge &&
+            (!discovery.data?.busy ||
+              discovery.data.activeRoomId === acceptedNudge?.roomId)
+              ? "Open table"
+              : "View nudges"}
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      )}
       {roomId ? (
         <OnlineTable
           key={roomId}
@@ -124,8 +192,20 @@ function OnlineHome({
           onLeave={leave}
         />
       ) : (
-        <RoomSetup onCreated={enter} onHome={onHome} />
+        <RoomSetup
+          onCreated={enter}
+          onHome={onHome}
+          onFindPlayers={showPlayers}
+        />
       )}
+      <FindPlayers
+        open={findingPlayers}
+        onOpenChange={setFindingPlayers}
+        connection={discovery}
+        tab={finderTab}
+        onTabChange={setFinderTab}
+        onEnter={(id) => enter({ id }, "")}
+      />
       <ProfileSettings
         key={profileKey}
         open={editing}
@@ -237,6 +317,7 @@ function OnlineTable({
           onStart={() => void action("start")}
           pending={Boolean(pending)}
           minimum={minimum}
+          canInvite={Boolean(invite)}
         />
       ) : state.phase === "finished" ? (
         <section className="online-finished">
