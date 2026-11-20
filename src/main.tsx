@@ -12,9 +12,14 @@ import "./landing.css";
 import "./header.css";
 import "./surface-theme.css";
 import App from "./App.tsx";
+import { Analytics } from "@vercel/analytics/react";
+import { privatePageView } from "./lib/analytics";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
+    {import.meta.env.PROD && (
+      <Analytics debug={false} beforeSend={privatePageView} />
+    )}
   </StrictMode>,
 );

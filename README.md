@@ -63,6 +63,12 @@ Neon project `Afterhours` (`flat-surf-43828380`) is in AWS Frankfurt. Developmen
 
 The official Neon Auth proxy issues HttpOnly cookies through Express. Account APIs validate signed JWTs and stored verification/ban status. [ONLINE-SETUP.md](ONLINE-SETUP.md) covers configuration, runtime grants, fixtures, and production verification. Production variables are server-only except for the public Auth URL. The private GitHub repository is connected to Vercel with `main` as the production branch; the authenticated CLI remains available for controlled releases and recovery.
 
+## Visitor analytics
+
+Open [Afterhours Analytics](https://vercel.com/jesselingard990-2736s-projects/afterhours/analytics), choose **Production**, and select a date range. **Visitors** estimates unique visitors; **Page Views** counts repeat views too. Countries, referrers, and devices appear below the graph. Collection starts with the 20 November 2026 analytics release; earlier visits cannot be recovered.
+
+The production frontend mounts `@vercel/analytics/react` once beside the app. Local development does not collect traffic. Every page-view URL is reduced to the site origin and `/`; query strings, fragments, paths, private invitations, and room IDs are excluded. Custom events and identity attribution are not used. Referrer-Policy is no-referrer to keep private URLs out of outgoing request headers. Vercel's same-origin script and intake work within the existing CSP; no external script allowance or paid upgrade is needed. Hobby limits apply across the team's projects. Analytics counts browsers approximately, not verified people or registered accounts; daily visitor hashes reset.
+
 ## Verification
 
 ```sh

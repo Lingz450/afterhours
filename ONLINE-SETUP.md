@@ -69,3 +69,9 @@ Reply and mention metadata lives in existing message JSON. The server resolves q
 ### Player discovery release — 20 November 2026
 
 Migration 009 adds server-only discovery preferences, directional blocks, and expiring play requests, with RLS and restricted runtime grants. Existing profiles remain hidden until they opt in. Offline requests are in-app only, expire after 24 hours, and show the proposed game and mood before acceptance. Sender/recipient authorization, bidirectional blocking, duplicate request prevention, pair and inbox limits, and concurrent acceptance are enforced by the API. New discovery tests use only reserved development accounts; responsive and accessibility tests intercept isolated UI fixtures. No production users or histories are created for this release's QA.
+
+### Visitor analytics — 20 November 2026
+
+Vercel Web Analytics is enabled on the existing Hobby project. The production frontend loads the official React package once with a `beforeSend` filter that reduces URLs to the origin and root path and rejects custom events. No room IDs, invitation tokens, URL parameters, fragments, account IDs, or chat/game data are added to analytics. Local development does not mount the component. Existing same-origin CSP rules cover the script and intake endpoints. Referrer-Policy is no-referrer so outgoing requests do not carry private room URLs in headers.
+
+To check traffic, open https://vercel.com/jesselingard990-2736s-projects/afterhours/analytics, choose Production, and choose a date range. Visitors is a browser-based estimate and Page Views includes repeat views. Collection begins with this release; past untracked visits are unavailable. No paid upgrade or custom-event feature was enabled.
