@@ -279,6 +279,7 @@ function ChatPanel({
             >
               <ProfileAvatar
                 profile={{
+                  photo: person.photo,
                   avatar: person.avatar ?? 0,
                   color: person.color ?? i % 6,
                 }}
@@ -400,6 +401,9 @@ function ChatPanel({
                   <span className="message-author">
                     <ProfileAvatar
                       profile={{
+                        photo: room.members.find(
+                          (member) => member.id === message.authorId,
+                        )?.photo,
                         avatar: message.authorAvatar ?? 0,
                         color: message.authorColor ?? 0,
                       }}

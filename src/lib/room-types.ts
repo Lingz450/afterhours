@@ -50,6 +50,7 @@ export interface ChatMessage {
 export interface Member {
   id: string;
   name: string;
+  photo?: string | null;
   avatar?: number;
   color?: number;
   bio?: string;

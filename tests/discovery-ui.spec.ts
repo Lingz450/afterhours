@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { validProfilePhoto } from "../server/profile-photo.mjs";
 import AxeBuilder from "@axe-core/playwright";
 
 const profile = {
@@ -41,7 +42,7 @@ async function mockDiscovery(
   initial: Record<string, unknown> = {},
 ) {
   const state = {
-    discoverable: false,
+    discoverable: true,
     busy: false,
     activeRoomId: null,
     requests: [] as (typeof incoming)[],
@@ -49,6 +50,7 @@ async function mockDiscovery(
     ...initial,
   };
   const actions: Record<string, unknown>[] = [];
+  const accountProfile = { ...profile, photo: null as string | null };
   let failList = false;
   await page.route("**/api/auth/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -76,10 +78,12 @@ async function mockDiscovery(
   await page.route("**/api/online/**", async (route) => {
     const url = new URL(route.request().url());
     const body = route.request().postDataJSON();
-    if (url.pathname.endsWith("/account"))
+    if (url.pathname.endsWith("/account")) {
+      if (body) Object.assign(accountProfile, body);
       return route.fulfill({
-        json: { ok: true, profile, adultConfirmed: true },
+        json: { ok: true, profile: accountProfile, adultConfirmed: true },
       });
+    }
     if (url.pathname.endsWith("/players")) {
       if (failList)
         return route.fulfill({
@@ -133,6 +137,7 @@ async function mockDiscovery(
   ).toBeVisible();
   return {
     state,
+    accountProfile,
     actions,
     failPlayers: (fail: boolean) => {
       failList = fail;
@@ -143,7 +148,7 @@ async function mockDiscovery(
 for (const width of [320, 390, 768, 1440]) {
   test(`player discovery is readable, accessible and usable at ${width}px`, async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.setViewportSize({ width, height: 950 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     const mock = await mockDiscovery(page);
@@ -159,19 +164,41 @@ for (const width of [320, 390, 768, 1440]) {
       has: page.getByRole("heading", { name: "Tayo", exact: true }),
     });
     await expect(
-      tayoRow.getByRole("button", { name: "Nudge", exact: true }),
-    ).toBeDisabled();
-    await dialog.getByRole("switch", { name: "Let people find me" }).click();
+      dialog.getByRole("switch", { name: "Let people find me" }),
+    ).toHaveCount(0);
     await expect(
       tayoRow.getByRole("button", { name: "Nudge", exact: true }),
     ).toBeEnabled();
+    await dialog.getByText("Change", { exact: true }).click();
+    await expect(dialog.locator("select")).toHaveCount(0);
+    await dialog.getByRole("combobox", { name: "Mood", exact: true }).click();
+    await expect(
+      page.getByRole("option", { name: "Bold", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("option", { name: "Bold", exact: true }).click();
+    await expect(
+      dialog.getByRole("combobox", { name: "Mood", exact: true }),
+    ).toBeFocused();
+    await dialog.getByRole("combobox", { name: "Rounds", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("option", { name: "8", exact: true }),
+    ).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(
+      page.getByRole("option", { name: "24", exact: true }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(
+      dialog.getByRole("combobox", { name: "Rounds", exact: true }),
+    ).toHaveText("24");
     await tayoRow.getByRole("button", { name: "Nudge", exact: true }).click();
     await expect(
       tayoRow.getByRole("button", { name: "Nudge sent", exact: true }),
     ).toBeVisible();
     expect(mock.actions.find((a) => a.action === "nudge")).toMatchObject({
       playerId: tayo.id,
-      config,
+      config: { ...config, heat: "bold", rounds: 24 },
     });
     await dialog.getByLabel("Find a player", { exact: true }).fill("Ada");
     await expect(
@@ -212,7 +239,7 @@ for (const width of [320, 390, 768, 1440]) {
       false,
     );
     await page.screenshot({
-      path: `../../work/discovery-${width}.png`,
+      path: testInfo.outputPath(`discovery-${width}.png`),
       fullPage: true,
     });
   });
@@ -289,4 +316,71 @@ test("directory failure can be retried and empty searches explain what happened"
   await expect(
     page.getByRole("heading", { name: "No names match yet." }),
   ).toBeVisible();
+});
+
+test("profile photos are prepared, saved, reopened, and removable", async ({
+  page,
+}) => {
+  const mock = await mockDiscovery(page);
+  await page.getByRole("button", { name: "Your online profile" }).click();
+  const dialog = page.getByRole("dialog", {
+    name: "A face for the group chat.",
+  });
+  const input = dialog.getByLabel("Upload a profile photo");
+  await input.setInputFiles({
+    name: "bad.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from("<svg/>"),
+  });
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "Choose a JPG, PNG, or WebP photo.",
+  );
+  const data = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 800;
+    canvas.height = 500;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#c38465";
+    context.fillRect(0, 0, 800, 500);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await input.setInputFiles({
+    name: "portrait.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(data, "base64"),
+  });
+  const preview = dialog.locator(".profile-preview img");
+  await expect(preview).toBeVisible();
+  await expect
+    .poll(() => preview.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBe(256);
+  await dialog.getByRole("button", { name: "That’s me" }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(validProfilePhoto(mock.accountProfile.photo)).toBe(true);
+  await expect(
+    page.getByRole("button", { name: "Your online profile" }).locator("img"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Your online profile" }).click();
+  await expect(dialog.locator(".profile-preview img")).toBeVisible();
+  await dialog.getByRole("button", { name: "Remove photo" }).click();
+  await dialog.getByRole("button", { name: "That’s me" }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(mock.accountProfile.photo).toBeNull();
+  await expect(
+    page
+      .getByRole("button", { name: "Your online profile" })
+      .locator("svg.profile-avatar"),
+  ).toBeVisible();
+});
+
+test("profile photo validation rejects external URLs, SVG, oversized and malformed uploads", () => {
+  for (const photo of [
+    "https://example.com/photo.jpg",
+    "data:image/svg+xml;base64,PHN2Zy8+",
+    "data:image/jpeg;base64,AA==",
+    "data:image/jpeg;base64," + "A".repeat(90000),
+    "data:image/jpeg;base64,/9j/2Q==",
+  ])
+    expect(validProfilePhoto(photo)).toBe(false);
+  expect(validProfilePhoto(null)).toBe(true);
 });

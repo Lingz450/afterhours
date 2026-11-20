@@ -212,10 +212,7 @@ function OnlineHome({
         onOpenChange={setEditing}
         initial={account.profile}
         onSave={(next) => {
-          void account
-            .saveProfile(next)
-            .then(() => setEditing(false))
-            .catch((e) => setError(e.message));
+          return account.saveProfile(next).then(() => setEditing(false));
         }}
       />
     </div>
@@ -427,6 +424,7 @@ function OnlineTable({
                         <li key={choice.id}>
                           <ProfileAvatar
                             profile={{
+                              photo: member?.photo,
                               avatar: member?.avatar ?? 0,
                               color: member?.color ?? 0,
                             }}
@@ -548,6 +546,7 @@ function OnlineTable({
                               >
                                 <ProfileAvatar
                                   profile={{
+                                    photo: member.photo,
                                     avatar: member.avatar ?? 0,
                                     color: member.color ?? 0,
                                   }}
@@ -593,6 +592,7 @@ function OnlineTable({
               <span key={member.id}>
                 <ProfileAvatar
                   profile={{
+                    photo: member.photo,
                     avatar: member.avatar ?? 0,
                     color: member.color ?? 0,
                   }}

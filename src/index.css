@@ -76,7 +76,7 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 [role="button"]:focus-visible {
-  outline: 2px solid var(--lilac) !important;
+  outline: 2px solid #dedad2 !important;
 }
 a {
   color: inherit;

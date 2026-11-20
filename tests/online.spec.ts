@@ -463,6 +463,20 @@ test("verified account profile edits persist without creating another player", a
     await page
       .getByRole("textbox", { name: /A little about you/ })
       .fill("One more round is always my idea.");
+    const image = await page.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 64;
+      const context = canvas.getContext("2d")!;
+      context.fillStyle = "#c38465";
+      context.fillRect(0, 0, 64, 64);
+      return canvas.toDataURL("image/png").split(",")[1];
+    });
+    await page.getByLabel("Upload a profile photo").setInputFiles({
+      name: "profile.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(image, "base64"),
+    });
+    await expect(page.locator(".profile-preview img")).toBeVisible();
     const saved = page.waitForResponse(
       (response) =>
         response.url().endsWith("/api/online/account") &&
@@ -479,7 +493,7 @@ test("verified account profile edits persist without creating another player", a
     ).toHaveValue("QA Night Owl");
     await expect(
       page.getByRole("button", { name: "Avatar 3", exact: true }),
-    ).toHaveAttribute("aria-pressed", "true");
+    ).toHaveAttribute("aria-pressed", "false");
     await expect(
       page.getByRole("button", { name: "Rose", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -489,7 +503,18 @@ test("verified account profile edits persist without creating another player", a
     const account = await context.request.get("/api/online/account", {
       headers: { Authorization: `Bearer ${token}` },
     });
-    expect((await account.json()).profile.name).toBe("QA Night Owl");
+    const persisted = (await account.json()).profile;
+    expect(persisted.name).toBe("QA Night Owl");
+    expect(persisted.photo).toMatch(/^data:image\/jpeg;base64,/);
+    await expect(page.locator(".profile-preview img")).toHaveAttribute(
+      "src",
+      persisted.photo,
+    );
+    const invalid = await context.request.post("/api/online/account", {
+      headers: { Authorization: `Bearer ${token}`, Origin: base },
+      data: { ...persisted, photo: "data:image/svg+xml;base64,PHN2Zy8+" },
+    });
+    expect(invalid.status()).toBe(400);
   } finally {
     await context.request.post("/api/online/account", {
       data: {
@@ -497,6 +522,7 @@ test("verified account profile edits persist without creating another player", a
         bio: "",
         avatar: 2,
         color: 2,
+        photo: null,
         adultConfirmed: true,
       },
       headers: { Authorization: `Bearer ${token}`, Origin: base },
