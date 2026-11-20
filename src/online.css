@@ -87,7 +87,7 @@
 .online-shell a:focus-visible,
 .online-shell input:focus-visible,
 .online-shell textarea:focus-visible {
-  outline: 2px solid #d5b294;
+  outline: 2px solid #dedad2;
   outline-offset: 4px;
 }
 .online-shell button {

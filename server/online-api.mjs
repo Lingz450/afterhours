@@ -1,3 +1,4 @@
+import { validProfilePhoto } from "./profile-photo.mjs";
 import { randomUUID, createHash } from "node:crypto";
 import { createAccountRoom } from "./create-account-room.mjs";
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
@@ -20,6 +21,7 @@ const present = (p) => ({
   avatar: p.avatar,
   color: p.color,
   bio: p.bio,
+  photo: p.photo ?? null,
 });
 const validProfile = (p) =>
   p &&
@@ -33,7 +35,8 @@ const validProfile = (p) =>
   p.avatar <= 5 &&
   Number.isInteger(p.color) &&
   p.color >= 0 &&
-  p.color <= 5;
+  p.color <= 5 &&
+  validProfilePhoto(p.photo);
 
 export function projectChoices(room, members, answers, you) {
   const expected =
@@ -75,7 +78,7 @@ export function validateOnlineAnswer(game, value, members) {
 async function membersFor(c, id) {
   return (
     await c.query(
-      `SELECT p.id,p.display_name AS name,p.avatar,p.color,p.bio,m.seat,
+      `SELECT p.id,p.display_name AS name,p.avatar,p.color,p.bio,p.photo,m.seat,
     m.seen_at>now()-interval '25 seconds' AS online,
     m.typing_at>now()-interval '3 seconds' AS typing
     FROM afterhours.online_members m JOIN afterhours.profiles p ON p.id=m.profile_id
@@ -248,7 +251,7 @@ export function attachOnlineApi(
     handle(async (req, c, user) => {
       const input = req.body;
       if (!validProfile(input))
-        throw fail("Choose a name up to 20 characters and a short bio.");
+        throw fail("Check your name, bio, and profile photo.");
       const previous = (
         await c.query(
           "SELECT * FROM afterhours.profiles WHERE auth_user_id=$1 FOR UPDATE",
@@ -259,14 +262,15 @@ export function attachOnlineApi(
         throw fail("Confirm you are 18 or older before playing online.");
       const p = (
         await c.query(
-          `INSERT INTO afterhours.profiles(auth_user_id,display_name,bio,avatar,color,adult_confirmed_at)
-      VALUES($1,$2,$3,$4,$5,now()) ON CONFLICT(auth_user_id) DO UPDATE SET display_name=$2,bio=$3,avatar=$4,color=$5,updated_at=now(),adult_confirmed_at=coalesce(profiles.adult_confirmed_at,now()) RETURNING *`,
+          `INSERT INTO afterhours.profiles(auth_user_id,display_name,bio,avatar,color,photo,adult_confirmed_at)
+      VALUES($1,$2,$3,$4,$5,$6,now()) ON CONFLICT(auth_user_id) DO UPDATE SET display_name=$2,bio=$3,avatar=$4,color=$5,photo=$6,updated_at=now(),adult_confirmed_at=coalesce(profiles.adult_confirmed_at,now()) RETURNING *`,
           [
             user.id,
             input.name.trim(),
             input.bio.trim(),
             input.avatar,
             input.color,
+            input.photo === undefined ? (previous?.photo ?? null) : input.photo,
           ],
         )
       ).rows[0];

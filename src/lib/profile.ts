@@ -14,6 +14,7 @@ export interface PlayerProfile {
   bio: string;
   color: number;
   avatar: number;
+  photo?: string | null;
 }
 export const emptyProfile: PlayerProfile = {
   name: "",
@@ -34,7 +35,11 @@ export function isProfile(value: unknown): value is PlayerProfile {
     p.color < avatarColors.length &&
     Number.isInteger(p.avatar) &&
     p.avatar >= 0 &&
-    p.avatar <= 5
+    p.avatar <= 5 &&
+    (p.photo == null ||
+      (typeof p.photo === "string" &&
+        p.photo.length <= 90000 &&
+        /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(p.photo)))
   );
 }
 export function useProfile() {

@@ -292,3 +292,48 @@
     display: none;
   }
 }
+
+.profile-photo {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.profile-photo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.profile-photo-upload {
+  position: relative;
+  padding: 10px 14px;
+  border: 1px solid #88837d;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.profile-photo-upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.profile-photo-upload:focus-within {
+  outline: 2px solid #dedad2;
+  outline-offset: 3px;
+}
+.profile-photo-remove {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-decoration: underline;
+  font-size: 13px;
+  padding: 10px;
+}
+.profile-photo-controls p {
+  width: 100%;
+  color: #cdc3ba;
+  font-size: 12px;
+  line-height: 1.6;
+}

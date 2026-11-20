@@ -39,6 +39,9 @@ test("mobile header menu works with a keyboard and opens settings without losing
 test("both header play actions require an account instead of a typed guest list", async ({
   page,
 }) => {
+  await page.route("**/api/auth/get-session**", (route) =>
+    route.fulfill({ json: null }),
+  );
   await page.goto("/");
   await page.getByRole("button", { name: "Let’s play", exact: true }).click();
   await expect(

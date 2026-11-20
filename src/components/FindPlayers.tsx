@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { Modal } from "./Modal";
-import { Switch } from "./ui/switch";
+import { ThemedSelect } from "./ThemedSelect";
 import { ProfileAvatar } from "./ProfileSettings";
 import { onlineRequest } from "../lib/account";
 import { games, type Heat, type Mode } from "../data/prompts";
@@ -239,29 +239,11 @@ export function FindPlayers({
         description="A familiar face or someone new. Start with a nudge."
         className="discovery-dialog"
       >
-        <div className="discovery-visibility">
-          <div>
-            <label htmlFor="discovery-visible">Let people find me</label>
-            <p>
-              Shows your name, avatar, bio and online status to signed-in
-              players. Your email stays hidden.
-            </p>
-          </div>
-          <Switch
-            id="discovery-visible"
-            checked={data?.discoverable ?? false}
-            disabled={!data || Boolean(pending)}
-            onCheckedChange={(visible) =>
-              void act(
-                "visibility",
-                { visible },
-                visible
-                  ? "You’re now on the player list."
-                  : "You’re hidden. Pending nudges have been cancelled.",
-              )
-            }
-          />
-        </div>
+        <p className="discovery-help">
+          All verified adult players can find each other here. Send a nudge to
+          ask to play; a table opens only when they accept. Your email stays
+          private.
+        </p>
         <div
           className="discovery-tabs"
           role="tablist"
@@ -381,57 +363,52 @@ export function FindPlayers({
                 <span className="discovery-option-change">Change</span>
               </summary>
               <div className="discovery-config">
-                <label>
-                  Game
-                  <select
+                <div className="discovery-config-field">
+                  <span>Game</span>
+                  <ThemedSelect
+                    label="Game"
                     value={config.mode}
-                    onChange={(event) =>
-                      setConfig((old) => ({
-                        ...old,
-                        mode: event.target.value as Mode,
-                      }))
+                    options={[
+                      { value: "mix", label: "Mix all four" },
+                      ...games.map((game) => ({
+                        value: game.id,
+                        label: game.name,
+                      })),
+                    ]}
+                    onChange={(mode) =>
+                      setConfig((old) => ({ ...old, mode: mode as Mode }))
                     }
-                  >
-                    <option value="mix">Mix all four</option>
-                    {games.map((game) => (
-                      <option key={game.id} value={game.id}>
-                        {game.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Mood
-                  <select
+                  />
+                </div>
+                <div className="discovery-config-field">
+                  <span>Mood</span>
+                  <ThemedSelect
+                    label="Mood"
                     value={config.heat}
-                    onChange={(event) =>
-                      setConfig((old) => ({
-                        ...old,
-                        heat: event.target.value as Heat,
-                      }))
+                    options={[
+                      { value: "chill", label: "Chill" },
+                      { value: "bold", label: "Bold" },
+                      { value: "afterdark", label: "After dark" },
+                    ]}
+                    onChange={(heat) =>
+                      setConfig((old) => ({ ...old, heat: heat as Heat }))
                     }
-                  >
-                    <option value="chill">Chill</option>
-                    <option value="bold">Bold</option>
-                    <option value="afterdark">After dark</option>
-                  </select>
-                </label>
-                <label>
-                  Rounds
-                  <select
-                    value={config.rounds}
-                    onChange={(event) =>
-                      setConfig((old) => ({
-                        ...old,
-                        rounds: Number(event.target.value),
-                      }))
+                  />
+                </div>
+                <div className="discovery-config-field">
+                  <span>Rounds</span>
+                  <ThemedSelect
+                    label="Rounds"
+                    value={String(config.rounds)}
+                    options={[8, 16, 24].map((rounds) => ({
+                      value: String(rounds),
+                      label: String(rounds),
+                    }))}
+                    onChange={(rounds) =>
+                      setConfig((old) => ({ ...old, rounds: Number(rounds) }))
                     }
-                  >
-                    {[8, 16, 24].map((rounds) => (
-                      <option key={rounds}>{rounds}</option>
-                    ))}
-                  </select>
-                </label>
+                  />
+                </div>
                 <label className="discovery-deep">
                   <input
                     type="checkbox"
@@ -453,12 +430,6 @@ export function FindPlayers({
                 </p>
               )}
             </details>
-            {!data?.discoverable && (
-              <p className="discovery-help">
-                Turn on “Let people find me” when you’re ready to send or
-                receive nudges.
-              </p>
-            )}
             {data?.busy && (
               <p className="discovery-help">
                 You’re in a room. Leave that table before starting another.
@@ -533,10 +504,7 @@ export function FindPlayers({
                             }
                             disabled={
                               Boolean(pending) ||
-                              (!waiting &&
-                                (!data?.discoverable ||
-                                  data.busy ||
-                                  player.busy))
+                              (!waiting && (!data || data.busy || player.busy))
                             }
                             onClick={() => {
                               if (waiting) setTab("nudges");

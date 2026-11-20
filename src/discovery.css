@@ -99,7 +99,7 @@ body .app-dialog.discovery-dialog .modal-description {
 .discovery-dialog summary:focus-visible,
 .discovery-dialog input:focus-visible,
 .discovery-dialog select:focus-visible {
-  outline: 2px solid #85553b;
+  outline: 2px solid #595650 !important;
   outline-offset: 3px;
 }
 .discovery-dialog button:disabled {
@@ -230,24 +230,12 @@ body .app-dialog.discovery-dialog .modal-description {
   gap: 14px;
   padding: 0 14px 16px;
 }
-.discovery-config label {
+.discovery-config label,
+.discovery-config-field {
   display: grid;
   gap: 6px;
   font-size: 12px;
   font-weight: 600;
-}
-.discovery-config select {
-  width: 100%;
-  min-width: 0;
-  height: 44px;
-  padding: 0 9px;
-  background: #faf8f2;
-  border: 1px solid #cfc5b9;
-  border-radius: 7px;
-  color: #302c28;
-  font: inherit;
-  font-size: 16px;
-  color-scheme: light;
 }
 .discovery-config .discovery-deep {
   display: flex;
@@ -555,6 +543,6 @@ body .app-dialog.discovery-block-dialog .modal-close {
   height: 44px;
 }
 .discovery-block-dialog button:focus-visible {
-  outline: 2px solid #85553b;
+  outline: 2px solid #595650 !important;
   outline-offset: 3px;
 }
