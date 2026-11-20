@@ -72,6 +72,6 @@ Migration 009 adds server-only discovery preferences, directional blocks, and ex
 
 ### Visitor analytics — 20 November 2026
 
-Vercel Web Analytics is enabled on the existing Hobby project. The production frontend loads the official React package once with a `beforeSend` filter that reduces URLs to the origin and root path and rejects custom events. No room IDs, invitation tokens, URL parameters, fragments, account IDs, or chat/game data are added to analytics. Local development does not mount the component. Existing same-origin CSP rules cover the script and intake endpoints.
+Vercel Web Analytics is enabled on the existing Hobby project. The production frontend loads the official React package once with a `beforeSend` filter that reduces URLs to the origin and root path and rejects custom events. No room IDs, invitation tokens, URL parameters, fragments, account IDs, or chat/game data are added to analytics. Local development does not mount the component. Existing same-origin CSP rules cover the script and intake endpoints. Referrer-Policy is no-referrer so outgoing requests do not carry private room URLs in headers.
 
 To check traffic, open https://vercel.com/jesselingard990-2736s-projects/afterhours/analytics, choose Production, and choose a date range. Visitors is a browser-based estimate and Page Views includes repeat views. Collection begins with this release; past untracked visits are unavailable. No paid upgrade or custom-event feature was enabled.

@@ -74,6 +74,11 @@ for (const width of [320, 1440]) {
     page,
   }) => {
     const errors: string[] = [];
+    const analyticsReferrers: (string | undefined)[] = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname === "/_vercel/insights/script.js")
+        analyticsReferrers.push(request.headers().referer);
+    });
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -86,7 +91,10 @@ for (const width of [320, 1440]) {
         violations.push(`${event.effectiveDirective}: ${event.blockedURI}`);
       });
     });
-    for (const path of ["/", "/?online"]) {
+    for (const path of [
+      "/",
+      "/?online&invite=private-invitation#private-fragment",
+    ]) {
       await page.goto(origin + path, { waitUntil: "networkidle" });
       await expect(
         page.getByRole("heading", {
@@ -109,5 +117,7 @@ for (const width of [320, 1440]) {
       ).toBe(false);
     }
     expect(errors).toEqual([]);
+    expect(analyticsReferrers).toHaveLength(2);
+    expect(analyticsReferrers.every((referrer) => !referrer)).toBe(true);
   });
 }
