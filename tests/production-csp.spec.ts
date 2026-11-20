@@ -27,6 +27,13 @@ test.beforeAll(async () => {
     for (const { key, value } of config.headers[0].headers)
       res.setHeader(key, value);
     const pathname = new URL(req.url!, "http://localhost").pathname;
+    // Vercel serves this same-origin endpoint on deployments. Local CSP checks
+    // have no analytics service and must not send test traffic to production.
+    if (pathname === "/_vercel/insights/script.js") {
+      res.setHeader("Content-Type", "text/javascript");
+      res.end("/* Analytics intake is isolated in local CSP checks. */");
+      return;
+    }
     // This test checks the built frontend under the real headers. It uses
     // anonymous session fixtures and never contacts Auth or a database.
     if (pathname === "/api/auth/get-session" || pathname === "/api/profile") {
