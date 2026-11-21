@@ -23,6 +23,8 @@ import { ProfileAvatar, ProfileSettings } from "./ProfileSettings";
 import { ChatDock } from "./ChatDock";
 import { ConnectionRound } from "./ConnectionRound";
 import { BothSidesRound } from "./BothSidesRound";
+import { ShareCard } from "./ShareCard";
+import { shareSpecFromRoom } from "../lib/share-card";
 import { RoomSetup } from "./RoomSetup";
 import { RoomWaiting } from "./RoomWaiting";
 import { TableLoader } from "./TableLoading";
@@ -602,6 +604,7 @@ function OnlineTable({
               )}
             </>
           )}
+          <ShareCard spec={shareSpecFromRoom(state)} />
           <div
             className="online-playing-roster"
             aria-label="Players in this room"
