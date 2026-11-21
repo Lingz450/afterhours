@@ -1,0 +1,317 @@
+.printed-lies {
+  background: #ead4ac;
+  color: #3c3020;
+}
+.printed-knowme {
+  background: #b6d8d9;
+  color: #203d46;
+}
+.printed-together {
+  background: #e1bcb1;
+  color: #4b302d;
+}
+.collection-lies .collection-art {
+  background: #24201a;
+}
+.collection-knowme .collection-art {
+  background: #1b2526;
+}
+.collection-together .collection-art {
+  background: #2a2021;
+}
+.printed-lies .printed-name,
+.printed-knowme .printed-name,
+.printed-together .printed-name {
+  font-size: clamp(21px, 2.6vw, 39px);
+  line-height: 1.13;
+}
+.online-prompt-lies {
+  --game-color: #e9bb79;
+}
+.online-prompt-knowme {
+  --game-color: #91c9d1;
+}
+.online-prompt-together {
+  --game-color: #d8ac9d;
+}
+.connection-round {
+  width: 100%;
+  min-width: 0;
+}
+.connection-round .online-prompt h1 {
+  font-size: clamp(26px, 4vw, 42px);
+  line-height: 1.28;
+  letter-spacing: -0.035em;
+}
+.connection-round .online-prompt > p {
+  margin: 18px 0 0;
+  color: #c5b7aa;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.connection-compose,
+.connection-options,
+.connection-result,
+.connection-wait {
+  max-width: 720px;
+  margin: 28px auto 0;
+}
+.connection-instructions {
+  line-height: 1.7;
+  font-size: 15px;
+  color: #d7c9bc;
+  margin-bottom: 20px;
+}
+.connection-instructions h2,
+.connection-wait h2 {
+  font-size: 23px;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  color: #f1eee7;
+  margin-bottom: 8px;
+}
+.connection-hint {
+  font-size: 13px;
+  color: #bcae9f;
+  margin-top: 10px;
+}
+.connection-statement {
+  margin: 0 0 20px;
+  padding: 18px;
+  border: 1px solid #ffffff18;
+  border-radius: 14px;
+  background: #211e1c;
+}
+.connection-statement > label:first-child,
+.connection-reflection > label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+.connection-round textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  min-height: 88px;
+  border: 1px solid #ffffff25;
+  border-radius: 10px;
+  background: #181616;
+  color: #f1eee7;
+  font-size: 16px;
+  line-height: 1.65;
+  padding: 12px 14px;
+}
+.connection-round textarea:focus-visible,
+.connection-round button:focus-visible,
+.connection-round input:focus-visible {
+  outline: 2px solid #e6b99a;
+  outline-offset: 3px;
+}
+.connection-radio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 7px;
+  font-size: 13px;
+  cursor: pointer;
+  color: #d7c9bc;
+}
+.connection-radio input {
+  width: 18px;
+  height: 18px;
+  accent-color: #e6b99a;
+}
+.connection-compose > .account-text-button {
+  display: block;
+  margin: 10px auto 0;
+  min-height: 44px;
+}
+.connection-options {
+  display: grid;
+  gap: 12px;
+}
+.connection-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 66px;
+  padding: 16px 18px;
+  text-align: left;
+  line-height: 1.6;
+  font-size: 16px;
+  background: #24201d;
+  border: 1px solid #ffffff20;
+  border-radius: 13px;
+  color: #f1eee7;
+  overflow-wrap: anywhere;
+}
+.connection-option > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.connection-option-number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  font-size: 12px;
+  color: #d4b49a;
+}
+.connection-option[aria-pressed="true"],
+.connection-option.is-correct {
+  border-color: #e6b99a;
+  background: #352920;
+}
+.connection-option strong {
+  font-size: 12px;
+  color: #e6b99a;
+}
+.connection-option:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.connection-choice-status {
+  text-align: center;
+  font-size: 13px;
+  color: #bcae9f;
+  margin: 18px 0;
+  line-height: 1.7;
+}
+.connection-choice-status p:first-child,
+.connection-reflection p[role="status"] {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.connection-result {
+  padding: 28px;
+  background: #211e1c;
+  border: 1px solid #ffffff16;
+  border-radius: 20px;
+}
+.connection-result h2 {
+  font-size: clamp(25px, 4vw, 34px);
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  margin: 12px 0 24px;
+}
+.connection-result-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e6b99a;
+  font-size: 12px;
+}
+.connection-choices,
+.connection-reflections {
+  display: grid;
+  gap: 15px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+}
+.connection-choices li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.connection-choices strong,
+.connection-reflections strong {
+  font-size: 13px;
+  color: #d8c3b1;
+}
+.connection-choices p,
+.connection-reflections p {
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.connection-conversation {
+  padding: 22px 0;
+  border-top: 1px solid #ffffff16;
+}
+.connection-conversation > span {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #d3b59c;
+}
+.connection-conversation h3 {
+  font-size: 21px;
+  line-height: 1.55;
+  font-weight: 500;
+  margin: 10px 0;
+}
+.connection-conversation p,
+.connection-reflection > p {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #bcae9f;
+  margin: 0 0 18px;
+}
+.connection-reflection-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.connection-reflection-actions .online-primary {
+  width: auto;
+  flex: 1;
+  min-width: 180px;
+}
+.connection-reflection-actions .account-text-button {
+  min-height: 44px;
+}
+.connection-reflections {
+  border-top: 1px solid #ffffff16;
+  padding-top: 22px;
+}
+.connection-wait {
+  text-align: center;
+  padding: 28px 12px;
+  line-height: 1.7;
+  color: #bcae9f;
+}
+@media (max-width: 600px) {
+  .connection-result {
+    padding: 20px 16px;
+  }
+  .connection-statement {
+    padding: 14px;
+  }
+  .connection-option {
+    padding: 13px 12px;
+    gap: 10px;
+    font-size: 15px;
+  }
+  .connection-option strong {
+    max-width: 35px;
+  }
+  .connection-reflection-actions {
+    gap: 8px;
+  }
+  .connection-reflection-actions .online-primary {
+    flex-basis: 100%;
+  }
+  .connection-conversation h3 {
+    font-size: 19px;
+  }
+  .printed-lies .printed-name,
+  .printed-knowme .printed-name,
+  .printed-together .printed-name {
+    font-size: 29px;
+  }
+}

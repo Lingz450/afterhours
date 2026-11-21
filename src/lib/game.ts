@@ -103,8 +103,9 @@ export function hasUnseen(
   used: string[],
   custom: Prompt[],
 ): boolean {
+  if (!["truth", "never", "likely", "rather"].includes(game)) return false;
   const available = config.includeCustom ? custom : [];
-  const kinds: Kind[] = game === "truth" ? ["truth", "dare"] : [game];
+  const kinds: Kind[] = game === "truth" ? ["truth", "dare"] : [game as Kind];
   return kinds.some(
     (kind) =>
       pickPrompt(kind, config.heat, used, available, () => 0, config.deep) !==
@@ -122,7 +123,7 @@ function prepareRound(
     game === "truth"
       ? null
       : pickPrompt(
-          game,
+          game as Kind,
           config.heat,
           used,
           config.includeCustom ? custom : [],

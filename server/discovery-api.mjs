@@ -63,7 +63,7 @@ async function stateFor(c, me) {
   ).rows[0];
   const requests = (
     await c.query(
-      `SELECT q.id,q.sender_id,q.mode,q.intensity,q.deep,q.max_rounds,q.created_at,q.expires_at,
+      `SELECT q.id,q.sender_id,q.mode,q.intensity,q.deep,q.max_rounds,q.edition,q.created_at,q.expires_at,
     CASE WHEN q.status='pending' AND q.expires_at<=now() THEN 'expired' ELSE q.status END AS status,
     CASE WHEN r.status IN ('waiting','playing','finished') AND r.expires_at>now() AND r.touched_at>now()-interval '30 minutes'
       AND EXISTS(SELECT 1 FROM afterhours.online_members m WHERE m.room_id=r.id AND m.profile_id=$1 AND m.active)
@@ -99,6 +99,7 @@ async function stateFor(c, me) {
         heat: row.intensity,
         deep: row.deep,
         rounds: row.max_rounds,
+        ...(row.edition === 2 ? { edition: 2 } : {}),
       },
       createdAt: row.created_at,
       expiresAt: row.expires_at,
@@ -303,7 +304,7 @@ export function attachDiscoveryApi(
             );
           const request = (
             await c.query(
-              "INSERT INTO afterhours.play_requests(sender_id,recipient_id,mode,intensity,deep,max_rounds) VALUES($1,$2,$3,$4,$5,$6) RETURNING id",
+              "INSERT INTO afterhours.play_requests(sender_id,recipient_id,mode,intensity,deep,max_rounds,edition) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
               [
                 me,
                 target,
@@ -311,6 +312,7 @@ export function attachDiscoveryApi(
                 config.heat,
                 config.deep,
                 config.rounds,
+                config.edition,
               ],
             )
           ).rows[0];
@@ -357,6 +359,7 @@ export function attachDiscoveryApi(
               heat: request.intensity,
               rounds: request.max_rounds,
               deep: request.deep,
+              edition: request.edition,
             },
             me,
           );

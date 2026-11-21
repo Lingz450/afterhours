@@ -1,13 +1,15 @@
+import { allGames } from "./connection-games.mjs";
 import { randomBytes, createHash } from "node:crypto";
 import { onlineError as fail } from "./account-auth.mjs";
 
 export function validateRoomConfig(config) {
   if (
     !config ||
-    !["truth", "never", "likely", "rather", "mix"].includes(config.mode) ||
+    ![...allGames, "mix"].includes(config.mode) ||
     !["chill", "bold", "afterdark"].includes(config.heat) ||
     ![8, 16, 24].includes(config.rounds) ||
-    typeof config.deep !== "boolean"
+    typeof config.deep !== "boolean" ||
+    (config.edition !== undefined && ![1, 2].includes(config.edition))
   )
     throw fail("Choose a game, mood and number of rounds.");
   return {
@@ -15,6 +17,7 @@ export function validateRoomConfig(config) {
     heat: config.heat,
     rounds: config.rounds,
     deep: config.deep,
+    edition: config.edition ?? 1,
   };
 }
 
@@ -38,7 +41,7 @@ export async function createAccountRoom(c, hostId, input, guestId) {
   const invite = randomBytes(24).toString("base64url");
   const room = (
     await c.query(
-      "INSERT INTO afterhours.online_rooms(host_profile_id,invite_hash,mode,intensity,deep,max_rounds) VALUES($1,$2,$3,$4,$5,$6) RETURNING *",
+      "INSERT INTO afterhours.online_rooms(host_profile_id,invite_hash,mode,intensity,deep,max_rounds,game_roster) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *",
       [
         hostId,
         createHash("sha256").update(invite).digest("hex"),
@@ -46,6 +49,9 @@ export async function createAccountRoom(c, hostId, input, guestId) {
         config.heat,
         config.deep,
         config.rounds,
+        config.edition === 2
+          ? allGames
+          : ["truth", "never", "likely", "rather"],
       ],
     )
   ).rows[0];

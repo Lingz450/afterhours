@@ -4,6 +4,7 @@ import type { OnlineProfile } from "../components/AccountGate";
 import type { Heat, Mode } from "../data/prompts";
 
 export interface NudgeConfig {
+  edition?: 1 | 2;
   mode: Mode;
   heat: Heat;
   deep: boolean;

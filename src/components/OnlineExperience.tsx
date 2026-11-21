@@ -21,6 +21,7 @@ import { AccountGate, type OnlineAccount } from "./AccountGate";
 import { Logo } from "./Lobby";
 import { ProfileAvatar, ProfileSettings } from "./ProfileSettings";
 import { ChatDock } from "./ChatDock";
+import { ConnectionRound } from "./ConnectionRound";
 import { RoomSetup } from "./RoomSetup";
 import { RoomWaiting } from "./RoomWaiting";
 import { TableLoader } from "./TableLoading";
@@ -354,7 +355,15 @@ function OnlineTable({
                   : "Chill"}
             </span>
           </div>
-          {state.phase === "choose" ? (
+          {["lies", "knowme", "together"].includes(state.game) ? (
+            <ConnectionRound
+              key={`${state.id}-${state.round}`}
+              state={state}
+              action={action}
+              pending={Boolean(pending)}
+              connected={connection.status === "connected"}
+            />
+          ) : state.phase === "choose" ? (
             <div className="online-choose">
               <h1>
                 {mine

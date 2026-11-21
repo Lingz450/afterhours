@@ -250,7 +250,11 @@ test("discovery is opt-in, lists real offline profiles without emails, and keeps
 
 test("simultaneous accepts create one private two-account table and never expose its invite", async () => {
   await visible();
-  const nudge = await post(0, { action: "nudge", playerId: ids[1], config });
+  const nudge = await post(0, {
+    action: "nudge",
+    playerId: ids[1],
+    config: { ...config, mode: "together", edition: 2 },
+  });
   const accepted = await Promise.all([
     post(1, { action: "accept", requestId: nudge.requestId }),
     post(1, { action: "accept", requestId: nudge.requestId }),
@@ -283,6 +287,7 @@ test("simultaneous accepts create one private two-account table and never expose
   const joined = await room(1, { roomId, action: "join" });
   expect(joined.room.members).toHaveLength(2);
   expect(joined.room.heat).toBe("chill");
+  expect(joined.room.mode).toBe("together");
   await room(1, { roomId, action: "start" }, 403);
   await room(0, { roomId, action: "start" });
   await post(0, { action: "nudge", playerId: ids[2], config }, 409);

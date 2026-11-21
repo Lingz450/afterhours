@@ -10,9 +10,9 @@ export interface PublicTable {
   finished: boolean;
   prompt: {
     id?: string;
-    kind: Kind;
+    kind: Kind | GameId;
     text: string;
-    options?: [string, string];
+    options?: string[];
   } | null;
 }
 export interface MessageQuote {

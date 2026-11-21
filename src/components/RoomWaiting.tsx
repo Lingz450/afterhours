@@ -73,7 +73,7 @@ export function RoomWaiting({
                 : "Your table. Just you two."}
             </h2>
             <p>
-              {game?.name ?? "All four decks"}
+              {game?.name ?? "A mix of games"}
               <span> · </span>
               {state.rounds} rounds<span> · </span>
               {state.heat === "afterdark"

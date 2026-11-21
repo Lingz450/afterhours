@@ -28,19 +28,41 @@ export interface OnlineState {
   round: number;
   rounds: number;
   game: Mode;
-  phase: "waiting" | "choose" | "answer" | "reveal" | "finished" | "closed";
+  phase:
+    | "waiting"
+    | "choose"
+    | "compose"
+    | "reflect"
+    | "answer"
+    | "reveal"
+    | "finished"
+    | "closed";
   turnId: string | null;
   prompt: {
     id: string;
-    kind: Kind;
+    kind: Kind | GameId;
     text: string;
-    options?: [string, string];
+    options?: string[];
+    followUp?: string;
+    theme?: string;
+    deep?: boolean;
+    skipped?: boolean;
   } | null;
   exhausted: boolean;
   complete: boolean;
   responded: string[];
   yourAnswer: OnlineAnswer | null;
   choices: { id: string; answer: OnlineAnswer }[];
+  outcome?: {
+    passed: boolean;
+    correctIndex?: number;
+    guessedRight?: boolean;
+    matched?: boolean;
+  } | null;
+  choicesComplete?: boolean;
+  yourReflection?: OnlineAnswer | null;
+  reflectionResponded?: string[];
+  reflections?: { id: string; answer: OnlineAnswer }[];
   messages: ChatMessage[];
 }
 const messageOf = (e: unknown) =>
