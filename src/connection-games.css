@@ -22,8 +22,23 @@
 .printed-lies .printed-name,
 .printed-knowme .printed-name,
 .printed-together .printed-name {
-  font-size: clamp(21px, 2.6vw, 39px);
+  font-size: 28px;
   line-height: 1.13;
+}
+.printed-lies .deck-insignia,
+.printed-knowme .deck-insignia,
+.printed-together .deck-insignia {
+  width: 115px;
+  height: 115px;
+}
+.collection-lies .collection-number,
+.collection-knowme .collection-number,
+.collection-together .collection-number,
+.collection-lies .collection-open,
+.collection-knowme .collection-open,
+.collection-together .collection-open {
+  color: #e1cbb9;
+  border-color: #e1cbb944;
 }
 .online-prompt-lies {
   --game-color: #e9bb79;
@@ -328,6 +343,6 @@ body .connection-round .online-prompt > p {
   .printed-lies .printed-name,
   .printed-knowme .printed-name,
   .printed-together .printed-name {
-    font-size: 29px;
+    font-size: 28px;
   }
 }
