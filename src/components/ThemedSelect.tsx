@@ -1,0 +1,55 @@
+import { Select } from "radix-ui";
+import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import "../themed-select.css";
+
+export function ThemedSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Select.Root value={value} onValueChange={onChange}>
+      <Select.Trigger className="themed-select-trigger" aria-label={label}>
+        <Select.Value />
+        <Select.Icon>
+          <ChevronDown size={16} />
+        </Select.Icon>
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Content
+          className="themed-select-menu"
+          position="popper"
+          sideOffset={6}
+          collisionPadding={12}
+        >
+          <Select.ScrollUpButton className="themed-select-scroll">
+            <ChevronUp size={16} />
+          </Select.ScrollUpButton>
+          <Select.Viewport>
+            {options.map((option) => (
+              <Select.Item
+                className="themed-select-option"
+                value={option.value}
+                key={option.value}
+              >
+                <Select.ItemText>{option.label}</Select.ItemText>
+                <Select.ItemIndicator>
+                  <Check size={16} />
+                </Select.ItemIndicator>
+              </Select.Item>
+            ))}
+          </Select.Viewport>
+          <Select.ScrollDownButton className="themed-select-scroll">
+            <ChevronDown size={16} />
+          </Select.ScrollDownButton>
+        </Select.Content>
+      </Select.Portal>
+    </Select.Root>
+  );
+}

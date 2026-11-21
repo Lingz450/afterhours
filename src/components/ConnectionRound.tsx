@@ -253,6 +253,7 @@ export function ConnectionRound({
                           profile={{
                             avatar: player?.avatar ?? 0,
                             color: player?.color ?? 0,
+                            photo: player?.photo ?? null,
                           }}
                           size={34}
                         />

@@ -13,6 +13,7 @@ const publicProfile = (row) => ({
   bio: row.bio,
   avatar: row.avatar,
   color: row.color,
+  photo: row.photo ?? null,
 });
 const eligible = `p.adult_confirmed_at IS NOT NULL AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`;
 const blocked = `(b.blocker_id=$1 AND b.blocked_id=p.id) OR (b.blocked_id=$1 AND b.blocker_id=p.id)`;
@@ -35,7 +36,6 @@ async function canMeet(c, me, target) {
   const people = (
     await c.query(
       `SELECT p.id FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id
-    JOIN afterhours.player_discovery d ON d.profile_id=p.id AND d.discoverable
     WHERE p.id=ANY($2::uuid[]) AND ${eligible} AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks b WHERE ${blocked})`,
       [me, [me, target]],
     )
@@ -57,7 +57,7 @@ async function assertAvailable(c, ids) {
 async function stateFor(c, me) {
   const preference = (
     await c.query(
-      `SELECT coalesce((SELECT discoverable FROM afterhours.player_discovery WHERE profile_id=$1),false) AS discoverable,${busy("$1")} AS busy,${activeRoom("$1")} AS active_room_id`,
+      `SELECT true AS discoverable,${busy("$1")} AS busy,${activeRoom("$1")} AS active_room_id`,
       [me],
     )
   ).rows[0];
@@ -67,26 +67,25 @@ async function stateFor(c, me) {
     CASE WHEN q.status='pending' AND q.expires_at<=now() THEN 'expired' ELSE q.status END AS status,
     CASE WHEN r.status IN ('waiting','playing','finished') AND r.expires_at>now() AND r.touched_at>now()-interval '30 minutes'
       AND EXISTS(SELECT 1 FROM afterhours.online_members m WHERE m.room_id=r.id AND m.profile_id=$1 AND m.active)
-      THEN r.id ELSE NULL END AS room_id,p.id AS peer_id,p.display_name,p.bio,p.avatar,p.color
+      THEN r.id ELSE NULL END AS room_id,p.id AS peer_id,p.display_name,p.bio,p.avatar,p.color,p.photo
     FROM afterhours.play_requests q JOIN afterhours.profiles p ON p.id=CASE WHEN q.sender_id=$1 THEN q.recipient_id ELSE q.sender_id END
     JOIN neon_auth."user" u ON u.id::text=p.auth_user_id
-    JOIN afterhours.player_discovery d ON d.profile_id=p.id
     LEFT JOIN afterhours.online_rooms r ON r.id=q.room_id
     WHERE (q.sender_id=$1 OR q.recipient_id=$1) AND q.created_at>now()-interval '24 hours'
-    AND (d.discoverable OR q.status='accepted') AND ${eligible} AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks b WHERE ${blocked})
+    AND ${eligible} AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks b WHERE ${blocked})
     ORDER BY (q.status='pending' AND q.expires_at>now()) DESC,q.created_at DESC,q.id DESC LIMIT 60`,
       [me],
     )
   ).rows;
   const blocks = (
     await c.query(
-      `SELECT p.id,p.display_name,p.bio,p.avatar,p.color FROM afterhours.player_blocks b
+      `SELECT p.id,p.display_name,p.bio,p.avatar,p.color,p.photo FROM afterhours.player_blocks b
     JOIN afterhours.profiles p ON p.id=b.blocked_id WHERE b.blocker_id=$1 ORDER BY b.created_at DESC LIMIT 200`,
       [me],
     )
   ).rows;
   return {
-    discoverable: preference?.discoverable ?? false,
+    discoverable: true,
     busy: preference?.busy ?? false,
     activeRoomId: preference?.active_room_id ?? null,
     requests: requests.map((row) => ({
@@ -165,10 +164,10 @@ export function attachDiscoveryApi(
         throw fail("Check your player search.");
       const rows = (
         await c.query(
-          `SELECT p.id,p.display_name,p.bio,p.avatar,p.color,
+          `SELECT p.id,p.display_name,p.bio,p.avatar,p.color,p.photo,
       d.seen_at>now()-interval '55 seconds' AS online,${busy("p.id")} AS busy
       FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id
-      JOIN afterhours.player_discovery d ON d.profile_id=p.id AND d.discoverable
+      LEFT JOIN afterhours.player_discovery d ON d.profile_id=p.id
       WHERE p.id<>$1 AND ${eligible} AND position(lower($2) in lower(p.display_name))>0
       AND ($3::boolean=false OR d.seen_at>now()-interval '55 seconds')
       AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks b WHERE ${blocked})
@@ -202,19 +201,10 @@ export function attachDiscoveryApi(
           [me],
         );
       } else if (input.action === "visibility") {
+        // Older clients may still send this preference. Visibility is now
+        // automatic; never hide players or cancel requests from a stale toggle.
         if (typeof input.visible !== "boolean")
-          throw fail("Choose whether people can find you.");
-        await lockPlayers(c, [me]);
-        await c.query(
-          `INSERT INTO afterhours.player_discovery(profile_id,discoverable,seen_at) VALUES($1,$2,now())
-        ON CONFLICT(profile_id) DO UPDATE SET discoverable=$2,seen_at=now(),updated_at=now()`,
-          [me, input.visible],
-        );
-        if (!input.visible)
-          await c.query(
-            "UPDATE afterhours.play_requests SET status='cancelled',responded_at=now() WHERE (sender_id=$1 OR recipient_id=$1) AND status='pending'",
-            [me],
-          );
+          throw fail("Invalid visibility preference.");
       } else if (["block", "unblock", "nudge"].includes(input.action)) {
         if (!uuid(input.playerId) || input.playerId === me)
           throw fail("Choose another player.");

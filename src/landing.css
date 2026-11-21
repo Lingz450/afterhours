@@ -49,7 +49,7 @@
 }
 .landing-site button:focus-visible,
 .landing-site a:focus-visible {
-  outline: 2px solid #c7aa90 !important;
+  outline: 2px solid #78766f !important;
   outline-offset: 6px;
 }
 .landing-site .header-profile {
@@ -449,7 +449,7 @@
   margin-block: 22px;
 }
 .collection-section {
-  padding: 62px 22px;
+  padding: 24px 22px 62px;
   background: var(--paper);
   color: #2c2a25;
   scroll-margin-top: 20px;
@@ -464,7 +464,7 @@
   margin: auto;
 }
 .collection-heading h2 {
-  margin-top: 24px;
+  margin-top: 0;
 }
 .collection-heading > div:last-child > p {
   color: #696459;
@@ -1239,7 +1239,7 @@
     height: 490px;
   }
   .collection-section {
-    padding-block: 88px;
+    padding-block: 24px 88px;
   }
   .collection-heading > div:last-child {
     padding-bottom: 5px;

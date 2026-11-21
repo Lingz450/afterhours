@@ -3,7 +3,7 @@
   --line: #ffffff18;
   --color-border: #ffffff18;
   --color-input: #ffffff25;
-  --color-ring: #e6b99a;
+  --color-ring: #dedad2;
 }
 [data-slot="dialog-content"].app-dialog,
 .chat-dock,

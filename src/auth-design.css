@@ -238,7 +238,7 @@
 }
 .auth-layout .account-form input:not([type="checkbox"]):focus {
   background: #26211d;
-  border-color: #ba9677;
+  border-color: #9c9992;
 }
 .account-password {
   position: relative;
@@ -264,7 +264,7 @@
   color: #f2dbc7;
 }
 .account-password-toggle:focus-visible {
-  outline: 2px solid #e8bd9d;
+  outline: 2px solid #dedad2;
   outline-offset: -3px;
 }
 .auth-layout .account-form .online-primary {

@@ -126,6 +126,7 @@ export function RoomWaiting({
               >
                 <ProfileAvatar
                   profile={{
+                    photo: member.photo,
                     avatar: member.avatar ?? 0,
                     color: member.color ?? 0,
                   }}

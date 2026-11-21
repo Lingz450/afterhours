@@ -52,7 +52,7 @@
   margin-bottom: 7px;
 }
 .chat-panel .chat-message:focus {
-  outline: 1px solid #e6b99a;
+  outline: 1px solid #dedad2;
   outline-offset: 4px;
   border-radius: 10px;
 }
