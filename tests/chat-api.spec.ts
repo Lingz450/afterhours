@@ -15,7 +15,9 @@ test("room replies, real mentions, and a resumable 5 MB voice note preserve priv
     users.length < 2,
     "Private development account fixtures are not configured",
   );
-  test.setTimeout(120000);
+  // The 5 MB round-trip uses many serialized requests against the remote
+  // development database; allow for network variance without retrying writes.
+  test.setTimeout(240000);
   const contexts = await Promise.all(
     [0, 1].map(() => browser.newContext({ baseURL: base })),
   );

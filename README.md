@@ -51,6 +51,16 @@ PostgreSQL stores rooms. Active tabs poll about every 1.4 seconds; background ta
 
 **What happens afterhours stays afterhours.** Keep the stories in the room. Ask before sharing. This is a house rule: screenshots are not technically blocked and messages are not end-to-end encrypted.
 
+## Three more ways to play
+
+- **Two Truths and a Lie:** take turns writing two true statements and one lie. Mark the lie privately; the server shuffles the statements. Only the other player guesses, and the answer stays secret until the guess or pass. Writing can be passed too.
+- **How Well Do You Know Me?:** the active player chooses an answer about themselves while the other player guesses it. Both choices lock independently and reveal together, with the active person alternating each round.
+- **We Belong Together:** both players choose privately. Reveal what matches, then answer a guided follow-up by writing, chat, or voice. Written reflections remain private until both people share or pass. Matches carry no relationship verdict or scientific compatibility score.
+
+The latter two games have 96 original questions across Chill, Bold, and After dark. Go deeper adds an optional follow-up. Used question IDs persist for both accounts in `played_connection_cards`; a depleted individual deck ends explicitly and mixed play moves to another game. Existing 3,020-card catalogue and history remain intact. Two Truths uses players' own statements with optional theme hints.
+
+New clients create seven-game mixes. A stored roster preserves older four-game rooms and old-client requests; old pending nudges retain their original edition. Older open tabs receive a reload message before entering a new-format game; classic rooms continue normally. All three games are available in room setup, private invitations, and nudges. They require exactly two verified adult-confirmed accounts.
+
 ## Design and infrastructure
 
 The editorial landing uses ink, ivory, copper, and locally bundled Manrope and DM Sans. Accent words use upright Manrope with colour and weight for emphasis. Original patterned cards have soft tilt and paper depth. The header uses React Bits Magnet, a Motion underline, and a Radix menu. Eight React Bits components are vendored with licences; six came from the requested micro-interaction catalogue.
@@ -59,7 +69,7 @@ Account screens cover sign-in, signup, email verification, password recovery, an
 
 Verification and password recovery use React Bits Code Slots, adapted for six digits, native one-time-code autofill, whole-code paste, keyboard editing, and the copper palette. Success waits for the auth response; rejected codes drain for retry. Online setup pairs illustrated deck selection with compact mood and round controls. The invitation screen brings the private link, genuine member roster, and readiness into one responsive layout. Empty seats are labeled placeholders, never invented players.
 
-Neon project `Afterhours` (`flat-surf-43828380`) is in AWS Frankfurt. Development uses `br-polished-resonance-b9xf2blz`; production uses `br-empty-leaf-b90n9e7k`. Unrelated projects and original main are unchanged. Migrations 001–009 are applied to both branches. Migration connections are administrative; deployed requests use a restricted runtime role.
+Neon project `Afterhours` (`flat-surf-43828380`) is in AWS Frankfurt. Development uses `br-polished-resonance-b9xf2blz`; production uses `br-empty-leaf-b90n9e7k`. Unrelated projects and original main are unchanged. Migrations 001–011 are applied to both branches. Migration connections are administrative; deployed requests use a restricted runtime role.
 
 The official Neon Auth proxy issues HttpOnly cookies through Express. Account APIs validate signed JWTs and stored verification/ban status. [ONLINE-SETUP.md](ONLINE-SETUP.md) covers configuration, runtime grants, fixtures, and production verification. Production variables are server-only except for the public Auth URL. The private GitHub repository is connected to Vercel with `main` as the production branch; the authenticated CLI remains available for controlled releases and recovery.
 

@@ -25,7 +25,7 @@ import type {
 import "../discovery.css";
 
 const gameName = (mode: Mode) =>
-  games.find((game) => game.id === mode)?.name ?? "Mix all four";
+  games.find((game) => game.id === mode)?.name ?? "Mix it up";
 const moodName = (heat: Heat) =>
   heat === "afterdark" ? "After dark" : heat === "bold" ? "Bold" : "Chill";
 function NudgeDetails({ config }: { config: NudgeConfig }) {
@@ -65,6 +65,7 @@ export function FindPlayers({
   const [notice, setNotice] = useState("");
   const [config, setConfig] = useState<NudgeConfig>({
     mode: "mix",
+    edition: 2,
     heat: "chill",
     rounds: 8,
     deep: false,
@@ -369,7 +370,7 @@ export function FindPlayers({
                     label="Game"
                     value={config.mode}
                     options={[
-                      { value: "mix", label: "Mix all four" },
+                      { value: "mix", label: "Mix all seven" },
                       ...games.map((game) => ({
                         value: game.id,
                         label: game.name,

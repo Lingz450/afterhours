@@ -1,5 +1,12 @@
 import { validProfilePhoto } from "./profile-photo.mjs";
 import { randomUUID, createHash } from "node:crypto";
+import {
+  connectionGames,
+  connectionProjection,
+  drawConnection,
+  composeLie,
+  reflectionAnswer,
+} from "./connection-games.mjs";
 import { createAccountRoom } from "./create-account-room.mjs";
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
 import {
@@ -39,6 +46,8 @@ const validProfile = (p) =>
   validProfilePhoto(p.photo);
 
 export function projectChoices(room, members, answers, you) {
+  if (connectionGames.includes(room.current_game))
+    return connectionProjection(room, members, answers, you);
   const expected =
     room.current_game === "truth"
       ? [members[room.turn_index % members.length]?.id]
@@ -69,6 +78,14 @@ export function validateOnlineAnswer(game, value, members) {
   if (game === "never" && ["have", "never"].includes(value?.value))
     return { type: "choice", value: value.value };
   if (game === "rather" && [0, 1].includes(value?.value))
+    return { type: "choice", value: value.value };
+  if (
+    ["lies", "knowme", "together"].includes(game) &&
+    value?.type === "choice" &&
+    Number.isInteger(value.value) &&
+    value.value >= 0 &&
+    value.value < (game === "lies" ? 3 : 4)
+  )
     return { type: "choice", value: value.value };
   if (game === "likely" && members.some((m) => m.id === value?.value))
     return { type: "choice", value: value.value };
@@ -127,21 +144,27 @@ async function draw(c, room, members, kind) {
 }
 async function beginRound(c, room, members) {
   room.current_card = null;
-  const available = ["truth", "never", "likely", "rather"];
-  room.current_game =
-    room.mode === "mix"
-      ? available[(room.round_number - 1) % available.length]
-      : room.mode;
-  if (room.current_game === "truth") return;
-  if (!(await draw(c, room, members, room.current_game))) {
-    room.status = "finished";
-    room.exhausted = true;
+  room.round_secret = null;
+  const available = room.game_roster ?? ["truth", "never", "likely", "rather"];
+  const attempts = room.mode === "mix" ? available.length : 1;
+  for (let offset = 0; offset < attempts; offset++) {
+    room.current_game =
+      room.mode === "mix"
+        ? available[(room.round_number - 1 + offset) % available.length]
+        : room.mode;
+    if (room.current_game === "truth") return;
+    const drawn = connectionGames.includes(room.current_game)
+      ? await drawConnection(c, room, members)
+      : await draw(c, room, members, room.current_game);
+    if (drawn) return;
   }
+  room.status = "finished";
+  room.exhausted = true;
 }
 async function saveRoom(c, r) {
   await c.query(
     `UPDATE afterhours.online_rooms SET status=$2,round_number=$3,turn_index=$4,current_game=$5,
-    current_card=$6,used_cards=$7,exhausted=$8,touched_at=now() WHERE id=$1`,
+    current_card=$6,used_cards=$7,exhausted=$8,round_secret=$9,touched_at=now() WHERE id=$1`,
     [
       r.id,
       r.status,
@@ -151,6 +174,7 @@ async function saveRoom(c, r) {
       r.current_card,
       r.used_cards,
       r.exhausted,
+      r.round_secret ?? null,
     ],
   );
 }
@@ -158,7 +182,7 @@ async function snapshot(c, room, you) {
   const members = await membersFor(c, room.id);
   const answers = (
     await c.query(
-      "SELECT profile_id,answer FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
+      "SELECT profile_id,answer,reflection FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
       [room.id, room.round_number],
     )
   ).rows;
@@ -188,11 +212,19 @@ async function snapshot(c, room, you) {
           ? "closed"
           : room.status === "finished"
             ? "finished"
-            : !room.current_card
-              ? "choose"
-              : result.complete
-                ? "reveal"
-                : "answer",
+            : room.current_game === "lies" &&
+                !room.current_card?.options &&
+                !room.current_card?.skipped
+              ? "compose"
+              : room.current_game === "together" &&
+                  result.choicesComplete &&
+                  !result.complete
+                ? "reflect"
+                : !room.current_card
+                  ? "choose"
+                  : result.complete
+                    ? "reveal"
+                    : "answer",
     turnId: members[room.turn_index % members.length]?.id ?? null,
     prompt: room.current_card,
     exhausted: room.exhausted,
@@ -351,6 +383,15 @@ export function attachOnlineApi(
       }
       if (!membership?.active)
         throw fail("You are not a member of this room.", 403);
+      if (
+        (connectionGames.includes(room.mode) ||
+          (room.mode === "mix" &&
+            room.game_roster?.some((game) =>
+              connectionGames.includes(game),
+            ))) &&
+        req.headers["x-afterhours-edition"] !== "2"
+      )
+        throw fail("Reload Afterhours to play this newer game.", 409);
       await c.query(
         "UPDATE afterhours.online_members SET seen_at=now() WHERE room_id=$1 AND profile_id=$2",
         [room.id, me.id],
@@ -390,6 +431,47 @@ export function attachOnlineApi(
         if (!(await draw(c, room, members, input.kind)))
           throw fail("That deck is all told. Try the other choice.");
         await saveRoom(c, room);
+      } else if (b.action === "compose") {
+        if (
+          room.status !== "playing" ||
+          room.current_game !== "lies" ||
+          input.round !== room.round_number
+        )
+          throw fail("This round has changed.", 409);
+        if (members[room.turn_index % members.length]?.id !== me.id)
+          throw fail("It is your friend's turn to write.", 403);
+        composeLie(room, input);
+        await saveRoom(c, room);
+      } else if (b.action === "reflect") {
+        if (
+          room.status !== "playing" ||
+          room.current_game !== "together" ||
+          input.round !== room.round_number
+        )
+          throw fail("This round has changed.", 409);
+        const answers = (
+          await c.query(
+            "SELECT profile_id,answer,reflection FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
+            [room.id, room.round_number],
+          )
+        ).rows;
+        const projection = projectChoices(room, members, answers, me.id);
+        if (!projection.choicesComplete || projection.outcome?.passed)
+          throw fail("Choose together before sharing a reflection.", 409);
+        const reflection = reflectionAnswer(input.answer);
+        const previous = answers.find(
+          (a) => a.profile_id === me.id,
+        )?.reflection;
+        if (
+          previous &&
+          (previous.type !== reflection.type ||
+            previous.text !== reflection.text)
+        )
+          throw fail("Your reflection is already shared.", 409);
+        await c.query(
+          "UPDATE afterhours.online_answers SET reflection=$4 WHERE room_id=$1 AND round_number=$2 AND profile_id=$3 AND reflection IS NULL",
+          [room.id, room.round_number, me.id, reflection],
+        );
       } else if (b.action === "answer") {
         if (
           room.status !== "playing" ||
@@ -402,6 +484,16 @@ export function attachOnlineApi(
           members[room.turn_index % members.length]?.id !== me.id
         )
           throw fail("It is your friend’s turn to answer.", 403);
+        if (
+          room.current_game === "lies" &&
+          (!room.current_card.options || room.current_card.skipped)
+        )
+          throw fail("Wait for the three statements.", 409);
+        if (
+          room.current_game === "lies" &&
+          members[room.turn_index % members.length]?.id === me.id
+        )
+          throw fail("Your friend gets to guess this time.", 403);
         const answer = validateOnlineAnswer(
           room.current_game,
           input.answer,
@@ -430,7 +522,7 @@ export function attachOnlineApi(
           throw fail("This card has already changed.", 409);
         const answers = (
           await c.query(
-            "SELECT profile_id,answer FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
+            "SELECT profile_id,answer,reflection FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
             [room.id, room.round_number],
           )
         ).rows;

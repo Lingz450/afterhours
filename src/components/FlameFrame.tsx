@@ -3,6 +3,9 @@ import type { GameId } from "../data/prompts";
 import "../flames.css";
 
 const palettes = {
+  lies: ["#d9a65d", "#fce2af"],
+  knowme: ["#7db9cc", "#c5ece8"],
+  together: ["#c48c83", "#f2d4b0"],
   truth: ["#ff804b", "#ffdc97"],
   never: ["#b287ff", "#e7c8ff"],
   likely: ["#bcf56c", "#f5ffc2"],
@@ -109,24 +112,29 @@ export function FlameFrame({ game = "truth" }: { game?: GameId }) {
           fill={primary}
         />
       </svg>
-      {wisps[game].map((d, i) => (
-        <svg
-          key={d}
-          className={`flame-side flame-side-${i}`}
-          viewBox={
-            ["0 220 48 110", "252 30 48 140", "50 355 130 50", "105 0 145 50"][
-              i
-            ]
-          }
-          fill="none"
-          focusable="false"
-        >
-          <g className={`flame-wisp flame-wisp-${i}`}>
-            <path className="flame-wisp-glow" d={d} stroke={primary} />
-            <path d={d} stroke={secondary} strokeWidth="1.15" />
-          </g>
-        </svg>
-      ))}
+      {wisps[game in wisps ? (game as keyof typeof wisps) : "rather"].map(
+        (d, i) => (
+          <svg
+            key={d}
+            className={`flame-side flame-side-${i}`}
+            viewBox={
+              [
+                "0 220 48 110",
+                "252 30 48 140",
+                "50 355 130 50",
+                "105 0 145 50",
+              ][i]
+            }
+            fill="none"
+            focusable="false"
+          >
+            <g className={`flame-wisp flame-wisp-${i}`}>
+              <path className="flame-wisp-glow" d={d} stroke={primary} />
+              <path d={d} stroke={secondary} strokeWidth="1.15" />
+            </g>
+          </svg>
+        ),
+      )}
     </span>
   );
 }

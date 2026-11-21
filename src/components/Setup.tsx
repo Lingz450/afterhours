@@ -154,7 +154,7 @@ export function Setup({
             value={config.mode}
             onChange={(v) => update({ mode: v as Mode })}
             options={[
-              { value: "mix", label: "Mix it up", tag: "ALL FOUR" },
+              { value: "mix", label: "Mix it up", tag: "ALL SEVEN" },
               ...games.map((g) => ({ value: g.id, label: g.name })),
             ]}
             ariaLabel="Tonight’s game"

@@ -35,6 +35,29 @@ export function DeckInsignia({ game }: { game: GameId }) {
         </linearGradient>
       </defs>
       <g stroke={`url(#${id})`} strokeWidth="1.3">
+        {["lies", "knowme", "together"].includes(game) &&
+          Array.from({ length: 9 }, (_, i) =>
+            game === "lies" ? (
+              <path
+                key={i}
+                d={`M90 ${22 + i * 4} L${156 - i * 4} ${146 - i * 3} H${24 + i * 4} Z`}
+              />
+            ) : game === "knowme" ? (
+              <ellipse
+                key={i}
+                cx="90"
+                cy="90"
+                rx={65 - i * 5}
+                ry={35 - i * 2}
+                transform={`rotate(${i * 20} 90 90)`}
+              />
+            ) : (
+              <path
+                key={i}
+                d={`M90 ${143 - i * 6} C${5 + i * 6} ${90 - i * 3} ${25 + i * 4} ${20 + i * 4} 90 ${65 + i * 2} C${155 - i * 4} ${20 + i * 4} ${175 - i * 6} ${90 - i * 3} 90 ${143 - i * 6} Z`}
+              />
+            ),
+          )}
         {game === "truth" &&
           Array.from({ length: 13 }, (_, i) => (
             <ellipse
@@ -82,6 +105,27 @@ export function DeckInsignia({ game }: { game: GameId }) {
 }
 
 const titles: Record<GameId, React.ReactNode> = {
+  lies: (
+    <>
+      Two truths.
+      <br />
+      <em>One lie.</em>
+    </>
+  ),
+  knowme: (
+    <>
+      Know me
+      <br />
+      <em>that well?</em>
+    </>
+  ),
+  together: (
+    <>
+      We belong
+      <br />
+      <em>together.</em>
+    </>
+  ),
   truth: (
     <>
       Truth

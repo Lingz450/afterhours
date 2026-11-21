@@ -43,7 +43,7 @@ export function RoomSetup({
     try {
       const data = await onlineRequest("/api/online/room", {
         action: "create",
-        input: { mode, heat, rounds, deep },
+        input: { mode, heat, rounds, deep, edition: 2 },
       });
       onCreated(data.room, data.invite);
     } catch (error) {
@@ -100,7 +100,7 @@ export function RoomSetup({
               <Shuffle size={21} />
             </span>
             <span>
-              <strong>Mix all four</strong>
+              <strong>Mix all seven</strong>
               <small>A different kind of trouble every round.</small>
             </span>
             <span className="studio-selection" aria-hidden="true">
@@ -141,7 +141,7 @@ export function RoomSetup({
               <strong>{selected?.name ?? "A little of everything."}</strong>
               <span>
                 {selected?.description ??
-                  "Four games, one table. We’ll switch the deck each round."}
+                  "Seven games, one table. We’ll switch the deck each round."}
               </span>
             </p>
           </div>
@@ -205,7 +205,7 @@ export function RoomSetup({
             </div>
           </fieldset>
           <div className="studio-plan">
-            <span>{selected?.name ?? "All four decks"}</span>
+            <span>{selected?.name ?? "All seven games"}</span>
             <span>
               {rounds} rounds ·{" "}
               {heat === "afterdark"

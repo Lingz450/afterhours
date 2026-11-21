@@ -24,7 +24,11 @@ test.setTimeout(180000);
 async function post(i: number, body: unknown, status = 200) {
   const response = await contexts[i].post("/api/online/discovery", {
     data: body,
-    headers: { Authorization: `Bearer ${tokens[i]}`, Origin: base },
+    headers: {
+      Authorization: `Bearer ${tokens[i]}`,
+      Origin: base,
+      "X-Afterhours-Edition": "2",
+    },
   });
   expect(response.status()).toBe(status);
   return response.json();
@@ -51,7 +55,11 @@ async function players(i: number, online = false) {
 async function room(i: number, body: unknown, status = 200) {
   const response = await contexts[i].post("/api/online/room", {
     data: body,
-    headers: { Authorization: `Bearer ${tokens[i]}`, Origin: base },
+    headers: {
+      Authorization: `Bearer ${tokens[i]}`,
+      Origin: base,
+      "X-Afterhours-Edition": "2",
+    },
   });
   expect(response.status()).toBe(status);
   return response.json();
@@ -255,7 +263,17 @@ test("discovery is automatic, lists real offline profiles without emails, and ke
 
 test("simultaneous accepts create one private two-account table and never expose its invite", async () => {
   await visible();
-  const nudge = await post(0, { action: "nudge", playerId: ids[1], config });
+  const nudge = await post(0, {
+    action: "nudge",
+    playerId: ids[1],
+    config: { ...config, mode: "together", edition: 2 },
+  });
+  const oldClient = await contexts[1].post("/api/online/discovery", {
+    data: { action: "accept", requestId: nudge.requestId },
+    headers: { Authorization: `Bearer ${tokens[1]}`, Origin: base },
+  });
+  expect(oldClient.status()).toBe(409);
+  expect((await oldClient.json()).error).toContain("Reload Afterhours");
   const accepted = await Promise.all([
     post(1, { action: "accept", requestId: nudge.requestId }),
     post(1, { action: "accept", requestId: nudge.requestId }),
@@ -288,6 +306,7 @@ test("simultaneous accepts create one private two-account table and never expose
   const joined = await room(1, { roomId, action: "join" });
   expect(joined.room.members).toHaveLength(2);
   expect(joined.room.heat).toBe("chill");
+  expect(joined.room.mode).toBe("together");
   await room(1, { roomId, action: "start" }, 403);
   await room(0, { roomId, action: "start" });
   await post(0, { action: "nudge", playerId: ids[2], config }, 409);

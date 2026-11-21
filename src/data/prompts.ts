@@ -1,4 +1,6 @@
-export type GameId = "truth" | "never" | "likely" | "rather";
+export type ClassicGameId = "truth" | "never" | "likely" | "rather";
+export type ConnectionGameId = "lies" | "knowme" | "together";
+export type GameId = ClassicGameId | ConnectionGameId;
 export type Mode = GameId | "mix";
 export type Heat = "chill" | "bold" | "afterdark";
 export type Kind = "truth" | "dare" | "never" | "likely" | "rather";
@@ -68,6 +70,43 @@ export const games = [
     min: 2,
     tag: "PICK A SIDE",
     group: "all",
+  },
+  {
+    id: "lies" as const,
+    name: "Two Truths and a Lie",
+    short: "Two truths.\nOne lie.",
+    tagline: "Three stories. One doesn't add up.",
+    description: "Write two true things and one lie. See if they can spot it.",
+    color: "#e9bb79",
+    players: "2",
+    min: 2,
+    tag: "CALL MY BLUFF",
+    group: "all",
+  },
+  {
+    id: "knowme" as const,
+    name: "How Well Do You Know Me?",
+    short: "Know me\nthat well?",
+    tagline: "Think you know my answer?",
+    description: "One of you answers. The other guesses. Reveal together.",
+    color: "#91c9d1",
+    players: "2",
+    min: 2,
+    tag: "READ MY MIND",
+    group: "all",
+  },
+  {
+    id: "together" as const,
+    name: "We Belong Together",
+    short: "We belong\ntogether.",
+    tagline: "Find your rhythm. Talk it through.",
+    description:
+      "Choose privately, reveal your matches, then go a little deeper.",
+    color: "#d8ac9d",
+    players: "2",
+    min: 2,
+    tag: "OUR KIND OF CONNECTION",
+    group: "two",
   },
 ];
 

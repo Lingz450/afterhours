@@ -288,7 +288,7 @@ export function Lobby({
               transition={{ duration: 1, delay: 0.2, ease: soft }}
             >
               <p>
-                Four party games for grown-ups.
+                Seven party games for grown-ups.
                 <br />
                 See where the conversation goes.
               </p>
@@ -337,7 +337,7 @@ export function Lobby({
           </div>
           <div>
             <p>
-              Four familiar games.
+              Seven ways to play.
               <br />A few unfamiliar sides of your friends.
             </p>
             <button className="landing-text-button" onClick={onHelp}>
@@ -416,7 +416,7 @@ export function Lobby({
             Can’t pick? <b>Let the night decide.</b>
           </span>
           <span>
-            Shuffle all four
+            Shuffle all seven
             <ArrowUpRight size={19} />
           </span>
         </button>

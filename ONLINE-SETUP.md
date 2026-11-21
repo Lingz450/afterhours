@@ -44,7 +44,7 @@ Rooms now require exactly two joined accounts to start and reject a third active
 
 After the Code Slots and room-screen update, all 41 local tests passed with the private fixtures enabled. This includes rejecting invented player data and the retired guest endpoint, authenticated profile persistence, two-browser answers, text, voice playback, account/settings layouts at phone and tablet sizes, and isolated verification/recovery UI flows with mocked auth responses.
 
-Development and production migrations 001–009 are applied, and the production runtime role's Auth grants were checked without reading user data. The prior 37-test suite passed with private account fixtures enabled before the nickname flow was retired. Current tests replace those historical shared-phone UI flows with account-only entry and legacy-route rejection checks. Private integrations cover signed-in browsers sharing choices, reconnecting, exchanging text, playing recorded voice, and persisting profile edits. A separate API exercise covered all four games, invalid JWTs/invites, non-host controls, hidden picks, no-repeat draws, stale rounds, private voice, and closed-room denial.
+Development and production migrations 001–011 are applied, and the production runtime role's Auth grants were checked without reading user data. The prior 37-test suite passed with private account fixtures enabled before the nickname flow was retired. Current tests replace those historical shared-phone UI flows with account-only entry and legacy-route rejection checks. Private integrations cover signed-in browsers sharing choices, reconnecting, exchanging text, playing recorded voice, and persisting profile edits. A separate API exercise covered all four games, invalid JWTs/invites, non-host controls, hidden picks, no-repeat draws, stale rounds, private voice, and closed-room denial.
 
 Sign-in, setup, and waiting screens were audited at 320, 390, 768 and 1440px with no JavaScript errors, horizontal overflow, or serious/critical axe WCAG A/AA findings. The account UI tests additionally exercise signup validation, password visibility, keyboard mode switching, recovery navigation, and reduced-motion flame behavior. Browser audio tests use a fake microphone. Physical phones and real inbox delivery remain unverified.
 
@@ -76,6 +76,11 @@ Vercel Web Analytics is enabled on the existing Hobby project. The production fr
 
 To check traffic, open https://vercel.com/jesselingard990-2736s-projects/afterhours/analytics, choose Production, and choose a date range. Visitors is a browser-based estimate and Page Views includes repeat views. Collection begins with this release; past untracked visits are unavailable. No paid upgrade or custom-event feature was enabled.
 
+### Three new connection games — 21 November 2026
+
+Migration 011 extends the online-room and nudge mode constraints, adds a server-only round secret, private reflection storage, per-room game rosters, request editions, and `played_connection_cards` with RLS/runtime grants. Apply it before the new runtime. No seed or history reset is needed. Room snapshots never return the round secret or composition fingerprint. The lie index is returned only after the other player guesses/passes. Written reflections are returned only to their author until both people have shared or passed.
+
+Existing rooms and old clients retain four-game mixes. New setup and nudge clients use edition 2 and a seven-game roster. Online requests advertise X-Afterhours-Edition: 2; older tabs are asked to reload before accepting a new-format nudge or entering a new game, while classic rooms remain accessible. A mix skips depleted new question decks. The historical nickname/local-game engine remains retired; all new mechanics use authenticated server-owned rooms. Tests use only reserved development accounts and restore new-game history afterwards.
 
 ### Profile photos
 

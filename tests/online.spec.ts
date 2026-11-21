@@ -230,7 +230,7 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
   browser,
 }) => {
   test.skip(users.length < 2, "Private account fixtures not configured");
-  test.setTimeout(150000);
+  test.setTimeout(240000);
   const a = await browser.newContext({
     baseURL: base,
     viewport: { width: 1440, height: 1000 },
@@ -267,7 +267,15 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
     await host
       .getByRole("button", { name: "Start together", exact: true })
       .click();
-    await expect(guest.locator(".online-choice-buttons button")).toHaveCount(2);
+    // A click dispatches the start request; wait for its actual UI result before
+    // asserting the second browser's next poll against the remote development DB.
+    await expect(host.locator(".online-choice-buttons button")).toHaveCount(2, {
+      timeout: 20000,
+    });
+    await expect(guest.locator(".online-choice-buttons button")).toHaveCount(
+      2,
+      { timeout: 20000 },
+    );
     const choice = await host
       .locator(".online-choice-buttons button")
       .first()
