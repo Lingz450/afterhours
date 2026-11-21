@@ -6,6 +6,7 @@ const palettes = {
   lies: ["#d9a65d", "#fce2af"],
   knowme: ["#7db9cc", "#c5ece8"],
   together: ["#c48c83", "#f2d4b0"],
+  bothsides: ["#86b883", "#dcefc9"],
   truth: ["#ff804b", "#ffdc97"],
   never: ["#b287ff", "#e7c8ff"],
   likely: ["#bcf56c", "#f5ffc2"],

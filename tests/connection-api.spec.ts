@@ -24,6 +24,7 @@ async function call(i: number, body: unknown, status = 200) {
       Origin: base,
       Authorization: `Bearer ${tokens[i]}`,
       "X-Afterhours-Edition": "2",
+      "X-Afterhours-Games": "bothsides",
     },
   });
   expect(response.status()).toBe(status);

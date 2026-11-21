@@ -66,6 +66,9 @@ export async function onlineRequest(
       headers: {
         Authorization: `Bearer ${token}`,
         "X-Afterhours-Edition": "2",
+        // Tells the server this tab can render Both Sides. Older tabs omit it
+        // and are asked to reload before entering rooms that include the game.
+        "X-Afterhours-Games": "bothsides",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

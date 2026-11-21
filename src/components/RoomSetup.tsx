@@ -100,7 +100,7 @@ export function RoomSetup({
               <Shuffle size={21} />
             </span>
             <span>
-              <strong>Mix all seven</strong>
+              <strong>Mix all eight</strong>
               <small>A different kind of trouble every round.</small>
             </span>
             <span className="studio-selection" aria-hidden="true">
@@ -141,7 +141,7 @@ export function RoomSetup({
               <strong>{selected?.name ?? "A little of everything."}</strong>
               <span>
                 {selected?.description ??
-                  "Seven games, one table. We’ll switch the deck each round."}
+                  "Eight games, one table. We’ll switch the deck each round."}
               </span>
             </p>
           </div>
@@ -205,7 +205,7 @@ export function RoomSetup({
             </div>
           </fieldset>
           <div className="studio-plan">
-            <span>{selected?.name ?? "All seven games"}</span>
+            <span>{selected?.name ?? "All eight games"}</span>
             <span>
               {rounds} rounds ·{" "}
               {heat === "afterdark"
