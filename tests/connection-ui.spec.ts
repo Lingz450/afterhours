@@ -160,6 +160,30 @@ for (const width of [320, 390, 768, 1440])
         ],
       },
     });
+    const contrast = await page
+      .locator(".connection-round .online-prompt")
+      .evaluate((card) => {
+        const luminance = (value: string) => {
+          const rgb = value
+            .match(/[\d.]+/g)!
+            .slice(0, 3)
+            .map(Number)
+            .map((v) => v / 255)
+            .map((v) =>
+              v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+            );
+          return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+        };
+        const background = luminance(getComputedStyle(card).backgroundColor);
+        const foreground = luminance(
+          getComputedStyle(card.querySelector("p")!).color,
+        );
+        return (
+          (Math.max(background, foreground) + 0.05) /
+          (Math.min(background, foreground) + 0.05)
+        );
+      });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
     const audit = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa"])
       .analyze();

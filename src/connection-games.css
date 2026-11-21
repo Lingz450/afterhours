@@ -45,9 +45,25 @@
 }
 .connection-round .online-prompt > p {
   margin: 18px 0 0;
-  color: #c5b7aa;
+  color: inherit;
   font-size: 14px;
   line-height: 1.7;
+}
+body .connection-round .online-prompt-lies {
+  background: #ead4ac;
+  color: #3c3020;
+}
+body .connection-round .online-prompt-knowme {
+  background: #b6d8d9;
+  color: #203d46;
+}
+body .connection-round .online-prompt-together {
+  background: #e1bcb1;
+  color: #4b302d;
+}
+body .connection-round .online-prompt > span,
+body .connection-round .online-prompt > p {
+  color: inherit;
 }
 .connection-compose,
 .connection-options,
