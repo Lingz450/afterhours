@@ -61,6 +61,14 @@ The latter two games have 96 original questions across Chill, Bold, and After da
 
 New clients create seven-game mixes. A stored roster preserves older four-game rooms and old-client requests; old pending nudges retain their original edition. Older open tabs receive a reload message before entering a new-format game; classic rooms continue normally. All three games are available in room setup, private invitations, and nudges. They require exactly two verified adult-confirmed accounts.
 
+## Both Sides (game 8)
+
+- **Both Sides:** each player answers one four-option card twice, privately: once for themselves, once for their partner. The reveal shows each person's view of themselves beside their partner's view of them, then a follow-up to talk about. Matches are conversation starters, not scores or verdicts. Either player can pass; a pass reveals nothing.
+- **Catalogue:** 600 original cards (220 Chill, 200 Bold, 180 After dark) with stable `bothsides-<heat>-<nnn>` IDs in `server/both-sides-cards.mjs`. Played IDs share `played_connection_cards`, so an account never sees a card twice. Source question lists from TikTok were studied for format only; no wording was copied.
+- **Card format:** a stem with `{who}` ("you" or the partner's name, only ever as the object of a verb or preposition) and `{whose}`/`{Whose}`, four pronoun-free options, and a follow-up. The same card reads naturally about either player. `tests/both-sides-rules.spec.ts` enforces this for every card.
+- **Privacy:** each answer is stored as one `self:other` string and is never sent to the partner before both have answered or someone passes.
+- **Rollout:** apply migration `012_both_sides.sql` before deploying. New clients send `X-Afterhours-Games: bothsides`; older open tabs get the existing "Reload Afterhours" message before entering a room that includes the game. Rooms created earlier keep their stored seven-game roster.
+
 ## Design and infrastructure
 
 The editorial landing uses ink, ivory, copper, and locally bundled Manrope and DM Sans. Accent words use upright Manrope with colour and weight for emphasis. Original patterned cards have soft tilt and paper depth. The header uses React Bits Magnet, a Motion underline, and a Radix menu. Eight React Bits components are vendored with licences; six came from the requested micro-interaction catalogue.

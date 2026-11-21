@@ -1,6 +1,9 @@
 import { validProfilePhoto } from "./profile-photo.mjs";
 import { randomUUID, createHash } from "node:crypto";
 import {
+  bothSidesValue,
+  clientKnowsBothSides,
+  hasBothSides,
   connectionGames,
   connectionProjection,
   drawConnection,
@@ -78,6 +81,12 @@ export function validateOnlineAnswer(game, value, members) {
   if (game === "never" && ["have", "never"].includes(value?.value))
     return { type: "choice", value: value.value };
   if (game === "rather" && [0, 1].includes(value?.value))
+    return { type: "choice", value: value.value };
+  if (
+    game === "bothsides" &&
+    value?.type === "choice" &&
+    bothSidesValue(value.value)
+  )
     return { type: "choice", value: value.value };
   if (
     ["lies", "knowme", "together"].includes(game) &&
@@ -391,6 +400,8 @@ export function attachOnlineApi(
             ))) &&
         req.headers["x-afterhours-edition"] !== "2"
       )
+        throw fail("Reload Afterhours to play this newer game.", 409);
+      if (hasBothSides(room) && !clientKnowsBothSides(req.headers))
         throw fail("Reload Afterhours to play this newer game.", 409);
       await c.query(
         "UPDATE afterhours.online_members SET seen_at=now() WHERE room_id=$1 AND profile_id=$2",

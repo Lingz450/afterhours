@@ -1,5 +1,5 @@
 export type ClassicGameId = "truth" | "never" | "likely" | "rather";
-export type ConnectionGameId = "lies" | "knowme" | "together";
+export type ConnectionGameId = "lies" | "knowme" | "together" | "bothsides";
 export type GameId = ClassicGameId | ConnectionGameId;
 export type Mode = GameId | "mix";
 export type Heat = "chill" | "bold" | "afterdark";
@@ -106,6 +106,19 @@ export const games = [
     players: "2",
     min: 2,
     tag: "OUR KIND OF CONNECTION",
+    group: "two",
+  },
+  {
+    id: "bothsides" as const,
+    name: "Both Sides",
+    short: "Both\nsides.",
+    tagline: "See how you see each other.",
+    description:
+      "Answer for yourself, then for your partner. Reveal where your views line up.",
+    color: "#a7c8a0",
+    players: "2",
+    min: 2,
+    tag: "THE VIEW FROM HERE",
     group: "two",
   },
 ];

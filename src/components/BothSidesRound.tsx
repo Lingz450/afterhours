@@ -1,0 +1,269 @@
+import { useState } from "react";
+import { ArrowRight, Check, LockKeyhole } from "lucide-react";
+import { motion } from "motion/react";
+import { games } from "../data/prompts";
+import { fillStem, parseBothSides } from "../lib/both-sides";
+import { FlameFrame } from "./FlameFrame";
+import { ProfileAvatar } from "./ProfileSettings";
+import type { OnlineState } from "../lib/use-online-room";
+import "../connection-games.css";
+
+const letter = (i: number) => String.fromCharCode(65 + i);
+
+/**
+ * Both Sides: each player answers one card twice (about themselves, then about
+ * their partner). The reveal puts the two views next to each other.
+ */
+export function BothSidesRound({
+  state,
+  action,
+  pending,
+  connected,
+}: {
+  state: OnlineState;
+  action: (name: string, input?: unknown) => Promise<unknown>;
+  pending: boolean;
+  connected: boolean;
+}) {
+  const [step, setStep] = useState<0 | 1>(0);
+  const [self, setSelf] = useState<number | null>(null);
+  const [other, setOther] = useState<number | null>(null);
+  const partner = state.members.find((m) => m.id !== state.you);
+  const partnerName = partner?.name ?? "your partner";
+  const host = state.you === state.hostId;
+  const locked = pending || !connected;
+  const reveal = state.phase === "reveal";
+  const stem = state.prompt?.text ?? "";
+  const options = state.prompt?.options ?? [];
+  const mine = parseBothSides(state.yourAnswer?.value);
+  const views = state.outcome?.views ?? [];
+  const matches = state.outcome?.matches ?? 0;
+  const result = state.outcome?.passed
+    ? "This round was passed."
+    : matches === 2
+      ? "You see each other clearly."
+      : matches === 1
+        ? "One picture matches."
+        : "Two different pictures.";
+  const subjectName = (id: string) =>
+    id === state.you ? "you" : (state.members.find((m) => m.id === id)?.name ?? "them");
+  const lock = () => {
+    if (self === null || other === null) return;
+    void action("answer", {
+      round: state.round,
+      answer: { type: "choice", value: `${self}:${other}` },
+    });
+  };
+  const choose = (i: number) => {
+    if (step === 0) {
+      setSelf(i);
+      setStep(1);
+    } else setOther(i);
+  };
+  const picked = step === 0 ? self : other;
+  const heading = reveal
+    ? "Here is how you each see it."
+    : fillStem(stem, step === 0 ? "you" : partnerName);
+
+  return (
+    <div className="connection-round connection-bothsides">
+      <motion.div
+        className="online-prompt online-prompt-bothsides"
+        initial={{ opacity: 0.85, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <FlameFrame game="bothsides" />
+        <span>{games.find((g) => g.id === "bothsides")?.name}</span>
+        <h1>{heading}</h1>
+        <p>
+          {reveal
+            ? "Same card. Two views each."
+            : mine
+              ? "Your answers are locked in."
+              : step === 0
+                ? "First, answer for yourself."
+                : `Now answer for ${partnerName}.`}
+        </p>
+      </motion.div>
+
+      {!reveal && !state.yourAnswer && (
+        <div className="bs-answer">
+          <ol className="bs-steps" aria-label="Your two answers">
+            <li aria-current={step === 0 ? "step" : undefined}>
+              <span>1</span> About you
+              {self !== null && step === 1 && <Check size={14} />}
+            </li>
+            <li aria-current={step === 1 ? "step" : undefined}>
+              <span>2</span> About {partnerName}
+            </li>
+          </ol>
+          <div
+            className="connection-options"
+            role="group"
+            aria-label={step === 0 ? "Choose for yourself" : `Choose for ${partnerName}`}
+          >
+            {options.map((option, i) => (
+              <button
+                className="connection-option"
+                key={`${step}-${i}`}
+                disabled={locked}
+                aria-pressed={picked === i}
+                onClick={() => choose(i)}
+              >
+                <span className="connection-option-number">{letter(i)}</span>
+                <span>{option}</span>
+                {picked === i && <Check size={18} />}
+              </button>
+            ))}
+          </div>
+          <div className="bs-actions">
+            {step === 1 && (
+              <>
+                <button
+                  className="online-primary"
+                  disabled={locked || other === null}
+                  onClick={lock}
+                >
+                  Lock in both answers <LockKeyhole size={16} />
+                </button>
+                <button
+                  className="account-text-button"
+                  disabled={locked}
+                  onClick={() => setStep(0)}
+                >
+                  Change my first answer
+                </button>
+              </>
+            )}
+            <button
+              className="account-text-button"
+              disabled={locked}
+              onClick={() => void action("answer", { round: state.round, answer: { type: "pass" } })}
+            >
+              Pass this card
+            </button>
+            <p>Answers stay private until you have both locked in.</p>
+          </div>
+        </div>
+      )}
+
+      {!reveal && state.yourAnswer && (
+        <div className="bs-answer">
+          {mine && (
+            <ul className="bs-recap" aria-label="Your locked answers">
+              <li>
+                <span>About you</span>
+                <p>
+                  <b>{letter(mine.self)}</b> {options[mine.self]}
+                </p>
+              </li>
+              <li>
+                <span>About {partnerName}</span>
+                <p>
+                  <b>{letter(mine.other)}</b> {options[mine.other]}
+                </p>
+              </li>
+            </ul>
+          )}
+          <div className="connection-choice-status">
+            <p role="status">
+              <LockKeyhole size={15} />
+              {mine ? "Locked in." : "You passed this card."} Waiting for{" "}
+              {partnerName}.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {reveal && (
+        <section className="connection-result" aria-live="polite">
+          <span className="connection-result-eyebrow">The reveal</span>
+          <h2>{result}</h2>
+          {!state.outcome?.passed && (
+            <div className="bs-panels">
+              {views.map((view) => {
+                const subject = state.members.find((m) => m.id === view.id);
+                const seer = state.members.find((m) => m.id !== view.id);
+                const isMe = view.id === state.you;
+                return (
+                  <article
+                    className={`bs-panel ${view.same ? "is-same" : ""}`}
+                    key={view.id}
+                  >
+                    <header>
+                      <ProfileAvatar
+                        profile={{
+                          avatar: subject?.avatar ?? 0,
+                          color: subject?.color ?? 0,
+                          photo: subject?.photo ?? null,
+                        }}
+                        size={34}
+                      />
+                      <div>
+                        <span>About {isMe ? "you" : subject?.name}</span>
+                        <h3>{fillStem(stem, subjectName(view.id))}</h3>
+                      </div>
+                    </header>
+                    <dl>
+                      <div>
+                        <dt>
+                          {isMe
+                            ? "You said about yourself"
+                            : `${subject?.name} said about themselves`}
+                        </dt>
+                        <dd>
+                          <b>{letter(view.self)}</b> {options[view.self]}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>
+                          {isMe
+                            ? `${seer?.name} sees you as`
+                            : `You see ${subject?.name} as`}
+                        </dt>
+                        <dd>
+                          <b>{letter(view.seen)}</b> {options[view.seen]}
+                        </dd>
+                      </div>
+                    </dl>
+                    <footer>
+                      {view.same ? (
+                        <>
+                          <Check size={15} /> Same view
+                        </>
+                      ) : (
+                        "Different views"
+                      )}
+                    </footer>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+          {!state.outcome?.passed && state.prompt?.followUp && (
+            <div className="connection-conversation">
+              <span>Talk about it</span>
+              <h3>{state.prompt.followUp}</h3>
+              <p>
+                A match is a conversation starter. A difference is a better one.
+              </p>
+            </div>
+          )}
+          {host ? (
+            <button
+              className="online-primary"
+              disabled={locked}
+              onClick={() => void action("next", { round: state.round })}
+            >
+              {state.round === state.rounds ? "Finish the night" : "Next round"}
+              <ArrowRight size={17} />
+            </button>
+          ) : (
+            <p className="online-field-note">The host will start the next round.</p>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

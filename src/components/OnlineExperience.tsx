@@ -22,6 +22,7 @@ import { Logo } from "./Lobby";
 import { ProfileAvatar, ProfileSettings } from "./ProfileSettings";
 import { ChatDock } from "./ChatDock";
 import { ConnectionRound } from "./ConnectionRound";
+import { BothSidesRound } from "./BothSidesRound";
 import { RoomSetup } from "./RoomSetup";
 import { RoomWaiting } from "./RoomWaiting";
 import { TableLoader } from "./TableLoading";
@@ -352,7 +353,15 @@ function OnlineTable({
                   : "Chill"}
             </span>
           </div>
-          {["lies", "knowme", "together"].includes(state.game) ? (
+          {state.game === "bothsides" ? (
+            <BothSidesRound
+              key={`${state.id}-${state.round}`}
+              state={state}
+              action={action}
+              pending={Boolean(pending)}
+              connected={connection.status === "connected"}
+            />
+          ) : ["lies", "knowme", "together"].includes(state.game) ? (
             <ConnectionRound
               key={`${state.id}-${state.round}`}
               state={state}

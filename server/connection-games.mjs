@@ -1,8 +1,26 @@
 import { randomInt, randomUUID, createHash } from "node:crypto";
-import { connectionCards } from "./connection-cards.mjs";
+import { connectionCards as baseCards } from "./connection-cards.mjs";
+import { bothSidesCards } from "./both-sides-cards.mjs";
 import { onlineError as fail } from "./account-auth.mjs";
 
-export const connectionGames = ["lies", "knowme", "together"];
+const connectionCards = [...baseCards, ...bothSidesCards];
+export const connectionGames = ["lies", "knowme", "together", "bothsides"];
+
+// Both Sides: each player answers twice on one card, as "self:other". The
+// first digit is how they see themselves, the second is how they see their
+// partner. The pair is one string so retries compare equal.
+export const bothSidesValue = (value) =>
+  typeof value === "string" && /^[0-3]:[0-3]$/.test(value);
+const bothSidesPair = (answer) => {
+  const [self, other] = String(answer?.value ?? "").split(":");
+  return { self: Number(self), other: Number(other) };
+};
+// Older open tabs know nothing about this game. New clients send this header.
+export const hasBothSides = (room) =>
+  room.mode === "bothsides" ||
+  (room.mode === "mix" && room.game_roster?.includes("bothsides"));
+export const clientKnowsBothSides = (headers) =>
+  headers["x-afterhours-games"] === "bothsides";
 export const allGames = [
   "truth",
   "never",
@@ -53,6 +71,22 @@ export function connectionProjection(room, members, answers, you) {
         ...outcome,
         matched: answers[0]?.answer.value === answers[1]?.answer.value,
       };
+    if (!passed && room.current_game === "bothsides" && members.length === 2) {
+      const pick = (id) =>
+        bothSidesPair(answers.find((a) => a.profile_id === id)?.answer);
+      // For each person: what they said about themselves, and what their
+      // partner said about them.
+      const views = members.map((m, i) => {
+        const self = pick(m.id).self;
+        const seen = pick(members[1 - i].id).other;
+        return { id: m.id, self, seen, same: self === seen };
+      });
+      outcome = {
+        ...outcome,
+        views,
+        matches: views.filter((v) => v.same).length,
+      };
+    }
   }
   return {
     complete,
@@ -139,7 +173,9 @@ export async function drawConnection(c, room, members) {
     followUp:
       card.followUp +
       (room.deep
-        ? " What experience shaped that answer, and what would you like the other person to understand?"
+        ? card.kind === "bothsides"
+          ? " Go deeper: what would you like your partner to understand about how you see yourself?"
+          : " What experience shaped that answer, and what would you like the other person to understand?"
         : ""),
   };
   room.used_cards.push(card.id);

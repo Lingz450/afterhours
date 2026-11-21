@@ -58,6 +58,9 @@ export interface OnlineState {
     correctIndex?: number;
     guessedRight?: boolean;
     matched?: boolean;
+    /** Both Sides: for each player, their own pick and their partner's pick about them. */
+    views?: { id: string; self: number; seen: number; same: boolean }[];
+    matches?: number;
   } | null;
   choicesComplete?: boolean;
   yourReflection?: OnlineAnswer | null;

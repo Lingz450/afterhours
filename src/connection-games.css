@@ -346,3 +346,183 @@ body .connection-round .online-prompt > p {
     font-size: 28px;
   }
 }
+
+/* ---------- Both Sides ---------- */
+.printed-bothsides {
+  background: #b9d1ae;
+  color: #25392a;
+}
+.printed-bothsides .printed-name {
+  font-size: 28px;
+  line-height: 1.13;
+}
+.printed-bothsides .deck-insignia {
+  width: 115px;
+  height: 115px;
+}
+.collection-bothsides .collection-art {
+  background: #1c261e;
+}
+.collection-bothsides .collection-number,
+.collection-bothsides .collection-open {
+  color: #e1cbb9;
+  border-color: #e1cbb944;
+}
+.online-prompt-bothsides {
+  --game-color: #a7c8a0;
+}
+body .connection-round .online-prompt-bothsides {
+  background: #b9d1ae;
+  color: #25392a;
+}
+.bs-answer {
+  max-width: 720px;
+  margin: 28px auto 0;
+}
+.bs-steps {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: #bcae9f;
+}
+.bs-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bs-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  font-size: 11px;
+}
+.bs-steps li[aria-current="step"] {
+  color: #f1eee7;
+  font-weight: 600;
+}
+.bs-steps li[aria-current="step"] > span {
+  border-color: #e6b99a;
+  color: #e6b99a;
+}
+.bs-answer .connection-options {
+  margin-top: 0;
+}
+.bs-actions {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  text-align: center;
+}
+.bs-actions .online-primary {
+  width: 100%;
+}
+.bs-actions .account-text-button {
+  min-height: 44px;
+}
+.bs-actions p {
+  font-size: 13px;
+  color: #bcae9f;
+  margin-top: 8px;
+}
+.bs-recap {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+.bs-recap li {
+  padding: 14px 16px;
+  border: 1px solid #ffffff1c;
+  border-radius: 13px;
+  background: #211e1c;
+}
+.bs-recap span,
+.bs-panel dt,
+.bs-panel header span {
+  font-size: 12px;
+  color: #d3b59c;
+}
+.bs-recap p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.bs-recap b,
+.bs-panel dd b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+  color: #d4b49a;
+}
+.bs-panels {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 24px;
+}
+.bs-panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #ffffff1a;
+  border-radius: 16px;
+  background: #1b1918;
+}
+.bs-panel.is-same {
+  border-color: #e6b99a66;
+}
+.bs-panel header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.bs-panel header h3 {
+  margin: 3px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.bs-panel dl {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.bs-panel dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.bs-panel footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff14;
+  font-size: 13px;
+  color: #bcae9f;
+}
+.bs-panel.is-same footer {
+  color: #e6b99a;
+}
+@media (min-width: 760px) {
+  .bs-panels {
+    grid-template-columns: 1fr 1fr;
+  }
+}
