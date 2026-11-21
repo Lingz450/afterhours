@@ -32,6 +32,11 @@ export function RoomSetup({
   const [heat, setHeat] = useState<Heat>("bold");
   const [rounds, setRounds] = useState(16);
   const [deep, setDeep] = useState(false);
+  const [preset, setPreset] = useState<"first-deal" | "custom">(() => {
+    const deck = new URLSearchParams(location.search).get("deck");
+    return deck && deck !== "mix" ? "custom" : "first-deal";
+  });
+  const [warmup, setWarmup] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const selected = games.find((game) => game.id === mode);
@@ -43,7 +48,17 @@ export function RoomSetup({
     try {
       const data = await onlineRequest("/api/online/room", {
         action: "create",
-        input: { mode, heat, rounds, deep, edition: 2 },
+        input:
+          preset === "first-deal"
+            ? {
+                mode: "mix",
+                heat: "chill",
+                rounds: 8,
+                deep: false,
+                edition: 3,
+                preset,
+              }
+            : { mode, heat, rounds, deep, edition: 3, preset, warmup },
       });
       onCreated(data.room, data.invite);
     } catch (error) {
@@ -69,7 +84,7 @@ export function RoomSetup({
       <div className="studio-heading">
         <div>
           <h1>What are we playing?</h1>
-          <p>Pick a deck, set the mood, and invite your people.</p>
+          <p>A quick first game, or a night you make your own.</p>
         </div>
         <span className="studio-private">
           <LockKeyhole size={14} />
@@ -88,151 +103,215 @@ export function RoomSetup({
         <ArrowRight size={20} />
       </button>
       <form className="studio-form" onSubmit={create}>
-        <fieldset className="studio-deck-picker">
-          <legend>Pick your deck</legend>
-          <button
-            type="button"
-            className="studio-mix"
-            aria-pressed={mode === "mix"}
-            onClick={() => setMode("mix")}
-          >
-            <span className="studio-mix-icon">
-              <Shuffle size={21} />
-            </span>
-            <span>
-              <strong>Mix all seven</strong>
-              <small>A different kind of trouble every round.</small>
-            </span>
-            <span className="studio-selection" aria-hidden="true">
-              {mode === "mix" && <Check size={15} />}
-            </span>
-          </button>
-          <div className="studio-decks">
-            {games.map((game) => (
-              <motion.button
-                type="button"
-                key={game.id}
-                className={`studio-deck studio-deck-${game.id}`}
-                aria-label={`${game.name} 2 players`}
-                aria-pressed={mode === game.id}
-                onClick={() => setMode(game.id)}
-                style={{ "--deck-tint": game.color } as CSSProperties}
-                whileHover={reduced ? undefined : { y: -4 }}
-                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <span className="studio-deck-art" aria-hidden="true">
-                  <span>
-                    <PrintedCard game={game.id} />
-                  </span>
-                </span>
-                <span className="studio-deck-name">{game.name}</span>
-                <span className="studio-deck-players">2 players</span>
-                <span className="studio-selection" aria-hidden="true">
-                  {mode === game.id && <Check size={13} />}
-                </span>
-              </motion.button>
-            ))}
-          </div>
-          <div className="studio-deck-note" aria-live="polite">
-            <span className="studio-note-mark" aria-hidden="true">
-              {selected ? <Check size={16} /> : <Shuffle size={16} />}
-            </span>
-            <p>
-              <strong>{selected?.name ?? "A little of everything."}</strong>
-              <span>
-                {selected?.description ??
-                  "Seven games, one table. We’ll switch the deck each round."}
-              </span>
-            </p>
-          </div>
-        </fieldset>
         <section
-          className="studio-controls"
-          aria-labelledby="studio-mood-heading"
+          className="first-deal-plan"
+          aria-labelledby="first-deal-heading"
         >
-          <fieldset>
-            <legend id="studio-mood-heading">Set the mood</legend>
-            <div className="online-segments studio-segments">
-              {(
-                [
-                  ["chill", "Chill"],
-                  ["bold", "Bold"],
-                  ["afterdark", "After dark"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  type="button"
-                  key={value}
-                  aria-pressed={heat === value}
-                  onClick={() => setHeat(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="studio-mood-note">
-              {heat === "afterdark"
-                ? "Direct questions about sex and what you both enjoy."
-                : heat === "bold"
-                  ? "For friends who don’t mind a little honesty."
-                  : "Easy questions. A good place to warm up."}
-            </p>
-          </fieldset>
-          <div className="studio-deeper">
-            <div>
-              <label htmlFor="online-deep">
-                <Heart size={16} />
-                Go deeper
-              </label>
-              <p>A few questions you don’t usually ask.</p>
-            </div>
-            <Switch id="online-deep" checked={deep} onCheckedChange={setDeep} />
-          </div>
-          <fieldset className="studio-rounds">
-            <legend>How long are we staying?</legend>
-            <div className="online-segments studio-segments">
-              {[8, 16, 24].map((value) => (
-                <button
-                  type="button"
-                  key={value}
-                  aria-pressed={rounds === value}
-                  onClick={() => setRounds(value)}
-                >
-                  {value}
-                  <span> rounds</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <div className="studio-plan">
-            <span>{selected?.name ?? "All seven games"}</span>
-            <span>
-              {rounds} rounds ·{" "}
-              {heat === "afterdark"
-                ? "After dark"
-                : heat === "bold"
-                  ? "Bold"
-                  : "Chill"}
-            </span>
-          </div>
-          {error && (
-            <p className="online-error" role="alert">
-              {error}
-            </p>
-          )}
-          <Magnet
-            wrapperClassName="studio-create-magnet"
-            padding={8}
-            maxOffset={2}
-            magnetStrength={18}
-            spring={{ stiffness: 80, damping: 22 }}
-          >
-            <button className="online-primary" disabled={pending}>
-              {pending ? "Opening your room…" : "Create a private room"}
-              <ArrowRight size={18} />
+          <span className="eyebrow">A good place to start</span>
+          <h2 id="first-deal-heading">First Deal</h2>
+          <p>
+            Eight easy rounds. Seven games. Your first reveal starts with Would
+            You Rather.
+          </p>
+          <p>
+            <strong>Chill · 8 rounds · Go deeper off</strong>
+          </p>
+          <div className="online-segments">
+            <button
+              type="button"
+              aria-pressed={preset === "first-deal"}
+              onClick={() => setPreset("first-deal")}
+            >
+              Choose First Deal
             </button>
-          </Magnet>
+            <button
+              type="button"
+              aria-pressed={preset === "custom"}
+              onClick={() => setPreset("custom")}
+            >
+              Make it your own
+            </button>
+          </div>
+          {preset === "first-deal" && (
+            <button className="online-primary" disabled={pending}>
+              {pending ? "Opening your room…" : "Create First Deal"}
+              <ArrowRight size={17} />
+            </button>
+          )}
         </section>
+        {preset === "custom" && (
+          <>
+            <fieldset className="studio-deck-picker">
+              <legend>Pick your deck</legend>
+              <button
+                type="button"
+                className="studio-mix"
+                aria-pressed={mode === "mix"}
+                onClick={() => setMode("mix")}
+              >
+                <span className="studio-mix-icon">
+                  <Shuffle size={21} />
+                </span>
+                <span>
+                  <strong>Mix all seven</strong>
+                  <small>A different kind of trouble every round.</small>
+                </span>
+                <span className="studio-selection" aria-hidden="true">
+                  {mode === "mix" && <Check size={15} />}
+                </span>
+              </button>
+              <div className="studio-decks">
+                {games.map((game) => (
+                  <motion.button
+                    type="button"
+                    key={game.id}
+                    className={`studio-deck studio-deck-${game.id}`}
+                    aria-label={`${game.name} 2 players`}
+                    aria-pressed={mode === game.id}
+                    onClick={() => setMode(game.id)}
+                    style={{ "--deck-tint": game.color } as CSSProperties}
+                    whileHover={reduced ? undefined : { y: -4 }}
+                    transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <span className="studio-deck-art" aria-hidden="true">
+                      <span>
+                        <PrintedCard game={game.id} />
+                      </span>
+                    </span>
+                    <span className="studio-deck-name">{game.name}</span>
+                    <span className="studio-deck-players">2 players</span>
+                    <span className="studio-selection" aria-hidden="true">
+                      {mode === game.id && <Check size={13} />}
+                    </span>
+                  </motion.button>
+                ))}
+              </div>
+              <div className="studio-deck-note" aria-live="polite">
+                <span className="studio-note-mark" aria-hidden="true">
+                  {selected ? <Check size={16} /> : <Shuffle size={16} />}
+                </span>
+                <p>
+                  <strong>{selected?.name ?? "A little of everything."}</strong>
+                  <span>
+                    {selected?.description ??
+                      "Seven games, one table. We’ll switch the deck each round."}
+                  </span>
+                </p>
+              </div>
+            </fieldset>
+            <section
+              className="studio-controls"
+              aria-labelledby="studio-mood-heading"
+            >
+              <fieldset>
+                <legend id="studio-mood-heading">Set the mood</legend>
+                <div className="online-segments studio-segments">
+                  {(
+                    [
+                      ["chill", "Chill"],
+                      ["bold", "Bold"],
+                      ["afterdark", "After dark"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      type="button"
+                      key={value}
+                      aria-pressed={heat === value}
+                      onClick={() => setHeat(value)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <p className="studio-mood-note">
+                  {heat === "afterdark"
+                    ? "Direct questions about sex and what you both enjoy."
+                    : heat === "bold"
+                      ? "For friends who don’t mind a little honesty."
+                      : "Easy questions. A good place to warm up."}
+                </p>
+              </fieldset>
+              <div className="studio-deeper">
+                <div>
+                  <label htmlFor="online-deep">
+                    <Heart size={16} />
+                    Go deeper
+                  </label>
+                  <p>A few questions you don’t usually ask.</p>
+                </div>
+                <Switch
+                  id="online-deep"
+                  checked={deep}
+                  onCheckedChange={setDeep}
+                />
+              </div>
+              <fieldset className="studio-rounds">
+                <label className="account-check">
+                  <input
+                    type="checkbox"
+                    checked={warmup}
+                    onChange={(e) => setWarmup(e.target.checked)}
+                  />
+                  <span>
+                    Warm up · start Chill and ask both of you before going
+                    further.
+                  </span>
+                </label>
+                <legend>How long are we staying?</legend>
+                <div className="online-segments studio-segments">
+                  {[8, 16, 24].map((value) => (
+                    <button
+                      type="button"
+                      key={value}
+                      aria-pressed={rounds === value}
+                      onClick={() => setRounds(value)}
+                    >
+                      {value === 8
+                        ? "Short"
+                        : value === 16
+                          ? "Standard"
+                          : "Long"}
+                      <span> · {value} rounds</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <div className="studio-plan">
+                <span>{selected?.name ?? "All seven games"}</span>
+                <span>
+                  {rounds} rounds ·{" "}
+                  {heat === "afterdark"
+                    ? "After dark"
+                    : heat === "bold"
+                      ? "Bold"
+                      : "Chill"}
+                </span>
+              </div>
+              {error && (
+                <p className="online-error" role="alert">
+                  {error}
+                </p>
+              )}
+              <Magnet
+                wrapperClassName="studio-create-magnet"
+                padding={8}
+                maxOffset={2}
+                magnetStrength={18}
+                spring={{ stiffness: 80, damping: 22 }}
+              >
+                <button className="online-primary" disabled={pending}>
+                  {pending ? "Opening your room…" : "Create a private room"}
+                  <ArrowRight size={18} />
+                </button>
+              </Magnet>
+            </section>
+          </>
+        )}
+        {preset === "first-deal" && error && (
+          <p className="online-error" role="alert">
+            {error}
+          </p>
+        )}
       </form>
     </motion.main>
   );

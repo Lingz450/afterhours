@@ -1,0 +1,152 @@
+import { onlineError as fail } from "./account-auth.mjs";
+export const uuid = (value) =>
+  typeof value === "string" &&
+  /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value);
+export const pair = (ids) => [...new Set(ids)].sort();
+export const heatRank = { chill: 0, bold: 1, afterdark: 2 };
+export function requireProfile(p) {
+  if (!p?.adult_confirmed_at || p.disabled_at || p.review_hold)
+    throw fail("This profile is not available to play.", 403);
+  return p;
+}
+export async function mutual(c, a, b) {
+  const ids = pair([a, b]);
+  if (ids.length !== 2) return null;
+  return (
+    (
+      await c.query(
+        "SELECT * FROM afterhours.regulars WHERE first_id=$1 AND second_id=$2",
+        ids,
+      )
+    ).rows[0] ?? null
+  );
+}
+export async function pairAllowed(c, a, b) {
+  const ids = pair([a, b]);
+  if (ids.length !== 2) throw fail("Choose another player.");
+  const rows = (
+    await c.query(
+      `SELECT p.* FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id WHERE p.id=ANY($1::uuid[]) AND p.adult_confirmed_at IS NOT NULL AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now()) AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks WHERE (blocker_id=$2 AND blocked_id=$3) OR (blocker_id=$3 AND blocked_id=$2)) ORDER BY p.id`,
+      [ids, a, b],
+    )
+  ).rows;
+  if (rows.length !== 2) throw fail("This player is not available.", 404);
+  return rows;
+}
+export function publicPerson(row, { known = false } = {}) {
+  return {
+    id: row.id,
+    name: row.display_name,
+    bio: row.bio,
+    avatar: row.avatar,
+    color: row.color,
+    photo:
+      row.preferences?.photoVisibility === "played" && !known
+        ? null
+        : (row.photo ?? null),
+    preferences: {
+      games: row.preferences?.games ?? [],
+      languages: row.preferences?.languages ?? [],
+      ceiling: row.preferences?.ceiling ?? "bold",
+    },
+  };
+}
+export async function knownPair(c, a, b) {
+  return Boolean(
+    (await mutual(c, a, b)) ||
+    (
+      await c.query(
+        "SELECT 1 FROM afterhours.pair_cards WHERE first_id=$1 AND second_id=$2 LIMIT 1",
+        pair([a, b]),
+      )
+    ).rows.length,
+  );
+}
+export const reviewer = (user) =>
+  (process.env.AFTERHOURS_REVIEWERS ?? "")
+    .split(",")
+    .map((v) => v.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(user.email.toLowerCase());
+export function requireReviewer(user) {
+  if (!reviewer(user))
+    throw fail("This page is only available to the reviewer.", 403);
+}
+export async function blockPair(c, me, target) {
+  const ids = pair([me, target]);
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+    `afterhours-pair:${ids.join(":")}`,
+  ]);
+  const rooms = (
+    await c.query(
+      `SELECT r.id FROM afterhours.online_rooms r WHERE r.status<>'closed' AND EXISTS(SELECT 1 FROM afterhours.online_members m WHERE m.room_id=r.id AND m.profile_id=$1 AND m.active) AND EXISTS(SELECT 1 FROM afterhours.online_members m WHERE m.room_id=r.id AND m.profile_id=$2 AND m.active) ORDER BY r.id FOR UPDATE`,
+      [me, target],
+    )
+  ).rows;
+  await c.query(
+    "INSERT INTO afterhours.player_blocks(blocker_id,blocked_id) VALUES($1,$2) ON CONFLICT DO NOTHING",
+    [me, target],
+  );
+  await c.query(
+    "UPDATE afterhours.online_rooms SET status='closed',revision=revision+1 WHERE id=ANY($1::uuid[])",
+    [rooms.map((r) => r.id)],
+  );
+  await c.query(
+    "UPDATE afterhours.play_requests SET status='cancelled',responded_at=now() WHERE status='pending' AND ((sender_id=$1 AND recipient_id=$2) OR(sender_id=$2 AND recipient_id=$1))",
+    [me, target],
+  );
+  await c.query(
+    "DELETE FROM afterhours.regulars WHERE first_id=$1 AND second_id=$2",
+    ids,
+  );
+  await c.query(
+    "DELETE FROM afterhours.regular_choices WHERE night_id IN(SELECT id FROM afterhours.nights WHERE first_id=$1 AND second_id=$2)",
+    ids,
+  );
+  await c.query(
+    "DELETE FROM afterhours.daily_cards WHERE first_id=$1 AND second_id=$2",
+    ids,
+  );
+  await c.query(
+    "UPDATE afterhours.scheduled_nights SET status='cancelled' WHERE (sender_id=$1 AND recipient_id=$2) OR(sender_id=$2 AND recipient_id=$1)",
+    [me, target],
+  );
+  await c.query(
+    "UPDATE afterhours.mail_outbox SET status='cancelled' WHERE status='pending' AND ((recipient_id=$1 AND peer_id=$2) OR(recipient_id=$2 AND peer_id=$1))",
+    [me, target],
+  );
+}
+export function validatePreferences(input) {
+  if (
+    !input ||
+    !(input.ceiling in heatRank) ||
+    !["everyone", "played"].includes(input.photoVisibility) ||
+    typeof input.emailAlerts !== "boolean" ||
+    !Array.isArray(input.games) ||
+    input.games.length > 7 ||
+    !input.games.every((g) =>
+      [
+        "truth",
+        "never",
+        "likely",
+        "rather",
+        "lies",
+        "knowme",
+        "together",
+      ].includes(g),
+    ) ||
+    !Array.isArray(input.languages) ||
+    input.languages.length > 5 ||
+    !input.languages.every(
+      (l) => typeof l === "string" && /^[\p{L} -]{2,30}$/u.test(l),
+    )
+  )
+    throw fail("Check your play preferences.");
+  return {
+    ceiling: input.ceiling,
+    photoVisibility: input.photoVisibility,
+    emailAlerts: input.emailAlerts,
+    games: [...new Set(input.games)],
+    languages: [...new Set(input.languages.map((l) => l.trim()))],
+  };
+}

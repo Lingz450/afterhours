@@ -1,0 +1,113 @@
+import { useState } from "react";
+import { Modal } from "./Modal";
+import { onlineRequest } from "../lib/account";
+export function SafetyReport({
+  player,
+  roomId,
+  onClose,
+}: {
+  player: { id: string; name: string };
+  roomId?: string;
+  onClose: () => void;
+}) {
+  const [reason, setReason] = useState("harassment"),
+    [note, setNote] = useState(""),
+    [include, setInclude] = useState(false),
+    [block, setBlock] = useState(true),
+    [pending, setPending] = useState(false),
+    [error, setError] = useState(""),
+    [done, setDone] = useState(false);
+  return (
+    <Modal
+      open
+      onOpenChange={(v) => {
+        if (!v) onClose();
+      }}
+      title={
+        done ? "Your report is with the reviewer." : `Report ${player.name}`
+      }
+      description={
+        done
+          ? block
+            ? "You won’t see this player again."
+            : "Thank you for helping keep this space comfortable."
+          : "Reports are private and reviewed by the site owner. Share only what is needed."
+      }
+    >
+      {done ? (
+        <button className="online-primary" onClick={onClose}>
+          Done
+        </button>
+      ) : (
+        <form
+          className="account-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (pending) return;
+            setPending(true);
+            setError("");
+            void onlineRequest("/api/online/report", {
+              playerId: player.id,
+              roomId,
+              reason,
+              note,
+              includeMessages: include,
+              block,
+            })
+              .then(() => setDone(true))
+              .catch((e) => setError(e.message))
+              .finally(() => setPending(false));
+          }}
+        >
+          <label>
+            What happened?
+            <select value={reason} onChange={(e) => setReason(e.target.value)}>
+              <option value="harassment">Harassment or pressure</option>
+              <option value="photo">Explicit or inappropriate photo</option>
+              <option value="underage">May be under 18</option>
+              <option value="spam">Spam</option>
+              <option value="other">Something else</option>
+            </select>
+          </label>
+          <label>
+            Anything the reviewer should know? Optional
+            <textarea
+              maxLength={1000}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={3}
+            />
+          </label>
+          {roomId && (
+            <label className="account-check">
+              <input
+                type="checkbox"
+                checked={include}
+                onChange={(e) => setInclude(e.target.checked)}
+              />
+              <span>
+                Attach the last 20 messages from this table. Voice-note audio is
+                not attached. Evidence is retained for review for up to 90 days.
+              </span>
+            </label>
+          )}
+          <label className="account-check">
+            <input
+              type="checkbox"
+              checked={block}
+              onChange={(e) => setBlock(e.target.checked)}
+            />
+            <span>
+              Block this player too. This closes shared rooms and removes the
+              connection.
+            </span>
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <button className="online-primary" disabled={pending}>
+            {pending ? "Sending…" : "Send private report"}
+          </button>
+        </form>
+      )}
+    </Modal>
+  );
+}

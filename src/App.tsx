@@ -12,6 +12,7 @@ import { Shelf } from "./components/Shelf";
 import { Switch } from "./components/ui/switch";
 import SwipeToast from "./components/reactbits/SwipeToast";
 import { TableLoading } from "./components/TableLoading";
+import { PublicInfo } from "./components/PublicInfo";
 
 type Notice = { id: number; title: string; description?: string };
 const OnlineExperience = lazy(() => import("./components/OnlineExperience"));
@@ -49,8 +50,8 @@ export default function App() {
   }, [sound]);
   const notify = (title: string, description?: string) =>
     setNotice({ id: Date.now(), title, description });
-  const showOnline = (mode: Mode = "mix") => {
-    history.replaceState(null, "", `/?online&deck=${mode}`);
+  const showOnline = (mode: Mode = "mix", intent = "invite") => {
+    history.replaceState(null, "", `/?online&deck=${mode}&intent=${intent}`);
     setOnline(true);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
@@ -74,6 +75,12 @@ export default function App() {
     history.replaceState(null, "", location.pathname);
     setOnline(false);
   };
+  const infoPage = new URLSearchParams(location.search).get("page");
+  if (
+    infoPage &&
+    ["safety", "terms", "help", "contact", "unsubscribe"].includes(infoPage)
+  )
+    return <PublicInfo page={infoPage} />;
   if (online)
     return (
       <MotionConfig reducedMotion="user">
@@ -97,7 +104,7 @@ export default function App() {
           sound={sound}
           onHome={home}
           onStart={() => start("mix")}
-          onOnline={() => showOnline()}
+          onOnline={() => showOnline("mix", "find")}
           onHelp={() => setHelp(true)}
           onShelf={() => setShelf(true)}
           onProfile={() => showOnline()}
@@ -106,7 +113,7 @@ export default function App() {
         />
         <Lobby
           onStart={start}
-          onOnline={() => showOnline()}
+          onOnline={() => showOnline("mix", "find")}
           onHelp={() => setHelp(true)}
           onShelf={() => setShelf(true)}
           favoritesCount={favorites.length}
@@ -117,6 +124,12 @@ export default function App() {
           <div>
             <span className="footer-brand">afterhours.</span>
             <span>For adults 18+</span>
+            <nav aria-label="Help and privacy">
+              <a href="/?page=safety">Safety & privacy</a>
+              <a href="/?page=terms">House rules & terms</a>
+              <a href="/?page=help">Help</a>
+              <a href="/?page=contact">Contact</a>
+            </nav>
           </div>
         </footer>
         <Modal

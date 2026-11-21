@@ -75,7 +75,7 @@ export function Shelf({
       open={open}
       onOpenChange={onOpenChange}
       title="The keepers."
-      description="Cards worth another conversation. And a little room for your own."
+      description="Saved on this device. These cards are a personal collection; they do not join online games."
     >
       <div className="shelf-tabs" role="group" aria-label="Card collection">
         <button aria-pressed={tab === "saved"} onClick={() => setTab("saved")}>
@@ -105,7 +105,7 @@ export function Shelf({
                 { value: "truth", label: "Truth" },
                 { value: "dare", label: "Dare" },
                 ...games
-                  .filter((g) => g.id !== "truth")
+                  .filter((g) => ["never", "likely", "rather"].includes(g.id))
                   .map((g) => ({ value: g.id, label: g.name })),
               ]}
               ariaLabel="Custom card type"
@@ -159,10 +159,11 @@ export function Shelf({
           )}
           <button className="button button-secondary" type="submit">
             <Plus size={16} />
-            Add to the deck
+            Save on this device
           </button>
           <p className="field-hint">
-            Your cards join games at their intensity level or above.
+            Your cards stay in this browser. Online tables use the Afterhours
+            decks.
           </p>
         </form>
       )}

@@ -38,6 +38,7 @@ import { ProfileAvatar } from "./ProfileSettings";
 import { mentionParts, mentionedMembers } from "../lib/chat-text";
 import type { ChatMessage } from "../lib/room-types";
 import "../chat-updates.css";
+import type { ChatIntent } from "./NightTools";
 
 const subscribeScreen = (callback: () => void) => {
   const query = matchMedia("(max-width: 1199px)");
@@ -51,11 +52,13 @@ function ChatPanel({
   onClose,
   draft,
   setDraft,
+  intent,
 }: {
   room: RoomConnection;
   onClose: () => void;
   draft: string;
   setDraft: (draft: string) => void;
+  intent?: ChatIntent;
 }) {
   const [sending, setSending] = useState(false);
   const [editingName, setEditingName] = useState(!room.name);
@@ -87,6 +90,14 @@ function ChatPanel({
     `${location.origin}/?room=${encodeURIComponent(room.roomId)}`;
   const latest = room.messages[room.messages.length - 1]?.id;
   const tableQuestion = room.table?.prompt;
+  const appliedIntent = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (!intent || appliedIntent.current === intent.key) return;
+    appliedIntent.current = intent.key;
+    setReplyTo(true);
+    if (intent.mode === "voice") void voice.start();
+    else input.current?.focus();
+  }, [intent, voice]);
   const mentioned = mentionedMembers(draft, room.members, room.clientId);
   const quote = replyMessage
     ? {
@@ -742,12 +753,16 @@ export function ChatDock({
   room,
   onOpenChange,
   defaultOpen = false,
+  intent,
 }: {
   room: RoomConnection;
   onOpenChange?: (value: boolean) => void;
   defaultOpen?: boolean;
+  intent?: ChatIntent;
 }) {
-  const [open, setOpenState] = useState(defaultOpen);
+  const [openState, setOpenState] = useState(defaultOpen);
+  const [dismissedIntent, setDismissedIntent] = useState<number>();
+  const open = openState || Boolean(intent && intent.key !== dismissedIntent);
   const [readCount, setReadCount] = useState(0);
   const [draft, setDraft] = useState("");
   const mobile = useSyncExternalStore(
@@ -758,6 +773,7 @@ export function ChatDock({
   const launcher = useRef<HTMLButtonElement>(null);
   const setOpen = (next: boolean) => {
     setOpenState(next);
+    if (!next) setDismissedIntent(intent?.key);
     onOpenChange?.(next);
     setReadCount(room.messages.length);
   };
@@ -805,6 +821,7 @@ export function ChatDock({
               onClose={() => setOpen(false)}
               draft={draft}
               setDraft={setDraft}
+              intent={intent}
             />
           </DialogContent>
         </Dialog>
@@ -824,6 +841,7 @@ export function ChatDock({
                 onClose={() => setOpen(false)}
                 draft={draft}
                 setDraft={setDraft}
+                intent={intent}
               />
             </motion.aside>
           )}

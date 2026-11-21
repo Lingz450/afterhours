@@ -12,6 +12,7 @@ import "./landing.css";
 import "./header.css";
 import "./surface-theme.css";
 import "./connection-games.css";
+import "./first-and-second-night.css";
 import App from "./App.tsx";
 import { Analytics } from "@vercel/analytics/react";
 import { privatePageView } from "./lib/analytics";

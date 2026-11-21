@@ -59,7 +59,15 @@ export function ConnectionRound({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <FlameFrame game={state.game === "mix" ? "truth" : state.game} />
+        <FlameFrame
+          game={
+            state.game === "lies"
+              ? "lies"
+              : state.game === "knowme"
+                ? "knowme"
+                : "together"
+          }
+        />
         <span>{games.find((g) => g.id === state.game)?.name}</span>
         <h1>{state.prompt?.text}</h1>
         <p>

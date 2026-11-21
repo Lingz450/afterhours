@@ -1,6 +1,7 @@
 import { randomInt, randomUUID, createHash } from "node:crypto";
 import { connectionCards } from "./connection-cards.mjs";
 import { onlineError as fail } from "./account-auth.mjs";
+import { pairHistory, freshChoice, rememberPair } from "./pair-draw.mjs";
 
 export const connectionGames = ["lies", "knowme", "together"];
 export const allGames = [
@@ -120,17 +121,21 @@ export async function drawConnection(c, room, members) {
       )
     ).rows.map((r) => r.card_id),
   );
+  const history =
+    room.experience_version >= 3 ? await pairHistory(c, members) : null;
   const eligible = connectionCards.filter(
     (card) =>
       card.kind === room.current_game &&
       rank[card.heat] <= rank[room.intensity] &&
-      !seen.has(card.id) &&
+      (history ? !history.together.has(card.id) : !seen.has(card.id)) &&
       !room.used_cards.includes(card.id),
   );
   const preferred = eligible.filter((card) => card.heat === room.intensity);
   const pool = preferred.length ? preferred : eligible;
   if (!pool.length) return false;
-  const card = pool[randomInt(pool.length)];
+  const card = history
+    ? freshChoice(pool, history)
+    : pool[randomInt(pool.length)];
   room.current_card = {
     id: card.id,
     kind: card.kind,
@@ -143,6 +148,7 @@ export async function drawConnection(c, room, members) {
         : ""),
   };
   room.used_cards.push(card.id);
+  if (history) await rememberPair(c, history.ids, card.id);
   await c.query(
     "INSERT INTO afterhours.played_connection_cards(profile_id,card_id) SELECT unnest($1::uuid[]),$2 ON CONFLICT DO NOTHING",
     [members.map((m) => m.id), card.id],

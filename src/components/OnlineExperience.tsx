@@ -27,6 +27,11 @@ import { RoomWaiting } from "./RoomWaiting";
 import { TableLoader } from "./TableLoading";
 import { FindPlayers, type FinderTab } from "./FindPlayers";
 import { useDiscovery } from "../lib/use-discovery";
+import { LastCall } from "./LastCall";
+import { NightTools, type ChatIntent } from "./NightTools";
+import { NightEnd } from "./NightEnd";
+import { CommunityHub } from "./CommunityHub";
+import { SafetyReport } from "./SafetyReport";
 import "../online.css";
 import "../auth-design.css";
 import "../room-studio.css";
@@ -54,8 +59,11 @@ function OnlineHome({
   const [editing, setEditing] = useState(false);
   const [profileKey, setProfileKey] = useState(0);
   const [error, setError] = useState("");
-  const [findingPlayers, setFindingPlayers] = useState(false);
+  const [findingPlayers, setFindingPlayers] = useState(
+    () => new URLSearchParams(location.search).get("intent") === "find",
+  );
   const [finderTab, setFinderTab] = useState<FinderTab>("people");
+  const [peopleOpen, setPeopleOpen] = useState(false);
   const showPlayers = () => {
     setFinderTab("people");
     setFindingPlayers(true);
@@ -105,6 +113,12 @@ function OnlineHome({
         <div className="online-header-actions">
           <button
             className="discovery-launch"
+            onClick={() => setPeopleOpen(true)}
+          >
+            Your people
+          </button>
+          <button
+            className="discovery-launch"
             aria-label="Find players"
             onClick={showPlayers}
           >
@@ -118,7 +132,7 @@ function OnlineHome({
           </button>
           <button
             className="online-profile"
-            aria-label="Your online profile"
+            aria-label={`Your online profile: ${account.profile.name}`}
             onClick={() => {
               setProfileKey((k) => k + 1);
               setEditing(true);
@@ -152,6 +166,14 @@ function OnlineHome({
         <p className="online-error online-global-error" role="alert">
           {error}
         </p>
+      )}
+      {discovery.data?.discoveryChosen === false && (
+        <div className="discovery-banner" role="status">
+          <p>
+            Your profile is hidden from Find players until you choose otherwise.
+          </p>
+          <button onClick={showPlayers}>Choose discovery settings</button>
+        </div>
       )}
       {!findingPlayers && (nudges.length > 0 || acceptedNudge) && (
         <div className="discovery-banner" role="status">
@@ -191,6 +213,8 @@ function OnlineHome({
           roomId={roomId}
           invite={invite}
           onLeave={leave}
+          onEnter={(id) => enter({ id }, "")}
+          onPeople={() => setPeopleOpen(true)}
         />
       ) : (
         <RoomSetup
@@ -206,6 +230,12 @@ function OnlineHome({
         tab={finderTab}
         onTabChange={setFinderTab}
         onEnter={(id) => enter({ id }, "")}
+      />
+      <CommunityHub
+        open={peopleOpen}
+        onClose={() => setPeopleOpen(false)}
+        onEnter={(id) => enter({ id }, "")}
+        onFind={showPlayers}
       />
       <ProfileSettings
         key={profileKey}
@@ -225,11 +255,15 @@ function OnlineTable({
   roomId,
   invite,
   onLeave,
+  onEnter,
+  onPeople,
 }: {
   account: OnlineAccount;
   roomId: string;
   invite: string;
   onLeave: () => void;
+  onEnter: (id: string) => void;
+  onPeople: () => void;
 }) {
   const changeName = useCallback(
     (name: string) => account.saveProfile({ ...account.profile, name }),
@@ -244,6 +278,11 @@ function OnlineTable({
     return () => clearTimeout(timer);
   }, [copied]);
   const [story, setStory] = useState("");
+  const [chatIntent, setChatIntent] = useState<ChatIntent>();
+  const [reporting, setReporting] = useState(false);
+  useEffect(() => {
+    if (state?.product?.rematchRoomId) onEnter(state.product.rematchRoomId);
+  }, [state?.product?.rematchRoomId, onEnter]);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(inviteUrl);
@@ -278,7 +317,10 @@ function OnlineTable({
             : (state?.members.find((m) => m.id === choice.value)?.name ??
               "Player");
   return (
-    <main className="online-room" id="main">
+    <main
+      className={`online-room room-mood-${state?.heat ?? "chill"}`}
+      id="main"
+    >
       <div className="online-room-toolbar">
         <button className="online-back" onClick={onLeave}>
           <ArrowLeft size={16} />
@@ -292,6 +334,14 @@ function OnlineTable({
               ? "Reconnecting needed"
               : "Connecting…"}
         </span>
+        {state?.members.some((m) => m.id !== state.you) && (
+          <button
+            className="account-text-button"
+            onClick={() => setReporting(true)}
+          >
+            Report player
+          </button>
+        )}
       </div>
       {error && (
         <div className="online-error online-room-error" role="alert">
@@ -317,13 +367,21 @@ function OnlineTable({
           minimum={minimum}
           canInvite={Boolean(invite)}
         />
+      ) : state.phase === "finished" &&
+        state.product &&
+        state.product.version >= 3 ? (
+        <NightEnd
+          state={state}
+          action={action}
+          pending={Boolean(pending)}
+          onLeave={onLeave}
+          onPeople={onPeople}
+        />
       ) : state.phase === "finished" ? (
         <section className="online-finished">
           <Check size={35} />
           <h1>
-            {state.exhausted
-              ? "That deck’s all told."
-              : "One for the group chat."}
+            {state.exhausted ? "That deck’s all told." : "One for you two."}
           </h1>
           <p>
             {state.exhausted
@@ -352,7 +410,13 @@ function OnlineTable({
                   : "Chill"}
             </span>
           </div>
-          {["lies", "knowme", "together"].includes(state.game) ? (
+          {state.game === "lastcall" ? (
+            <LastCall
+              state={state}
+              action={action}
+              pending={Boolean(pending)}
+            />
+          ) : ["lies", "knowme", "together"].includes(state.game) ? (
             <ConnectionRound
               key={`${state.id}-${state.round}`}
               state={state}
@@ -613,6 +677,12 @@ function OnlineTable({
               </span>
             ))}
           </div>
+          <NightTools
+            state={state}
+            action={action}
+            pending={Boolean(pending)}
+            onChat={(mode) => setChatIntent({ mode, key: Date.now() })}
+          />
           {host && state.phase !== "reveal" && (
             <button
               className="online-pass-round"
@@ -628,7 +698,14 @@ function OnlineTable({
           )}
         </section>
       )}
-      {state && <ChatDock room={connection} key={roomId} />}
+      {state && <ChatDock room={connection} key={roomId} intent={chatIntent} />}
+      {reporting && state && (
+        <SafetyReport
+          player={state.members.find((m) => m.id !== state.you)!}
+          roomId={roomId}
+          onClose={() => setReporting(false)}
+        />
+      )}
     </main>
   );
 }

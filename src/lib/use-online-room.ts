@@ -4,6 +4,7 @@ import type { RoomConnection } from "./use-room";
 import type { ChatMessage, Member, PublicTable } from "./room-types";
 import type { GameId, Heat, Kind, Mode } from "../data/prompts";
 import type { OnlineProfile } from "../components/AccountGate";
+import type { NightProduct } from "./night-types";
 import {
   encodeVoice,
   VOICE_PART_BYTES,
@@ -11,7 +12,10 @@ import {
 } from "./voice-transfer";
 
 export interface OnlineAnswer {
-  type: "choice" | "pass" | "done";
+  type: "choice" | "pass" | "done" | "voice";
+  audio?: string;
+  mime?: string;
+  duration?: number;
   value?: string | number;
   text?: string;
 }
@@ -27,7 +31,8 @@ export interface OnlineState {
   deep: boolean;
   round: number;
   rounds: number;
-  game: Mode;
+  game: Mode | "lastcall";
+  product?: NightProduct;
   phase:
     | "waiting"
     | "choose"
@@ -40,7 +45,7 @@ export interface OnlineState {
   turnId: string | null;
   prompt: {
     id: string;
-    kind: Kind | GameId;
+    kind: Kind | GameId | "lastcall";
     text: string;
     options?: string[];
     followUp?: string;

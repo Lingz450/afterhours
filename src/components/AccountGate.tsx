@@ -18,6 +18,8 @@ import { Logo } from "./Lobby";
 import { PrintedCard } from "./LandingCards";
 import { VerificationCode } from "./VerificationCode";
 import { TableLoader } from "./TableLoading";
+import { InviteWelcome } from "./InviteWelcome";
+import { EmailEntry } from "./EmailEntry";
 import type { CodeSlotsStatus } from "./reactbits/CodeSlots";
 
 export interface OnlineProfile extends PlayerProfile {
@@ -49,6 +51,10 @@ export function AccountGate({
   const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [adult, setAdult] = useState(false);
+  const [findable, setFindable] = useState(false);
+  const [passwordless, setPasswordless] = useState(() =>
+    new URLSearchParams(location.search).has("invite"),
+  );
   const [saving, setSaving] = useState(false);
   const refresh = async () => {
     setError("");
@@ -81,6 +87,14 @@ export function AccountGate({
     const data = await onlineRequest("/api/online/account", {
       ...next,
       adultConfirmed: adult || Boolean(profile),
+      ...(!profile
+        ? {
+            discoverable: findable,
+            via: new URLSearchParams(location.search).has("invite")
+              ? "invite"
+              : "direct",
+          }
+        : {}),
     });
     setProfile(data.profile);
   };
@@ -158,6 +172,7 @@ export function AccountGate({
           aria-label="Your account"
           aria-busy={loading}
         >
+          <InviteWelcome />
           {loading ? (
             <TableLoader
               compact
@@ -195,14 +210,38 @@ export function AccountGate({
                     {error}
                   </p>
                 )}
+                <label className="account-check">
+                  <input
+                    type="checkbox"
+                    checked={findable}
+                    onChange={(e) => setFindable(e.target.checked)}
+                  />
+                  <span>
+                    Let other verified players find me and send a nudge.
+                    Optional; change it later in Your people.
+                  </span>
+                </label>
                 <button className="online-primary" disabled={saving || !adult}>
                   {saving ? "Saving…" : "Come on in"}
                   <ArrowRight size={17} />
                 </button>
               </form>
             </>
+          ) : passwordless ? (
+            <EmailEntry
+              onSignedIn={refresh}
+              onPassword={() => setPasswordless(false)}
+            />
           ) : (
-            <SignInPanel onSignedIn={refresh} initialError={error} />
+            <>
+              <SignInPanel onSignedIn={refresh} initialError={error} />
+              <button
+                className="account-text-button"
+                onClick={() => setPasswordless(true)}
+              >
+                Sign in with an email code
+              </button>
+            </>
           )}
         </section>
       </main>

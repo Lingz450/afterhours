@@ -23,6 +23,7 @@ import type {
   PlayRequest,
 } from "../lib/use-discovery";
 import "../discovery.css";
+import { SafetyReport } from "./SafetyReport";
 
 const gameName = (mode: Mode) =>
   games.find((game) => game.id === mode)?.name ?? "Mix it up";
@@ -33,6 +34,12 @@ function NudgeDetails({ config }: { config: NudgeConfig }) {
     <p className="nudge-details">
       {gameName(config.mode)} · {moodName(config.heat)} · {config.rounds} rounds
       {config.deep ? " · Go deeper" : ""}
+      {config.opener && (
+        <>
+          <br />
+          {config.opener}
+        </>
+      )}
     </p>
   );
 }
@@ -65,12 +72,15 @@ export function FindPlayers({
   const [notice, setNotice] = useState("");
   const [config, setConfig] = useState<NudgeConfig>({
     mode: "mix",
-    edition: 2,
+    edition: 3,
+    preset: "first-deal",
     heat: "chill",
     rounds: 8,
     deep: false,
   });
   const [blocking, setBlocking] = useState<OnlineProfile | null>(null);
+  const [reporting, setReporting] = useState<OnlineProfile | null>(null);
+  const [opener, setOpener] = useState("");
   const listSequence = useRef(0);
   const listAbort = useRef<AbortController | null>(null);
   const incoming =
@@ -228,6 +238,12 @@ export function FindPlayers({
         >
           <Ban size={16} />
         </button>
+        <button
+          className="discovery-text"
+          onClick={() => setReporting(request.player)}
+        >
+          Report
+        </button>
       </div>
     </li>
   );
@@ -241,10 +257,62 @@ export function FindPlayers({
         className="discovery-dialog"
       >
         <p className="discovery-help">
-          All verified adult players can find each other here. Send a nudge to
-          ask to play; a table opens only when they accept. Your email stays
-          private.
+          Only verified adults who choose to be findable are listed. A table
+          opens only after an accepted nudge. Your email stays private. Offline
+          nudges are in-app and expire after 24 hours.
         </p>
+        <div className="discovery-consent">
+          <label className="account-check">
+            <input
+              type="checkbox"
+              checked={data?.discoverable ?? false}
+              disabled={Boolean(pending) || !data}
+              onChange={(e) =>
+                void act(
+                  "visibility",
+                  { visible: e.target.checked },
+                  e.target.checked
+                    ? "You can now be found."
+                    : "You are hidden from discovery; new nudges are stopped.",
+                )
+              }
+            />
+            <span>
+              Let other players find me and send nudges. You can still invite
+              your own person when hidden.
+            </span>
+          </label>
+          <div className="availability-controls">
+            <span>Up for a game?</span>
+            {[30, 60].map((minutes) => (
+              <button
+                key={minutes}
+                disabled={!data?.discoverable || data?.busy || Boolean(pending)}
+                onClick={() =>
+                  void act(
+                    "availability",
+                    { minutes, config },
+                    `Your light is on for up to ${minutes} minutes while you stay available.`,
+                  )
+                }
+              >
+                {minutes} minutes
+              </button>
+            ))}
+            <button
+              disabled={Boolean(pending)}
+              onClick={() =>
+                void act("availability", { minutes: 0 }, "Your light is off.")
+              }
+            >
+              Light off
+            </button>
+          </div>
+          <p>
+            Online is a presence hint. A light means someone chose to play; it
+            goes off when they go idle, sit down, or their time runs out.
+          </p>
+        </div>
         <div
           className="discovery-tabs"
           role="tablist"
@@ -377,7 +445,11 @@ export function FindPlayers({
                       })),
                     ]}
                     onChange={(mode) =>
-                      setConfig((old) => ({ ...old, mode: mode as Mode }))
+                      setConfig((old) => ({
+                        ...old,
+                        mode: mode as Mode,
+                        preset: "custom",
+                      }))
                     }
                   />
                 </div>
@@ -392,7 +464,11 @@ export function FindPlayers({
                       { value: "afterdark", label: "After dark" },
                     ]}
                     onChange={(heat) =>
-                      setConfig((old) => ({ ...old, heat: heat as Heat }))
+                      setConfig((old) => ({
+                        ...old,
+                        heat: heat as Heat,
+                        preset: "custom",
+                      }))
                     }
                   />
                 </div>
@@ -406,7 +482,11 @@ export function FindPlayers({
                       label: String(rounds),
                     }))}
                     onChange={(rounds) =>
-                      setConfig((old) => ({ ...old, rounds: Number(rounds) }))
+                      setConfig((old) => ({
+                        ...old,
+                        rounds: Number(rounds),
+                        preset: "custom",
+                      }))
                     }
                   />
                 </div>
@@ -418,6 +498,7 @@ export function FindPlayers({
                       setConfig((old) => ({
                         ...old,
                         deep: event.target.checked,
+                        preset: "custom",
                       }))
                     }
                   />
@@ -431,6 +512,28 @@ export function FindPlayers({
                 </p>
               )}
             </details>
+            <label className="nudge-opener">
+              Optional opener
+              <select
+                value={opener}
+                onChange={(e) => setOpener(e.target.value)}
+              >
+                <option value="">No opener</option>
+                {[
+                  "Fancy a quick game?",
+                  "Up for Two Truths?",
+                  "Your bio made me laugh.",
+                ].map((line) => (
+                  <option key={line}>{line}</option>
+                ))}
+              </select>
+            </label>
+            {!players.some((p) => p.availableUntil) && (
+              <p className="discovery-help">
+                No lights on right now. Turn yours on, or invite your own
+                person.
+              </p>
+            )}
             {data?.busy && (
               <p className="discovery-help">
                 You’re in a room. Leave that table before starting another.
@@ -495,6 +598,15 @@ export function FindPlayers({
                                 : "Offline"}
                           </span>
                           {player.bio && <p>{player.bio}</p>}
+                          <p>
+                            {player.availableUntil
+                              ? `Up for a game · until ${new Date(player.availableUntil).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+                              : `With someone new: ${moodName(player.preferences?.ceiling ?? "bold")}`}
+                          </p>
+                          {player.plan && <NudgeDetails config={player.plan} />}
+                          {player.preferences?.languages?.length ? (
+                            <p>{player.preferences.languages.join(" · ")}</p>
+                          ) : null}
                         </div>
                         <div className="discovery-player-actions">
                           <button
@@ -512,7 +624,11 @@ export function FindPlayers({
                               else
                                 void act(
                                   "nudge",
-                                  { playerId: player.id, config },
+                                  {
+                                    playerId: player.id,
+                                    config: player.plan ?? config,
+                                    opener,
+                                  },
                                   `Nudge sent to ${player.name}. They can accept or decline.`,
                                 );
                             }}
@@ -537,6 +653,12 @@ export function FindPlayers({
                             onClick={() => setBlocking(player)}
                           >
                             <Ban size={16} />
+                          </button>
+                          <button
+                            className="discovery-text"
+                            onClick={() => setReporting(player)}
+                          >
+                            Report
                           </button>
                         </div>
                       </li>
@@ -703,6 +825,9 @@ export function FindPlayers({
           </button>
         </div>
       </Modal>
+      {reporting && (
+        <SafetyReport player={reporting} onClose={() => setReporting(null)} />
+      )}
     </>
   );
 }
