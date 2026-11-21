@@ -59,7 +59,7 @@ PostgreSQL stores rooms. Active tabs poll about every 1.4 seconds; background ta
 
 The latter two games have 96 original questions across Chill, Bold, and After dark. Go deeper adds an optional follow-up. Used question IDs persist for both accounts in `played_connection_cards`; a depleted individual deck ends explicitly and mixed play moves to another game. Existing 3,020-card catalogue and history remain intact. Two Truths uses players' own statements with optional theme hints.
 
-New clients create seven-game mixes. A stored roster preserves older four-game rooms and old-client requests; old pending nudges retain their original edition. All three games are available in room setup, private invitations, and nudges. They require exactly two verified adult-confirmed accounts.
+New clients create seven-game mixes. A stored roster preserves older four-game rooms and old-client requests; old pending nudges retain their original edition. Older open tabs receive a reload message before entering a new-format game; classic rooms continue normally. All three games are available in room setup, private invitations, and nudges. They require exactly two verified adult-confirmed accounts.
 
 ## Design and infrastructure
 

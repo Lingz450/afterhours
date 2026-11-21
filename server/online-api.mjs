@@ -383,6 +383,15 @@ export function attachOnlineApi(
       }
       if (!membership?.active)
         throw fail("You are not a member of this room.", 403);
+      if (
+        (connectionGames.includes(room.mode) ||
+          (room.mode === "mix" &&
+            room.game_roster?.some((game) =>
+              connectionGames.includes(game),
+            ))) &&
+        req.headers["x-afterhours-edition"] !== "2"
+      )
+        throw fail("Reload Afterhours to play this newer game.", 409);
       await c.query(
         "UPDATE afterhours.online_members SET seen_at=now() WHERE room_id=$1 AND profile_id=$2",
         [room.id, me.id],

@@ -20,7 +20,11 @@ test.setTimeout(180000);
 async function call(i: number, body: unknown, status = 200) {
   const response = await contexts[i].post("/api/online/room", {
     data: body,
-    headers: { Origin: base, Authorization: `Bearer ${tokens[i]}` },
+    headers: {
+      Origin: base,
+      Authorization: `Bearer ${tokens[i]}`,
+      "X-Afterhours-Edition": "2",
+    },
   });
   expect(response.status()).toBe(status);
   return response.json();
@@ -128,6 +132,13 @@ test.afterAll(async () => {
 test("existing clients keep four-game mixes while new rooms can rotate all seven", async () => {
   const legacy = await create("mix");
   const current = await create("mix", 2);
+  const oldClientPoll = (roomId: string) =>
+    contexts[0].post("/api/online/room", {
+      data: { roomId, action: "poll" },
+      headers: { Authorization: `Bearer ${tokens[0]}`, Origin: base },
+    });
+  expect((await oldClientPoll(legacy)).status()).toBe(200);
+  expect((await oldClientPoll(current)).status()).toBe(409);
   const rows = (
     await pool.query(
       "SELECT id,game_roster FROM afterhours.online_rooms WHERE id=ANY($1::uuid[])",

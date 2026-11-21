@@ -80,7 +80,7 @@ To check traffic, open https://vercel.com/jesselingard990-2736s-projects/afterho
 
 Migration 011 extends the online-room and nudge mode constraints, adds a server-only round secret, private reflection storage, per-room game rosters, request editions, and `played_connection_cards` with RLS/runtime grants. Apply it before the new runtime. No seed or history reset is needed. Room snapshots never return the round secret or composition fingerprint. The lie index is returned only after the other player guesses/passes. Written reflections are returned only to their author until both people have shared or passed.
 
-Existing rooms and old clients retain four-game mixes. New setup and nudge clients use edition 2 and a seven-game roster. A mix skips depleted new question decks. The historical nickname/local-game engine remains retired; all new mechanics use authenticated server-owned rooms. Tests use only reserved development accounts and restore new-game history afterwards.
+Existing rooms and old clients retain four-game mixes. New setup and nudge clients use edition 2 and a seven-game roster. Online requests advertise X-Afterhours-Edition: 2; older tabs are asked to reload before accepting a new-format nudge or entering a new game, while classic rooms remain accessible. A mix skips depleted new question decks. The historical nickname/local-game engine remains retired; all new mechanics use authenticated server-owned rooms. Tests use only reserved development accounts and restore new-game history afterwards.
 
 ### Profile photos
 

@@ -339,6 +339,12 @@ export function attachDiscoveryApi(
         )
           throw fail("This nudge has ended. Ask for a new one.", 409);
         if (input.action === "accept") {
+          if (
+            (["lies", "knowme", "together"].includes(request.mode) ||
+              (request.mode === "mix" && request.edition === 2)) &&
+            req.headers["x-afterhours-edition"] !== "2"
+          )
+            throw fail("Reload Afterhours to play this newer game.", 409);
           await canMeet(c, me, request.sender_id);
           await assertAvailable(c, [me, request.sender_id]);
           const { room } = await createAccountRoom(
