@@ -55,7 +55,11 @@ async function players(i: number, online = false) {
 async function room(i: number, body: unknown, status = 200) {
   const response = await contexts[i].post("/api/online/room", {
     data: body,
-    headers: { Authorization: `Bearer ${tokens[i]}`, Origin: base },
+    headers: {
+      Authorization: `Bearer ${tokens[i]}`,
+      Origin: base,
+      "X-Afterhours-Edition": "2",
+    },
   });
   expect(response.status()).toBe(status);
   return response.json();
