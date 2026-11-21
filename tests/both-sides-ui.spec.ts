@@ -180,7 +180,7 @@ for (const width of [320, 390, 768, 1440])
         { id: other.id, answer: { type: "choice", value: "0:1" } },
       ],
     });
-    await expect(page.getByText("One picture matches.")).toBeVisible({
+    await expect(page.getByText("One view matches.")).toBeVisible({
       timeout: 10000,
     });
     await expect(page.locator(".bs-panel")).toHaveCount(2);

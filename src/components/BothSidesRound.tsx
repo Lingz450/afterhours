@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, LockKeyhole } from "lucide-react";
+import { ArrowRight, Check, EqualNot, LockKeyhole } from "lucide-react";
 import { motion } from "motion/react";
 import { games } from "../data/prompts";
 import { fillStem, parseBothSides } from "../lib/both-sides";
@@ -43,8 +43,8 @@ export function BothSidesRound({
     : matches === 2
       ? "You see each other clearly."
       : matches === 1
-        ? "One picture matches."
-        : "Two different pictures.";
+        ? "One view matches."
+        : "Different views, both ways.";
   const subjectName = (id: string) =>
     id === state.you ? "you" : (state.members.find((m) => m.id === id)?.name ?? "them");
   const lock = () => {
@@ -181,65 +181,93 @@ export function BothSidesRound({
           <span className="connection-result-eyebrow">The reveal</span>
           <h2>{result}</h2>
           {!state.outcome?.passed && (
-            <div className="bs-panels">
-              {views.map((view) => {
-                const subject = state.members.find((m) => m.id === view.id);
-                const seer = state.members.find((m) => m.id !== view.id);
-                const isMe = view.id === state.you;
-                return (
-                  <article
-                    className={`bs-panel ${view.same ? "is-same" : ""}`}
-                    key={view.id}
-                  >
-                    <header>
-                      <ProfileAvatar
-                        profile={{
-                          avatar: subject?.avatar ?? 0,
-                          color: subject?.color ?? 0,
-                          photo: subject?.photo ?? null,
-                        }}
-                        size={34}
-                      />
-                      <div>
-                        <span>About {isMe ? "you" : subject?.name}</span>
-                        <h3>{fillStem(stem, subjectName(view.id))}</h3>
-                      </div>
-                    </header>
-                    <dl>
-                      <div>
-                        <dt>
-                          {isMe
-                            ? "You said about yourself"
-                            : `${subject?.name} said about themselves`}
-                        </dt>
-                        <dd>
-                          <b>{letter(view.self)}</b> {options[view.self]}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>
-                          {isMe
-                            ? `${seer?.name} sees you as`
-                            : `You see ${subject?.name} as`}
-                        </dt>
-                        <dd>
-                          <b>{letter(view.seen)}</b> {options[view.seen]}
-                        </dd>
-                      </div>
-                    </dl>
-                    <footer>
-                      {view.same ? (
-                        <>
-                          <Check size={15} /> Same view
-                        </>
-                      ) : (
-                        "Different views"
-                      )}
-                    </footer>
-                  </article>
-                );
-              })}
-            </div>
+            <>
+              <p className="bs-score">{matches} of 2 views match</p>
+              <div className="bs-panels">
+                {/* You are always first, and you are always on the left. */}
+                {[...views]
+                  .sort(
+                    (a, b) =>
+                      Number(b.id === state.you) - Number(a.id === state.you),
+                  )
+                  .map((view) => {
+                    const subject = state.members.find((m) => m.id === view.id);
+                    const subjectIsMe = view.id === state.you;
+                    const speakers = [
+                      state.members.find((m) => m.id === state.you),
+                      partner,
+                    ];
+                    return (
+                      <article
+                        className={`bs-panel ${view.same ? "is-same" : ""}`}
+                        key={view.id}
+                      >
+                        <header>
+                          <span>
+                            About {subjectIsMe ? "you" : subject?.name}
+                          </span>
+                          <h3>{fillStem(stem, subjectName(view.id))}</h3>
+                        </header>
+                        <div className="bs-cells">
+                          {speakers.map((speaker) => {
+                            if (!speaker) return null;
+                            const speakerIsMe = speaker.id === state.you;
+                            const aboutThemselves = speaker.id === view.id;
+                            const pick = aboutThemselves ? view.self : view.seen;
+                            const caption = aboutThemselves
+                              ? speakerIsMe
+                                ? "You said about yourself"
+                                : `${speaker.name} said about themselves`
+                              : speakerIsMe
+                                ? `You see ${subject?.name} as`
+                                : `${speaker.name} sees you as`;
+                            return (
+                              <div className="bs-cell" key={speaker.id}>
+                                <div className="bs-speaker">
+                                  <ProfileAvatar
+                                    profile={{
+                                      avatar: speaker.avatar ?? 0,
+                                      color: speaker.color ?? 0,
+                                      photo: speaker.photo ?? null,
+                                    }}
+                                    size={26}
+                                  />
+                                  <strong>
+                                    {speakerIsMe ? "You" : speaker.name}
+                                  </strong>
+                                </div>
+                                <span className="bs-caption">{caption}</span>
+                                <p className="bs-pick">
+                                  <b>{letter(pick)}</b>
+                                  {options[pick]}
+                                </p>
+                              </div>
+                            );
+                          })}
+                          <span className="bs-link" aria-hidden="true">
+                            {view.same ? (
+                              <Check size={16} />
+                            ) : (
+                              <EqualNot size={16} />
+                            )}
+                          </span>
+                        </div>
+                        <footer>
+                          {view.same ? (
+                            <>
+                              <Check size={15} /> Same view
+                            </>
+                          ) : (
+                            <>
+                              <EqualNot size={15} /> Different views
+                            </>
+                          )}
+                        </footer>
+                      </article>
+                    );
+                  })}
+              </div>
+            </>
           )}
           {!state.outcome?.passed && state.prompt?.followUp && (
             <div className="connection-conversation">
