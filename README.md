@@ -71,7 +71,7 @@ New clients create seven-game mixes. A stored roster preserves older four-game r
 
 ## Design and infrastructure
 
-The editorial landing uses ink, ivory, copper, and locally bundled Manrope and DM Sans. Accent words use upright Manrope with colour and weight for emphasis. Original patterned cards have soft tilt and paper depth. The header uses React Bits Magnet, a Motion underline, and a Radix menu. Eight React Bits components are vendored with licences; six came from the requested micro-interaction catalogue.
+The editorial landing uses ink, ivory, copper, and locally bundled Manrope and DM Sans. Accent words use upright Manrope with colour and weight for emphasis. Original patterned cards have soft tilt and paper depth. The header uses React Bits Magnet, a Motion underline, and a Radix menu. Nine React Bits components are vendored with licences; seven came from the requested micro-interaction catalogue. The ninth, Sling Button, is the share control (its icon is swapped to lucide, so no new dependency).
 
 Account screens cover sign-in, signup, email verification, password recovery, and profile onboarding. Wide screens pair compact forms with layered card artwork. Phones prioritize the form and password visibility controls. Original SVG flame borders give each deck different geometry and colour: amber, violet, lime, or pink/blue. Edge artwork stays narrow on landscape cards. Slow movement pauses offscreen and stops for reduced motion. Modal openings settle over 680 ms; clipped scroll areas use themed scrollbars and neutral focus.
 
@@ -103,3 +103,9 @@ Private integration checks use ignored `AFTERHOURS_ONLINE_FIXTURES` or `.env.onl
 [LANDING-RESEARCH.md](LANDING-RESEARCH.md), [DESIGN-AUDIT.md](DESIGN-AUDIT.md), and [RESEARCH.md](RESEARCH.md) record provenance and review limits. Published question lists and commercial card decks were not copied.
 
 The 19 November update adds 200 Nigerian cards, direct replies to text/voice/cards, real-account mentions, and 10 MB voice support. Rules, settings, saved cards, and chat share the landing page's warm ink/cream/copper palette. Apply migration 007 before deployment. See RESEARCH.md for audio compatibility sources, test coverage, and physical-device limits.
+
+## Share a card as an image
+
+Every room screen has a **Share this card** control (React Bits Sling Button: pull back and release, tap, or press Enter). It draws the card on a canvas in the browser, 1080 x 1350 PNG, with the game's colours, the question, its options (A to D, or the two Would You Rather choices) and the game's neon flame: halo, edge light, embers and wisps, from the same data as the on-screen frame (`src/data/flame-art.ts`). Phones that can share files open their share sheet with the picture; other browsers save `afterhours-<game>.png`. The picture is prepared while the card is on screen so the tap is instant.
+
+Only the card goes out. The image contains no names, avatars, answers, chat, room link or invitation, and nothing is uploaded; `tests/share-card.spec.ts` checks that the data behind it carries none of those. Both Sides cards are worded for "you". Two Truths and a Lie is never shareable because it shows players' own writing. Text shrinks to fit and only truncates as a last resort.
