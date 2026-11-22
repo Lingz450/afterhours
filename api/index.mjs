@@ -12,7 +12,10 @@ app.get("/api/cleanup", async (req, res) => {
   )
     return res.status(401).end();
   const pool = new pg.Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: process.env.DATABASE_URL?.replace(
+      /sslmode=require\b/,
+      "sslmode=verify-full",
+    ),
     max: 1,
   });
   try {

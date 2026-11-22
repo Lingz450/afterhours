@@ -77,7 +77,10 @@ export async function onlineRequest(
     }
     if (!response.ok) {
       const data = await response.json().catch(() => null);
-      throw new Error(data?.error ?? "The room is taking a moment. Try again.");
+      throw Object.assign(
+        new Error(data?.error ?? "The room is taking a moment. Try again."),
+        { status: response.status },
+      );
     }
     return raw ? response.arrayBuffer() : response.json();
   }

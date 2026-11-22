@@ -12,11 +12,13 @@ export function ConnectionRound({
   action,
   pending,
   connected,
+  onChat,
 }: {
   state: OnlineState;
   action: (name: string, input?: unknown) => Promise<unknown>;
   pending: boolean;
   connected: boolean;
+  onChat?: (mode: "text" | "voice") => void;
 }) {
   const [statements, setStatements] = useState(["", "", ""]);
   const [lie, setLie] = useState<number | null>(null);
@@ -70,6 +72,12 @@ export function ConnectionRound({
         />
         <span>{games.find((g) => g.id === state.game)?.name}</span>
         <h1>{state.prompt?.text}</h1>
+        {state.prompt?.drop &&
+          (state.serverTime ?? Infinity) < state.prompt.drop.expiresAt && (
+            <span className="fresh-card-label">
+              New · {state.prompt.drop.title}
+            </span>
+          )}
         <p>
           {state.game === "lies"
             ? `${actor?.name ?? "Your player"}’s stories`
@@ -239,6 +247,16 @@ export function ConnectionRound({
           )}
           {shown && (
             <section className="connection-result" aria-live="polite">
+              {onChat && (
+                <div className="card-reply-actions">
+                  <button type="button" onClick={() => onChat("voice")}>
+                    Talk about this card
+                  </button>
+                  <button type="button" onClick={() => onChat("text")}>
+                    Write a reply
+                  </button>
+                </div>
+              )}
               <span className="connection-result-eyebrow">
                 {state.game === "together" ? (
                   <>

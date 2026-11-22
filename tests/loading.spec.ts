@@ -27,11 +27,12 @@ for (const { width, reducedMotion } of [
             .getByRole("button", { name: "Open menu", exact: true })
             .click();
           await page
-            .getByRole("menuitem", { name: "Start a game", exact: true })
+            .getByRole("menuitem", { name: "Invite someone", exact: true })
             .click();
         } else {
           await page
-            .getByRole("button", { name: "Let’s play", exact: true })
+            .getByRole("banner")
+            .getByRole("button", { name: "Invite someone", exact: true })
             .click();
         }
       };

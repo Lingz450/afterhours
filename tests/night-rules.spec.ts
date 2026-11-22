@@ -218,6 +218,8 @@ test("an alert uses a generic body, an opaque unsubscribe token and provider ide
     release() {},
     query: async (sql: string) => {
       if (sql.includes("pg_try_advisory")) return { rows: [{ locked: true }] };
+      if (sql.includes("SELECT 1 FROM afterhours.profiles"))
+        return { rows: [{}] };
       if (sql.includes("status='pending' AND attempts")) return { rows: [row] };
       if (sql.includes("SELECT u.email"))
         return {

@@ -9,6 +9,8 @@ export interface NightRecap {
   guesses: number;
 }
 export interface NightProduct {
+  revealAt?: number | null;
+  revealKind?: "choices" | "reflections" | null;
   version: number;
   nightId: string;
   preset: string;
@@ -16,6 +18,7 @@ export interface NightProduct {
   ready: string[];
   recap: NightRecap | null;
   rematchYours: boolean;
+  rematchMode?: Mode;
   rematchRoomId: string | null;
   followUp: boolean;
   moodProposal: {

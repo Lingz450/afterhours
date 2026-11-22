@@ -7,12 +7,12 @@ import {
   mutual,
   requireProfile,
   publicPerson,
-  knownPair,
   blockPair,
   validatePreferences,
   reviewer,
   requireReviewer,
-  heatRank,
+  setFindable,
+  enforceCeilings,
 } from "./product-common.mjs";
 import {
   validateRoomConfig,
@@ -42,6 +42,13 @@ async function community(c, me, user) {
     )
   ).rows;
   return {
+    discoverable:
+      (
+        await c.query(
+          "SELECT discoverable FROM afterhours.player_discovery WHERE profile_id=$1",
+          [me.id],
+        )
+      ).rows[0]?.discoverable ?? false,
     preferences: me.preferences,
     discoveryChosen: Boolean(me.discovery_consent_at),
     reviewer: reviewer(user),
@@ -84,17 +91,24 @@ export function attachCommunityApi(
     let c;
     try {
       if (!pool) throw fail("The table is unavailable.", 503);
-      const user = await authenticate(req, pool);
+      const reviewRoute = [
+        "/api/online/review",
+        "/api/online/metrics",
+      ].includes(req.path);
+      const user = await authenticate(req, pool, {
+        allowRestricted: reviewRoute,
+      });
+      if (reviewRoute) requireReviewer(user);
       c = await pool.connect();
       await c.query("BEGIN");
-      const me = requireProfile(
-        (
-          await c.query(
-            "SELECT * FROM afterhours.profiles WHERE auth_user_id=$1",
-            [user.id],
-          )
-        ).rows[0],
-      );
+      const profile = (
+        await c.query(
+          "SELECT * FROM afterhours.profiles WHERE auth_user_id=$1",
+          [user.id],
+        )
+      ).rows[0];
+      const me = reviewRoute ? profile : requireProfile(profile);
+      if (!me) throw fail("Finish your account setup first.", 403);
       const result = await fn(req, c, me, user);
       await c.query("COMMIT");
       c.release();
@@ -114,6 +128,15 @@ export function attachCommunityApi(
     "/api/online/community",
     handle(async (_req, c, me, user) => community(c, me, user)),
   );
+  router.get("/api/online/review-access", async (req, res) => {
+    try {
+      const user = await authenticate(req, pool, { allowRestricted: true });
+      requireReviewer(user);
+      res.json({ allowed: true });
+    } catch (e) {
+      res.status(e.status ?? 503).json({ allowed: false });
+    }
+  });
   router.post(
     "/api/online/community",
     handle(async (req, c, me, user) => {
@@ -125,6 +148,10 @@ export function attachCommunityApi(
           [me.id, prefs],
         );
         me.preferences = prefs;
+        if (b.discoverable !== undefined) {
+          await setFindable(c, me.id, b.discoverable);
+          me.discovery_consent_at = new Date();
+        }
         if (process.env.NEON_AUTH_COOKIE_SECRET)
           await mailPreference(c, me.id, prefs.emailAlerts);
       } else if (b.action === "regular-choice") {
@@ -342,6 +369,16 @@ export function attachCommunityApi(
         )
       ).rows[0];
       if (!target) throw fail("This profile is unavailable.", 404);
+      await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+        `afterhours-report:${me.id}`,
+      ]);
+      const recent = (
+        await c.query(
+          "SELECT id FROM afterhours.safety_reports WHERE reporter_id=$1 AND target_id=$2 AND reason=$3 AND note=$4 AND status='open' AND created_at>now()-interval '1 minute'",
+          [me.id, b.playerId, b.reason, b.note.trim()],
+        )
+      ).rows[0];
+      if (recent) return { reported: true };
       if (
         (
           await c.query(
@@ -508,18 +545,6 @@ export function attachCommunityApi(
       },
     })),
   );
-}
-export async function enforceCeilings(c, a, b, plan) {
-  const people = await pairAllowed(c, a, b);
-  const known = await knownPair(c, a, b);
-  const ceiling = Math.min(
-    ...people.map((p) => heatRank[p.preferences?.ceiling ?? "bold"]),
-  );
-  if (heatRank[plan.heat] > ceiling && (!known || plan.heat === "afterdark"))
-    throw fail(
-      "That mood is above one of your play preferences. Choose something lighter.",
-      409,
-    );
 }
 async function daily(b, c, me) {
   if (!uuid(b.playerId)) throw fail("Choose one of your Regulars.");

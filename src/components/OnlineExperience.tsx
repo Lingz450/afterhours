@@ -423,6 +423,7 @@ function OnlineTable({
               action={action}
               pending={Boolean(pending)}
               connected={connection.status === "connected"}
+              onChat={(mode) => setChatIntent({ mode, key: Date.now() })}
             />
           ) : state.phase === "choose" ? (
             <div className="online-choose">

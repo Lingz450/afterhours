@@ -21,6 +21,8 @@ import {
   publicPerson,
   heatRank,
   pairAllowed,
+  enforceCeilings,
+  knownPair,
 } from "./product-common.mjs";
 import { event } from "./product-metrics.mjs";
 import { drawClassicPair } from "./pair-draw.mjs";
@@ -238,6 +240,7 @@ async function snapshot(c, room, you) {
   ).rows.map((r) => r.metadata);
   return {
     id: room.id,
+    serverTime: Date.now(),
     revision: Number(room.revision ?? 0),
     hostId: room.host_profile_id,
     you,
@@ -463,6 +466,10 @@ export function attachOnlineApi(
         )
       ).rows[0];
       if (b.action === "join" && !membership?.active) {
+        if (room.experience_version >= 3)
+          await enforceCeilings(c, me.id, room.host_profile_id, {
+            heat: room.intensity,
+          });
         if (room.status !== "waiting")
           throw fail(
             "This game has started. Join your friend’s next room.",
@@ -567,6 +574,11 @@ export function attachOnlineApi(
         room.status = "playing";
         room.round_number = 1;
         room.turn_index = 0;
+        if (room.experience_version >= 3)
+          room.extras.familiar = await knownPair(
+            c,
+            ...members.map((m) => m.id),
+          );
         await beginRound(c, room, members);
         if (room.experience_version >= 3)
           for (const [i, m] of members.entries())
@@ -896,6 +908,26 @@ export function attachOnlineApi(
           finalAnswers,
           me.id,
         );
+        const kind =
+          room.current_game === "together"
+            ? finalProjection.complete
+              ? "reflections"
+              : finalProjection.choicesComplete
+                ? "choices"
+                : null
+            : finalProjection.complete
+              ? "choices"
+              : null;
+        if (
+          kind &&
+          (room.extras.reveal?.round !== room.round_number ||
+            room.extras.reveal?.kind !== kind)
+        )
+          room.extras.reveal = {
+            round: room.round_number,
+            kind,
+            at: Date.now() + 1800,
+          };
         if (finalProjection.complete)
           await recordRound(c, room, members, finalProjection, finalAnswers);
         if (room.status === "finished") await finishNight(c, room, members);

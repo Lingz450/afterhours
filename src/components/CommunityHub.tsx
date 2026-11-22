@@ -36,6 +36,7 @@ interface Planned {
   reminder: boolean;
 }
 interface CommunityData {
+  discoverable?: boolean;
   preferences: PlayPreferences;
   discoveryChosen: boolean;
   reviewer: boolean;
@@ -442,10 +443,13 @@ export function CommunityHub({
         ) : tab === "preferences" ? (
           <PlaySettings
             initial={data.preferences}
+            initialFindable={data.discoverable ?? false}
             pending={pending}
             mailConfigured={data.mailConfigured}
-            onSave={(p) =>
-              act({ action: "preferences", preferences: p }).then(Boolean)
+            onSave={(p, discoverable) =>
+              act({ action: "preferences", preferences: p, discoverable }).then(
+                Boolean,
+              )
             }
           />
         ) : tab === "support" ? (
@@ -464,18 +468,21 @@ export function CommunityHub({
 }
 function PlaySettings({
   initial,
+  initialFindable,
   pending,
   mailConfigured,
   onSave,
 }: {
   initial: PlayPreferences;
+  initialFindable: boolean;
   pending: boolean;
   mailConfigured: boolean;
-  onSave: (p: PlayPreferences) => Promise<boolean>;
+  onSave: (p: PlayPreferences, findable: boolean) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState(initial),
     [languages, setLanguages] = useState(initial.languages.join(", ")),
     [saved, setSaved] = useState(false);
+  const [findable, setFindable] = useState(initialFindable);
   return (
     <>
       <form
@@ -483,15 +490,29 @@ function PlaySettings({
         onSubmit={(e) => {
           e.preventDefault();
           setSaved(false);
-          void onSave({
-            ...draft,
-            languages: languages
-              .split(",")
-              .map((l) => l.trim())
-              .filter(Boolean),
-          }).then(setSaved);
+          void onSave(
+            {
+              ...draft,
+              languages: languages
+                .split(",")
+                .map((l) => l.trim())
+                .filter(Boolean),
+            },
+            findable,
+          ).then(setSaved);
         }}
       >
+        <label className="account-check">
+          <input
+            type="checkbox"
+            checked={findable}
+            onChange={(e) => setFindable(e.target.checked)}
+          />
+          <span>
+            Let other verified players find me and send nudges. Switching this
+            off removes me from discovery and cancels incoming pending nudges.
+          </span>
+        </label>
         <label>
           With someone new, I keep it…
           <select
@@ -619,6 +640,28 @@ interface ReportRow {
   target_name: string;
   created_at: string;
 }
+export function ReviewConsole() {
+  const [access, setAccess] = useState(false),
+    [error, setError] = useState("");
+  useEffect(() => {
+    void onlineRequest("/api/online/review-access")
+      .then((d) => setAccess(d.allowed === true))
+      .catch((e) => setError(e.message));
+  }, []);
+  return (
+    <main className="online-shell">
+      <a href="/?online">Back to Afterhours</a>
+      <h1>Safety review</h1>
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : access ? (
+        <OwnerReview />
+      ) : (
+        <p role="status">Checking review access…</p>
+      )}
+    </main>
+  );
+}
 function OwnerReview() {
   const [reports, setReports] = useState<ReportRow[]>([]),
     [error, setError] = useState("");
@@ -692,6 +735,13 @@ function OwnerReview() {
   );
 }
 interface MetricsData {
+  outcomes?: { event: string; value: string; count: number }[];
+  routes?: {
+    via: string;
+    mature: number;
+    activated_one: number;
+    activated_three: number;
+  }[];
   counts: { event: string; count: number }[];
   activation: {
     mature: number;
@@ -716,6 +766,29 @@ function OwnerMetrics() {
       {data ? (
         <>
           <p>{data.notes}</p>
+          {!!data.outcomes?.length && (
+            <table>
+              <caption>
+                Nudge outcomes and optional night ratings · 30 days
+              </caption>
+              <thead>
+                <tr>
+                  <th>Outcome</th>
+                  <th>Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.outcomes.map((r) => (
+                  <tr key={r.event + r.value}>
+                    <td>
+                      {r.event.replaceAll("_", " ")} · {r.value}
+                    </td>
+                    <td>{r.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
           <dl className="owner-counts">
             <dt>Mature onboarding cohort</dt>
             <dd>{data.activation.mature}</dd>
@@ -728,6 +801,31 @@ function OwnerMetrics() {
             <dt>Returned after 24 hours in a different night</dt>
             <dd>{data.returns.returned}</dd>
           </dl>
+          {!!data.routes?.length && (
+            <table>
+              <caption>
+                Seven-day activation by entry route · mature cohorts only
+              </caption>
+              <thead>
+                <tr>
+                  <th>Route</th>
+                  <th>People</th>
+                  <th>1+ round</th>
+                  <th>3+ rounds</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.routes.map((r) => (
+                  <tr key={r.via}>
+                    <th>{r.via}</th>
+                    <td>{r.mature}</td>
+                    <td>{r.activated_one}</td>
+                    <td>{r.activated_three}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
           <table>
             <caption>Last 30 days · content-free milestones</caption>
             <thead>

@@ -18,16 +18,35 @@ export async function queueReminders(c) {
  WHERE s.status='accepted' AND seats.remind AND s.starts_at>now()+interval '1 hour' AND s.starts_at<now()+interval '25 hours' ON CONFLICT DO NOTHING`);
 }
 async function eligible(c, row) {
-  if (row.kind === "report")
+  if (row.kind === "report") {
+    if (
+      !(
+        await c.query(
+          "SELECT 1 FROM afterhours.safety_reports WHERE id=$1 AND status='open' AND created_at>now()-interval '90 days'",
+          [row.source_key.split(":")[1]],
+        )
+      ).rows.length
+    )
+      return null;
     return {
       email: (process.env.AFTERHOURS_REVIEWERS ?? "")
         .split(",")
         .map((v) => v.trim())
         .find((v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)),
     };
+  }
+  if (
+    !(
+      await c.query(
+        `SELECT 1 FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id WHERE p.id=$1 AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`,
+        [row.peer_id],
+      )
+    ).rows.length
+  )
+    return null;
   const p = (
     await c.query(
-      `SELECT u.email,p.preferences,m.enabled FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id JOIN afterhours.mail_preferences m ON m.profile_id=p.id WHERE p.id=$1 AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified"`,
+      `SELECT u.email,p.preferences,m.enabled FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id JOIN afterhours.mail_preferences m ON m.profile_id=p.id WHERE p.id=$1 AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`,
       [row.recipient_id],
     )
   ).rows[0];
@@ -40,6 +59,11 @@ async function eligible(c, row) {
   ).rows[0];
   if (!r) return null;
   if (row.kind === "daily" && (!r.daily_first || !r.daily_second)) return null;
+  if (
+    row.kind === "daily" &&
+    new Date(row.due_at).getTime() < Date.now() - 86400000
+  )
+    return null;
   if (
     row.kind === "nudge" &&
     !(

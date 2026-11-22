@@ -1,0 +1,27 @@
+# First play and return play
+
+This release adds an eight-round First Deal, a public invitation preview before sign-in, optional email-code entry, a clearly labelled solo example, and separate Invite someone / Find players destinations. Explicit deck selection and custom 8/16/24-round rooms remain available. There are seven games plus a mix tile, with filters based on how the games play.
+
+New rooms use edition 3. The final configured round is Last call: each person privately writes up to 140 characters, records up to 30 seconds, or passes. Notes reveal only after both respond. The recap has completed-round and game totals, optional match/guess totals, and no answers or pass statistics. Each person can privately choose whether to become Regulars or replay; a new replay room is created only after both choose the same deck. Older rooms retain their original behavior.
+
+Regulars require mutual choices within seven days, have a 50-person limit, and can be silently removed. Your people includes agreed future nights, neutral downloadable calendar invitations, play preferences, and mutual opt-in daily cards. Daily choices stay private until both respond; their text conversation lasts 48 hours. Pair-based used-card history prevents repeating a card with the same partner while allowing familiar cards with a new person after fresher cards are used.
+
+Both question games now contain 150 cards, including 60 Chill cards per game. The 204-card expansion combines the retrieved revised Know Me set with an independently authored Together set. The Small hours drop labels 50 of the new Chill cards for 30 days; those cards remain in their normal decks afterwards. All original IDs remain intact. Migration 014 changes 32 original prompts to work for two online players without resetting any history.
+
+## Privacy and operations
+
+Discovery requires an explicit choice. Availability lights last 30 or 60 minutes and are hidden when idle or busy. People can set a new-player mood ceiling, restrict their photo to people they have played with, block players, and report a profile or shared room. Attaching recent message evidence is optional. An underage report places a profile on hold pending review. `AFTERHOURS_REVIEWERS` is a server-only allowlist of verified owner email addresses; it controls the safety queue, support inbox and aggregate game metrics. A held owner can still access safety review, while gameplay remains unavailable.
+
+The public safety, terms, help and contact pages explain the actual behavior and retention periods. Account export is authenticated. Account deletion requires explicit confirmation and managed-auth deletion before app data cleanup can proceed. No provider login bypass or production test account is introduced.
+
+First-party measurement records content-free milestones and qualifying completed rounds. Skips and all-pass rounds do not count as activation. Seven-day activation and 14-day return measurements use mature cohorts; account-to-cohort links expire after 30 days. Vercel Analytics remains the place to view visits. Owner metrics are under Your people → Owner metrics.
+
+## Deployment
+
+Apply migrations 012, 013 and 014 before deploying the new runtime. They add the new tables and columns, preserve existing accounts/rooms/history, enable RLS and grant only the existing server runtime role access. Do not reseed production. Existing rooms remain compatible. Daily authenticated `/api/cleanup` removes expired data.
+
+Neon Auth's existing SMTP configuration handles verification, email-code sign-in and password reset. Optional app alerts use a separate `RESEND_API_KEY` server environment variable. **At this release, that app sending credential is not configured:** email-alert preferences stay disabled. In-app nudges, agreed plans and calendar downloads work independently. Do not claim a reminder email was delivered merely because an outbox row exists. Before enabling app email, validate sending, provider scheduling and cancellation, unsubscribe, and the per-pair/day limit with the intended restricted credential.
+
+## Validation
+
+Build and lint pass. The complete local run passed 88 checks before the targeted corrections to consent/setup expectations and the new-drop contrast. It covered private new-room flows, two signed-in browsers, Last call privacy, mutual replay/Regulars, daily answers, agreed scheduling, moderation access, 5 MB chat audio transfer, server-side secrecy, responsive layouts, accessibility and the production CSP. Follow-up results and deployment identifiers are recorded in the release PR. Browser recordings use a fake microphone; physical-device microphone quality and inbox delivery are separate acceptance checks.

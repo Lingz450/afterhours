@@ -246,6 +246,7 @@ export function RoomSetup({
                 />
               </div>
               <fieldset className="studio-rounds">
+                <legend>How long are we staying?</legend>
                 <label className="account-check">
                   <input
                     type="checkbox"
@@ -257,7 +258,6 @@ export function RoomSetup({
                     further.
                   </span>
                 </label>
-                <legend>How long are we staying?</legend>
                 <div className="online-segments studio-segments">
                   {[8, 16, 24].map((value) => (
                     <button

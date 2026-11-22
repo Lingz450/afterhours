@@ -284,7 +284,7 @@ test("all seven games appear in the landing collection and preserve account-only
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".collection-item")).toHaveCount(7);
+  await expect(page.locator(".collection-item")).toHaveCount(8);
   for (const name of [
     "Two Truths and a Lie",
     "How Well Do You Know Me?",

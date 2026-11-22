@@ -170,7 +170,7 @@ for (const width of [320, 390, 768, 1440]) {
       tayoRow.getByRole("button", { name: "Nudge", exact: true }),
     ).toBeEnabled();
     await dialog.getByText("Change", { exact: true }).click();
-    await expect(dialog.locator("select")).toHaveCount(0);
+    await expect(dialog.getByLabel("Optional opener")).toHaveCount(1);
     await dialog.getByRole("combobox", { name: "Mood", exact: true }).click();
     await expect(
       page.getByRole("option", { name: "Bold", exact: true }),
@@ -324,7 +324,7 @@ test("profile photos are prepared, saved, reopened, and removable", async ({
   const mock = await mockDiscovery(page);
   await page.getByRole("button", { name: "Your online profile" }).click();
   const dialog = page.getByRole("dialog", {
-    name: "A face for the group chat.",
+    name: "A face for your table.",
   });
   const input = dialog.getByLabel("Upload a profile photo");
   await input.setInputFiles({

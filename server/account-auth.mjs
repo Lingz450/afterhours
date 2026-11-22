@@ -4,7 +4,11 @@ export const onlineError = (message, status = 400) =>
   Object.assign(new Error(message), { status });
 let keyUrl;
 let keySet;
-export async function verifiedIdentity(req, pool) {
+export async function verifiedIdentity(
+  req,
+  pool,
+  { allowRestricted = false } = {},
+) {
   const base = process.env.NEON_AUTH_BASE_URL;
   if (!base || !pool)
     throw onlineError("Online sign-in is not configured yet.", 503);
@@ -49,7 +53,7 @@ export async function verifiedIdentity(req, pool) {
       [user.id],
     )
   ).rows[0];
-  if (profile?.disabled_at || profile?.review_hold)
+  if (!allowRestricted && (profile?.disabled_at || profile?.review_hold))
     throw onlineError(
       "Your profile is unavailable while a safety review is in progress.",
       403,

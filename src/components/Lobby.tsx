@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { FreshDropNotice } from "./FreshDropNotice";
 import {
   Globe,
   ArrowRight,
@@ -231,6 +232,7 @@ export function Lobby({
             </button>
           </div>
         </div>
+        <FreshDropNotice />
         <div className="collection-filter">
           <div role="group" aria-label="Filter games">
             {[
@@ -269,9 +271,8 @@ export function Lobby({
                   key={game.id}
                   className={`collection-item collection-${game.id}`}
                   style={{ "--deck-color": game.color } as CSSProperties}
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.65, ease: soft }}
                   onClick={() => onStart(game.id)}
                   aria-label={`Play ${game.name}`}

@@ -111,6 +111,7 @@ test.beforeAll(async ({ playwright }) => {
   );
 });
 test.afterAll(async () => {
+  test.setTimeout(180000);
   if (pool && saved) {
     await pool.query(
       "DELETE FROM afterhours.online_rooms WHERE id=ANY($1::uuid[]) AND host_profile_id=$2",
@@ -120,11 +121,7 @@ test.afterAll(async () => {
       "DELETE FROM afterhours.played_connection_cards WHERE profile_id=ANY($1::uuid[])",
       [ids],
     );
-    for (const row of saved)
-      await pool.query(
-        "INSERT INTO afterhours.played_connection_cards(profile_id,card_id,played_at) VALUES($1,$2,$3)",
-        [row.profile_id, row.card_id, row.played_at],
-      );
+    if(saved.length)await pool.query('INSERT INTO afterhours.played_connection_cards SELECT * FROM jsonb_populate_recordset(NULL::afterhours.played_connection_cards,$1::jsonb)',[JSON.stringify(saved)]);
   }
   await Promise.all(contexts.map((c) => c.dispose()));
   await pool?.end();

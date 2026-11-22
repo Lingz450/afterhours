@@ -16,6 +16,11 @@ import { PublicInfo } from "./components/PublicInfo";
 
 type Notice = { id: number; title: string; description?: string };
 const OnlineExperience = lazy(() => import("./components/OnlineExperience"));
+const ReviewConsole = lazy(() =>
+  import("./components/CommunityHub").then((m) => ({
+    default: m.ReviewConsole,
+  })),
+);
 const currentCards = new Map(prompts.map((card) => [card.id, card]));
 
 export default function App() {
@@ -76,6 +81,12 @@ export default function App() {
     setOnline(false);
   };
   const infoPage = new URLSearchParams(location.search).get("page");
+  if (infoPage === "review")
+    return (
+      <Suspense fallback={<p role="status">Opening safety review…</p>}>
+        <ReviewConsole />
+      </Suspense>
+    );
   if (
     infoPage &&
     ["safety", "terms", "help", "contact", "unsubscribe"].includes(infoPage)

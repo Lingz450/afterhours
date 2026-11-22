@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { onlineError as fail } from "./account-auth.mjs";
-import { pair, heatRank, pairAllowed } from "./product-common.mjs";
+import {
+  pair,
+  heatRank,
+  pairAllowed,
+  enforceCeilings,
+} from "./product-common.mjs";
 import { event } from "./product-metrics.mjs";
 import { createAccountRoom } from "./create-account-room.mjs";
 import { normalizeAudioMime } from "./chat-metadata.mjs";
@@ -60,7 +65,10 @@ export function productProjection(room, you) {
     warmup: x.warmup === true,
     ready: x.ready ?? [],
     recap: x.recap ?? null,
+    revealAt: x.reveal?.round === room.round_number ? x.reveal.at : null,
+    revealKind: x.reveal?.round === room.round_number ? x.reveal.kind : null,
     rematchYours: x.rematch?.votes?.includes(you) ?? false,
+    rematchMode: x.rematch?.plans?.[you] ?? room.mode,
     rematchRoomId: x.rematch?.roomId ?? null,
     followUp: x.followUp === true,
     moodProposal: p
@@ -371,7 +379,8 @@ export async function nightAction(c, room, members, me, action, input, result) {
       if (
         people.some(
           (p) =>
-            heatRank[input.heat] > heatRank[p.preferences?.ceiling ?? "bold"],
+            heatRank[input.heat] > heatRank[p.preferences?.ceiling ?? "bold"] &&
+            (!x.familiar || input.heat === "afterdark"),
         )
       )
         throw fail("That mood is above one of your play preferences.", 409);
@@ -398,7 +407,8 @@ export async function nightAction(c, room, members, me, action, input, result) {
           people.some(
             (person) =>
               heatRank[p.heat] >
-              heatRank[person.preferences?.ceiling ?? "bold"],
+                heatRank[person.preferences?.ceiling ?? "bold"] &&
+              (!x.familiar || p.heat === "afterdark"),
           )
         )
           throw fail("A play preference has changed. Keep it lighter.", 409);
@@ -413,15 +423,40 @@ export async function nightAction(c, room, members, me, action, input, result) {
       throw fail("Finish this night before dealing another.", 409);
     await pairAllowed(c, ...members.map((m) => m.id));
     x.rematch ??= { votes: [] };
+    if (x.rematch.roomId) return true;
+    const mode = input.mode ?? room.mode;
+    if (
+      ![
+        "mix",
+        "rather",
+        "never",
+        "likely",
+        "truth",
+        "lies",
+        "knowme",
+        "together",
+      ].includes(mode)
+    )
+      throw fail("Choose a deck for the next eight.");
+    x.rematch.plans ??= {};
     if (!input.yes) {
       x.rematch.votes = x.rematch.votes.filter((id) => id !== me.id);
-    } else if (!x.rematch.votes.includes(me.id)) x.rematch.votes.push(me.id);
-    if (x.rematch.votes.length === 2 && !x.rematch.roomId) {
+    } else {
+      if (!x.rematch.votes.includes(me.id)) x.rematch.votes.push(me.id);
+      x.rematch.plans[me.id] = mode;
+    }
+    if (
+      x.rematch.votes.length === 2 &&
+      members.every((m) => x.rematch.plans[m.id] === mode)
+    ) {
+      await enforceCeilings(c, ...members.map((m) => m.id), {
+        heat: room.intensity,
+      });
       const { room: next } = await createAccountRoom(
         c,
         room.host_profile_id,
         {
-          mode: room.mode,
+          mode,
           heat: room.intensity,
           deep: room.deep,
           rounds: 8,

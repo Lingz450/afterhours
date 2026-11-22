@@ -582,6 +582,14 @@ export function FindPlayers({
                   .filter((player) => !blockedIds.has(player.id))
                   .map((player) => {
                     const waiting = pendingFor(player.id);
+                    const requested = player.plan ?? config;
+                    const rank = { chill: 0, bold: 1, afterdark: 2 };
+                    const aboveCeiling =
+                      rank[requested.heat] >
+                      Math.min(
+                        rank[data?.ceiling ?? "bold"],
+                        rank[player.preferences?.ceiling ?? "bold"],
+                      );
                     return (
                       <li key={player.id} className="discovery-player">
                         <ProfileAvatar profile={player} size={44} />
@@ -604,6 +612,12 @@ export function FindPlayers({
                               : `With someone new: ${moodName(player.preferences?.ceiling ?? "bold")}`}
                           </p>
                           {player.plan && <NudgeDetails config={player.plan} />}
+                          {aboveCeiling && !waiting && (
+                            <p>
+                              Choose a lighter mood to fit both play
+                              preferences.
+                            </p>
+                          )}
                           {player.preferences?.languages?.length ? (
                             <p>{player.preferences.languages.join(" · ")}</p>
                           ) : null}
@@ -617,7 +631,11 @@ export function FindPlayers({
                             }
                             disabled={
                               Boolean(pending) ||
-                              (!waiting && (!data || data.busy || player.busy))
+                              (!waiting &&
+                                (!data ||
+                                  data.busy ||
+                                  player.busy ||
+                                  aboveCeiling))
                             }
                             onClick={() => {
                               if (waiting) setTab("nudges");

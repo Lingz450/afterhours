@@ -1,5 +1,7 @@
 # Afterhours
 
+The First Deal / return-play release is documented in [FIRST-AND-SECOND-NIGHT.md](FIRST-AND-SECOND-NIGHT.md), including new room behavior, opt-in discovery, Regulars, Last call, schedules, daily cards, moderation and notification configuration.
+
 [Public site](https://afterhours.casa) · [Private repository](https://github.com/Lingz450/afterhours)
 
 Four adult party games, 3,020 cards, private account rooms, shared reveals, profiles, text, and voice notes. The catalogue includes 2,820 original cards and 200 adaptations of material supplied by the user. Built with React, TypeScript, Vite, Motion, Radix, and Neon PostgreSQL/Auth.

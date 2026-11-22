@@ -62,7 +62,7 @@ Make up a film title that sums up your love life.
 Say a clear, confident sentence someone could use to ask for a kiss.
 Write a dating-profile headline that says what you really like in someone.
 Finish this sentence out loud: “I feel wanted when someone…”
-Tell the room which ordinary item you would choose for a romantic-evening advert and pitch it.
+Tell the other player which ordinary item you would choose for a romantic-evening advert and pitch it.
 Say one way a partner can make hearing “not tonight” feel easy and respectful.
 Describe your ideal first kiss as a weather report.
 Say how you'd start a chat about what you both want in bed.
@@ -75,7 +75,7 @@ Cast a willing player in a romantic film. Say which role suits them.
 Say one thing you would want a new partner to ask rather than assume.
 Sell us a magic power that tells you if your crush likes you back.
 Invent an awards category for the most attractive personality trait.
-Give the room one honest sentence about what makes a kiss memorable to you.
+Give the other player one honest sentence about what makes a kiss memorable to you.
 Turn a very ordinary invitation to dinner into a convincingly flirty invitation.
 Describe your dating confidence as a battery percentage, then defend the number.
 Pretend you're reviewing an ex's texting skills. Keep it kind and don't name them.
@@ -167,7 +167,7 @@ Who is most likely to have excellent taste in romantic date locations?
 Who is most likely to say exactly how they like to be cuddled?
 Who is most likely to handle someone changing their mind with genuine kindness?
 Who is most likely to be unexpectedly sentimental after acting very casual?
-Who is most likely to admit an adult crush before the group has even asked?
+Who is most likely to admit an adult crush before the other person has even asked?
 Who is most likely to value a good kiss more than an impressive first date?
 Who is most likely to talk themselves out of asking out an adult who clearly likes them?
 Who is most likely to know that great attraction doesn't automatically mean a good relationship?

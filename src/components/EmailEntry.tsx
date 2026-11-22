@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   accountClient,
   clearAccountToken,
@@ -20,6 +20,16 @@ export function EmailEntry({
     [code, setCode] = useState(""),
     [error, setError] = useState(""),
     [pending, setPending] = useState(false);
+  const [cooldown, setCooldown] = useState(0),
+    [sentEmail, setSentEmail] = useState("");
+  const [codeStatus, setCodeStatus] = useState<"idle" | "error" | "success">(
+    "idle",
+  );
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = setTimeout(() => setCooldown((n) => n - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (pending || !accountClient) return;
@@ -27,6 +37,10 @@ export function EmailEntry({
     setError("");
     try {
       if (!sent) {
+        if (cooldown && sentEmail === email.trim())
+          throw new Error(
+            `Wait ${cooldown} seconds before requesting another code.`,
+          );
         const result = await accountClient.emailOtp.sendVerificationOtp({
           email: email.trim(),
           type: "sign-in",
@@ -34,13 +48,20 @@ export function EmailEntry({
         if (result.error)
           throw new Error(result.error.message ?? "Could not send your code.");
         setSent(true);
+        setCooldown(60);
+        setSentEmail(email.trim());
+        setCodeStatus("idle");
       } else {
         const result = await accountClient.signIn.emailOtp({
           email: email.trim(),
           otp: code,
         });
-        if (result.error)
+        if (result.error) {
+          if (/OTP|VERIFICATION/i.test(result.error.code ?? ""))
+            setCodeStatus("error");
           throw new Error(result.error.message ?? "That code did not work.");
+        }
+        setCodeStatus("success");
         clearAccountToken();
         const account = await onlineRequest("/api/online/account");
         if (!account.adultConfirmed)
@@ -54,6 +75,11 @@ export function EmailEntry({
             via: new URLSearchParams(location.search).has("invite")
               ? "invite"
               : "direct",
+          });
+        if (account.adultConfirmed && findable)
+          await onlineRequest("/api/online/discovery", {
+            action: "visibility",
+            visible: true,
           });
         await onSignedIn();
       }
@@ -75,8 +101,11 @@ export function EmailEntry({
         {sent ? (
           <VerificationCode
             value={code}
-            onChange={setCode}
-            status="idle"
+            onChange={(value) => {
+              setCode(value);
+              if (codeStatus === "error") setCodeStatus("idle");
+            }}
+            status={codeStatus}
             disabled={pending}
           />
         ) : (
@@ -130,7 +159,12 @@ export function EmailEntry({
         )}
         <button
           className="online-primary"
-          disabled={pending || (!sent && !adult) || (sent && code.length !== 6)}
+          disabled={
+            pending ||
+            (!sent && !adult) ||
+            (sent && code.length !== 6) ||
+            (!sent && cooldown > 0 && sentEmail === email.trim())
+          }
         >
           {pending
             ? "One moment…"
@@ -138,6 +172,9 @@ export function EmailEntry({
               ? "Join the table"
               : "Send my sign-in code"}
         </button>
+        {!sent && cooldown > 0 && sentEmail === email.trim() && (
+          <p role="status">A new code is available in {cooldown} seconds.</p>
+        )}
         {sent && (
           <button
             type="button"

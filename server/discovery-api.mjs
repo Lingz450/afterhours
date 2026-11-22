@@ -4,8 +4,13 @@ import {
   validateRoomConfig,
 } from "./create-account-room.mjs";
 
-import { publicPerson, blockPair, mutual } from "./product-common.mjs";
-import { enforceCeilings } from "./community-api.mjs";
+import {
+  publicPerson,
+  blockPair,
+  mutual,
+  enforceCeilings,
+  setFindable,
+} from "./product-common.mjs";
 import { event } from "./product-metrics.mjs";
 import { flushMail } from "./product-mail.mjs";
 
@@ -220,21 +225,7 @@ export function attachDiscoveryApi(
           [me],
         );
       } else if (input.action === "visibility") {
-        if (typeof input.visible !== "boolean")
-          throw fail("Choose whether other players can find you.");
-        await c.query(
-          "UPDATE afterhours.profiles SET discovery_consent_at=now() WHERE id=$1",
-          [me],
-        );
-        await c.query(
-          "INSERT INTO afterhours.player_discovery(profile_id,discoverable) VALUES($1,$2) ON CONFLICT(profile_id) DO UPDATE SET discoverable=$2,available_until=CASE WHEN $2 THEN player_discovery.available_until ELSE NULL END",
-          [me, input.visible],
-        );
-        if (!input.visible)
-          await c.query(
-            "UPDATE afterhours.play_requests SET status='cancelled',responded_at=now() WHERE recipient_id=$1 AND status='pending'",
-            [me],
-          );
+        await setFindable(c, me, input.visible);
       } else if (input.action === "availability") {
         if (![0, 30, 60].includes(input.minutes))
           throw fail("Choose 30 or 60 minutes, or switch your light off.");

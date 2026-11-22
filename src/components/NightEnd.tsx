@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { OnlineState } from "../lib/use-online-room";
 import { onlineRequest } from "../lib/account";
 import { ProfileAvatar } from "./ProfileSettings";
+import { games, type Mode } from "../data/prompts";
 export function NightEnd({
   state,
   action,
@@ -21,6 +22,9 @@ export function NightEnd({
   const peer = state.members.find((m) => m.id !== state.you),
     x = state.product;
   const peerId = peer?.id;
+  const [nextMode, setNextMode] = useState<Mode>(
+    state.product?.rematchMode ?? state.mode,
+  );
   useEffect(() => {
     if (!x?.nightId || !peerId) return;
     let alive = true;
@@ -83,7 +87,7 @@ export function NightEnd({
       <h1>That’s the night.</h1>
       <p>
         {state.exhausted
-          ? "This deck is all told for you two. Choose another next time."
+          ? "This deck is all told for you two. Pick a fresh deck below at the same mood."
           : "A few new stories. Good company."}
       </p>
       {x?.recap && (
@@ -146,12 +150,31 @@ export function NightEnd({
         <h2>Still here for another eight?</h2>
         <p>
           A new room opens only when you both choose it. A lone yes or no stays
-          private.
+          private. Choose the same deck to meet at the next table; the mood
+          stays the same.
         </p>
+        <label>
+          Next deck
+          <select
+            value={nextMode}
+            disabled={pending}
+            onChange={(e) => {
+              setNextMode(e.target.value as Mode);
+              if (x?.rematchYours) void action("rematch", { yes: false });
+            }}
+          >
+            <option value="mix">A little of everything</option>
+            {games.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <button
           className="online-primary"
           disabled={pending || x?.rematchYours}
-          onClick={() => void action("rematch", { yes: true })}
+          onClick={() => void action("rematch", { yes: true, mode: nextMode })}
         >
           {x?.rematchYours ? "Your yes is saved" : "Play another 8"}
         </button>

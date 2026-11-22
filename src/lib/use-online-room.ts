@@ -20,6 +20,8 @@ export interface OnlineAnswer {
   text?: string;
 }
 export interface OnlineState {
+  serverTime?: number;
+  receivedAt?: number;
   id: string;
   revision: number;
   hostId: string;
@@ -50,6 +52,7 @@ export interface OnlineState {
     options?: string[];
     followUp?: string;
     theme?: string;
+    drop?: { title: string; expiresAt: number };
     deep?: boolean;
     skipped?: boolean;
   } | null;
@@ -78,7 +81,45 @@ export function useOnlineRoom(
   profile: OnlineProfile,
   onNameChange: (name: string) => Promise<void>,
 ) {
-  const [state, setState] = useState<OnlineState | null>(null);
+  const [rawState, setState] = useState<OnlineState | null>(null);
+  const [clock, setClock] = useState(0);
+  const until =
+    (rawState?.receivedAt ?? 0) +
+    Math.max(
+      0,
+      (rawState?.product?.revealAt ?? 0) - (rawState?.serverTime ?? 0),
+    );
+  useEffect(() => {
+    if (!rawState?.product?.revealAt) return;
+    const timer = setTimeout(
+      () => setClock(Date.now()),
+      Math.max(0, until - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [until, rawState?.product?.revealAt]);
+  const hold =
+    rawState &&
+    ["reveal", "reflect"].includes(rawState.phase) &&
+    clock < until &&
+    Boolean(rawState.product?.revealAt);
+  const state: OnlineState | null = hold
+    ? {
+        ...rawState,
+        phase:
+          rawState.product?.revealKind === "reflections" ? "reflect" : "answer",
+        choices:
+          rawState.product?.revealKind === "reflections"
+            ? rawState.choices
+            : [],
+        reflections: [],
+        outcome:
+          rawState.product?.revealKind === "reflections"
+            ? rawState.outcome
+            : null,
+        complete: false,
+        choicesComplete: rawState.product?.revealKind === "reflections",
+      }
+    : rawState;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [status, setStatus] = useState<RoomConnection["status"]>("connecting");
   const [error, setError] = useState("");
@@ -95,11 +136,13 @@ export function useOnlineRoom(
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastTyping = useRef(0);
   const inviteUrl = `${location.origin}/?online=${roomId}${invite ? `&invite=${encodeURIComponent(invite)}` : ""}`;
-  const accept = useCallback(
-    (next: OnlineState) =>
-      setState((old) => (old && old.revision > next.revision ? old : next)),
-    [],
-  );
+  const accept = useCallback((next: OnlineState) => {
+    const receivedAt = Date.now();
+    setClock(receivedAt);
+    setState((old) =>
+      old && old.revision > next.revision ? old : { ...next, receivedAt },
+    );
+  }, []);
   const request = useCallback(
     (action: string, input: unknown = {}, signal?: AbortSignal) =>
       onlineRequest(

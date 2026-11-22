@@ -19,6 +19,7 @@ let savedDiscovery: Record<string, unknown>[] = [];
 let savedPairCards: Record<string, unknown>[] = [];
 let savedRegulars: Record<string, unknown>[] = [];
 let savedBlocks: Record<string, unknown>[] = [];
+const savedHistory: Record<string, Record<string, unknown>[]> = {};
 let nightId = "";
 test.describe.configure({ mode: "serial" });
 test.setTimeout(240000);
@@ -97,6 +98,14 @@ test.beforeAll(async ({ playwright }) => {
       [ids],
     )
   ).rows;
+  for (const table of ["played_cards", "played_connection_cards"]) {
+    savedHistory[table] = (
+      await pool.query(
+        `SELECT * FROM afterhours.${table} WHERE profile_id=ANY($1::uuid[])`,
+        [ids],
+      )
+    ).rows;
+  }
   savedDiscovery = (
     await pool.query(
       "SELECT * FROM afterhours.player_discovery WHERE profile_id=ANY($1::uuid[])",
@@ -135,7 +144,20 @@ test.beforeAll(async ({ playwright }) => {
   );
 });
 test.afterAll(async () => {
+  test.setTimeout(180000);
   if (pool && ids.length === 3) {
+    for (const table of ["played_cards", "played_connection_cards"]) {
+      if (!savedHistory[table]) continue;
+      await pool.query(
+        `DELETE FROM afterhours.${table} WHERE profile_id=ANY($1::uuid[])`,
+        [ids],
+      );
+      if (savedHistory[table].length)
+        await pool.query(
+          `INSERT INTO afterhours.${table} SELECT * FROM jsonb_populate_recordset(NULL::afterhours.${table},$1::jsonb)`,
+          [JSON.stringify(savedHistory[table])],
+        );
+    }
     await pool.query(
       "UPDATE afterhours.profiles SET review_hold=false,disabled_at=NULL WHERE id=ANY($1::uuid[])",
       [ids],
@@ -219,7 +241,7 @@ test.afterAll(async () => {
   for (const c of contexts) await c.dispose();
   await pool?.end();
 });
-test("First Deal has a private opener, safe reactions, Last call, mutual Regulars and one retry-safe rematch", async () => {
+test("First Deal has a private opener, safe reactions, Last call, mutual Regulars and one retry-safe rematch", async ({browser}) => {
   const made = await api(0, "/api/online/room", {
     action: "create",
     input: plan,
@@ -269,6 +291,17 @@ test("First Deal has a private opener, safe reactions, Last call, mutual Regular
   ).room;
   expect(state.phase).toBe("reveal");
   expect(state.choices).toHaveLength(2);
+  const liveContexts=await Promise.all([0,1].map(async i=>browser.newContext({storageState:await contexts[i].storageState(),viewport:{width:i?1440:390,height:900}})));
+  try {
+    const pages=await Promise.all(liveContexts.map(c=>c.newPage()));
+    const faults:string[]=[];for(const p of pages)p.on('pageerror',e=>faults.push(e.message));
+    await Promise.all(pages.map(p=>p.goto(`${base}/?online=${id}`)));
+    for(const p of pages){await expect(p.locator('.online-reveal')).toBeVisible({timeout:20000});await expect(p.getByRole('button',{name:'Tell me more',exact:true})).toBeVisible();}
+    await liveContexts[0].setOffline(true);
+    await liveContexts[0].setOffline(false);
+    await expect(pages[0].locator('.online-reveal')).toBeVisible();
+    expect(faults).toEqual([]);
+  }finally{await Promise.all(liveContexts.map(c=>c.close()));}
   await room(0, id, "reaction", { round: 1, kind: "Tell me more" });
   await room(0, id, "reaction", { round: 1, kind: "Tell me more" });
   state = (await room(1, id, "poll")).room;

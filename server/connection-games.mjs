@@ -2,6 +2,7 @@ import { randomInt, randomUUID, createHash } from "node:crypto";
 import { connectionCards } from "./connection-cards.mjs";
 import { onlineError as fail } from "./account-auth.mjs";
 import { pairHistory, freshChoice, rememberPair } from "./pair-draw.mjs";
+import drop from "../src/data/fresh-drop.json" with { type: "json" };
 
 export const connectionGames = ["lies", "knowme", "together"];
 export const allGames = [
@@ -141,6 +142,14 @@ export async function drawConnection(c, room, members) {
     kind: card.kind,
     text: card.text,
     options: card.options,
+    ...(drop.cardIds.includes(card.id)
+      ? {
+          drop: {
+            title: drop.title,
+            expiresAt: Date.parse(drop.releasedAt) + 30 * 86400000,
+          },
+        }
+      : {}),
     followUp:
       card.followUp +
       (room.deep

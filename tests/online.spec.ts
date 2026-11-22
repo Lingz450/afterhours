@@ -247,7 +247,9 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
     const host = await a.newPage(),
       guest = await b.newPage();
     await host.goto("/?online");
-    await host.getByRole("button", { name: "After dark", exact: true }).click();
+    await host
+      .getByRole("button", { name: "Make it your own", exact: true })
+      .click();
     await host.getByRole("switch", { name: "Go deeper", exact: true }).click();
     await host
       .getByRole("button", {

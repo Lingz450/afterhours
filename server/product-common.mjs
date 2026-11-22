@@ -62,6 +62,18 @@ export async function knownPair(c, a, b) {
     ).rows.length,
   );
 }
+export async function enforceCeilings(c, a, b, plan) {
+  const people = await pairAllowed(c, a, b),
+    known = await knownPair(c, a, b);
+  const ceiling = Math.min(
+    ...people.map((p) => heatRank[p.preferences?.ceiling ?? "bold"]),
+  );
+  if (heatRank[plan.heat] > ceiling && (!known || plan.heat === "afterdark"))
+    throw fail(
+      "That mood is above one of your play preferences. Choose something lighter.",
+      409,
+    );
+}
 export const reviewer = (user) =>
   (process.env.AFTERHOURS_REVIEWERS ?? "")
     .split(",")
@@ -149,4 +161,24 @@ export function validatePreferences(input) {
     games: [...new Set(input.games)],
     languages: [...new Set(input.languages.map((l) => l.trim()))],
   };
+}
+export async function setFindable(c, id, visible) {
+  if (typeof visible !== "boolean")
+    throw fail("Choose whether other players can find you.");
+  await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
+    `afterhours-discovery:${id}`,
+  ]);
+  await c.query(
+    "UPDATE afterhours.profiles SET discovery_consent_at=now() WHERE id=$1",
+    [id],
+  );
+  await c.query(
+    "INSERT INTO afterhours.player_discovery(profile_id,discoverable) VALUES($1,$2) ON CONFLICT(profile_id) DO UPDATE SET discoverable=$2,available_until=CASE WHEN $2 THEN player_discovery.available_until ELSE NULL END",
+    [id, visible],
+  );
+  if (!visible)
+    await c.query(
+      "UPDATE afterhours.play_requests SET status='cancelled',responded_at=now() WHERE recipient_id=$1 AND status='pending'",
+      [id],
+    );
 }

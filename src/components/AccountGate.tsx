@@ -49,6 +49,8 @@ export function AccountGate({
   const [user, setUser] = useState<AccountUser | null>(null);
   const [profile, setProfile] = useState<OnlineProfile | null>(null);
   const [error, setError] = useState("");
+  const [restricted, setRestricted] = useState(false);
+  const [canReview, setCanReview] = useState(false);
   const [name, setName] = useState("");
   const [adult, setAdult] = useState(false);
   const [findable, setFindable] = useState(false);
@@ -58,6 +60,8 @@ export function AccountGate({
   const [saving, setSaving] = useState(false);
   const refresh = async () => {
     setError("");
+    setRestricted(false);
+    setCanReview(false);
     setLoading(true);
     setProfile(null);
     try {
@@ -75,6 +79,15 @@ export function AccountGate({
       } else setProfile(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not reach sign-in.");
+      if ((e as { status?: number })?.status === 403) {
+        setRestricted(true);
+        try {
+          const access = await onlineRequest("/api/online/review-access");
+          setCanReview(access.allowed === true);
+        } catch {
+          /* Review access remains denied. */
+        }
+      }
     } finally {
       setLoading(false);
     }
@@ -105,6 +118,7 @@ export function AccountGate({
     clearAccountToken();
     setUser(null);
     setProfile(null);
+    setRestricted(false);
   };
   const onboard = async (e: FormEvent) => {
     e.preventDefault();
@@ -179,6 +193,26 @@ export function AccountGate({
               title="Checking your sign-in…"
               description="Getting your account ready."
             />
+          ) : restricted ? (
+            <>
+              <h1>Your table is paused.</h1>
+              <p role="alert">{error}</p>
+              <p>
+                <a href="/?page=contact">Contact Afterhours</a> if you need help
+                with your account.
+              </p>
+              {canReview && (
+                <a className="online-primary" href="/?page=review">
+                  Open safety review
+                </a>
+              )}
+              <button
+                className="account-text-button"
+                onClick={() => void signOut().catch((e) => setError(e.message))}
+              >
+                Sign out
+              </button>
+            </>
           ) : user?.emailVerified ? (
             <>
               <h1>Make yourself at home.</h1>
