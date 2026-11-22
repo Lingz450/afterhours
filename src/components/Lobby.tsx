@@ -318,7 +318,9 @@ export function Lobby({
               onClick={() => onStart("mix")}
             >
               <div className="collection-art">
-                <span className="collection-number">08</span>
+                <span className="collection-number">
+                  {String(games.length + 1).padStart(2, "0")}
+                </span>
                 <div className="mix-tile-face">
                   <small>afterhours.</small>
                   <strong>
