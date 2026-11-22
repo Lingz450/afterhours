@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { bothSidesCards } from "../server/both-sides-cards.mjs";
 import { connectionCards } from "../server/connection-cards.mjs";
@@ -21,10 +22,10 @@ const BAD_SUBJECT = /\b(does|do|is|are|was|were|has|have)\s+\{who\}/i;
 test("both sides has a large, varied, original catalogue with stable unique identities", () => {
   const byHeat = (heat: string) =>
     bothSidesCards.filter((c: { heat: string }) => c.heat === heat);
-  expect(bothSidesCards.length).toBeGreaterThanOrEqual(600);
-  expect(byHeat("chill").length).toBeGreaterThanOrEqual(200);
-  expect(byHeat("bold").length).toBeGreaterThanOrEqual(180);
-  expect(byHeat("afterdark").length).toBeGreaterThanOrEqual(160);
+  expect(bothSidesCards.length).toBeGreaterThanOrEqual(1100);
+  expect(byHeat("chill").length).toBeGreaterThanOrEqual(400);
+  expect(byHeat("bold").length).toBeGreaterThanOrEqual(360);
+  expect(byHeat("afterdark").length).toBeGreaterThanOrEqual(340);
   const ids = bothSidesCards.map((c: { id: string }) => c.id);
   expect(new Set(ids).size).toBe(ids.length);
   expect(ids.every((id: string) => /^bothsides-(chill|bold|afterdark)-\d{3}$/.test(id))).toBe(true);
@@ -230,4 +231,25 @@ test("drawing a both sides card respects mood, depth and each account's history"
       pair,
     ),
   ).toBe(false);
+});
+
+test("the original 600 cards never change or move, so every account's played-card history stays valid", () => {
+  // New cards are only ever appended after these. If this fails, an ID, a text
+  // or the order of an existing card changed: undo that, add new cards instead.
+  const original = { chill: 220, bold: 200, afterdark: 180 };
+  const fingerprints = {
+    chill: "cff1556bbe5e4baacff0a9f022734135757f46db0f23b706d7209d67cea7e801",
+    bold: "2e6238bf98aef521b72258213c132757e580aa3cb07702ccaaadfdde5bc90397",
+    afterdark: "7830a0324d7eb066929d04277962d94c715cce005dd43be8c4eedaf4a4e771d2",
+  };
+  for (const [heat, count] of Object.entries(original)) {
+    const first = bothSidesCards
+      .filter((c: { heat: string }) => c.heat === heat)
+      .slice(0, count)
+      .map((c: { id: string; text: string; options: string[]; followUp: string }) => [c.id, c.text, c.options, c.followUp]);
+    expect(first).toHaveLength(count);
+    expect(createHash("sha256").update(JSON.stringify(first)).digest("hex"), heat).toBe(
+      fingerprints[heat as keyof typeof fingerprints],
+    );
+  }
 });
