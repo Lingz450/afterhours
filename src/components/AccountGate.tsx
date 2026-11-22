@@ -18,10 +18,13 @@ import { Logo } from "./Lobby";
 import { ThemeToggle } from "./ThemeToggle";
 import { PrintedCard } from "./LandingCards";
 import { VerificationCode } from "./VerificationCode";
-import { TableLoader } from "./TableLoading";
+import { TableLoading } from "./TableLoading";
 import { InviteWelcome } from "./InviteWelcome";
 import { EmailEntry } from "./EmailEntry";
-import { forgetAccountProfile, rememberAccountProfile } from "../lib/landing-account";
+import {
+  forgetAccountProfile,
+  rememberAccountProfile,
+} from "../lib/landing-account";
 import type { CodeSlotsStatus } from "./reactbits/CodeSlots";
 
 export interface OnlineProfile extends PlayerProfile {
@@ -141,6 +144,9 @@ export function AccountGate({
   };
   if (user?.emailVerified && profile)
     return children({ user, profile, saveProfile, signOut });
+  // While the sign-in is checked, show the plain loading page. The sign-in
+  // page itself would flash up for someone who is already signed in.
+  if (loading) return <TableLoading onHome={onHome} />;
   return (
     <div className="online-shell account-screen">
       <header className="online-header">
@@ -190,19 +196,9 @@ export function AccountGate({
             </span>
           </div>
         </section>
-        <section
-          className="account-panel"
-          aria-label="Your account"
-          aria-busy={loading}
-        >
+        <section className="account-panel" aria-label="Your account">
           <InviteWelcome />
-          {loading ? (
-            <TableLoader
-              compact
-              title="Checking your sign-in…"
-              description="Getting your account ready."
-            />
-          ) : restricted ? (
+          {restricted ? (
             <>
               <h1>Your table is paused.</h1>
               <p role="alert">{error}</p>

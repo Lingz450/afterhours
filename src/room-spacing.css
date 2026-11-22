@@ -1,0 +1,40 @@
+/* Room pages: a gap under the header, and no scrolling unless the page is long. */
+
+/* The header's top margin used to collapse out of the shell and push the page
+   16px past the screen, so even a short page could be scrolled. Keeping the
+   margin inside the shell fixes that. The 80px of bottom padding is trimmed too,
+   so a page only scrolls when its content really is longer than the window. */
+.online-shell {
+  display: flow-root;
+  padding-bottom: 40px;
+}
+
+/* The room (and the mood wash behind it) no longer sits flush against the
+   header or the banner above it. */
+.online-shell .online-room {
+  margin-top: 20px;
+}
+.online-shell .online-setup,
+.online-shell .online-studio {
+  margin-top: 8px;
+}
+@media (max-width: 700px) {
+  .online-shell .online-room {
+    margin-top: 14px;
+  }
+}
+
+/* Labelled dropdowns (the website's own menus instead of the browser's). */
+.themed-field {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  font-size: 14px;
+  color: #e0d6cd;
+}
+.themed-field > span {
+  font-weight: 500;
+}
+.themed-field .themed-select-trigger {
+  width: 100%;
+}

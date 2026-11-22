@@ -24,6 +24,10 @@ const SHAREABLE: GameId[] = [
   "knowme",
   "together",
   "bothsides",
+  "takes",
+  "meld",
+  "whosaid",
+  "rank",
 ];
 
 /**
@@ -60,6 +64,10 @@ const INK: Record<GameId, { bg: string; fg: string }> = {
   knowme: { bg: "#b6d8d9", fg: "#203d46" },
   together: { bg: "#e1bcb1", fg: "#4b302d" },
   bothsides: { bg: "#b9d1ae", fg: "#25392a" },
+  takes: { bg: "#e0674f", fg: "#fff1ea" },
+  meld: { bg: "#aebcf2", fg: "#222c5a" },
+  whosaid: { bg: "#d9a8e0", fg: "#3d2145" },
+  rank: { bg: "#a9dcc8", fg: "#173f33" },
 };
 // Dash rhythm of the travelling light, as on screen (fractions of the edge).
 const RUNNER: Record<string, number[]> = {

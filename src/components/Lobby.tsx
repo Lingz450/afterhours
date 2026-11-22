@@ -176,7 +176,7 @@ export function Lobby({
               transition={{ duration: 1, delay: 0.2, ease: soft }}
             >
               <p>
-                Eight card games for adults, two to eight at a table.
+                Twelve card games for adults, two to eight at a table.
                 <br />
                 Private answers, revealed together.
               </p>
@@ -225,7 +225,7 @@ export function Lobby({
           </div>
           <div>
             <p>
-              Eight ways to play.
+              Twelve ways to play.
               <br />A few unfamiliar sides of your person.
             </p>
             <button className="landing-text-button" onClick={onHelp}>
@@ -269,8 +269,12 @@ export function Lobby({
                       "likely",
                       "together",
                       "bothsides",
+                      "takes",
+                      "meld",
+                      "rank",
                     ].includes(g.id)) ||
-                  (filter === "guess" && ["lies", "knowme"].includes(g.id)) ||
+                  (filter === "guess" &&
+                    ["lies", "knowme", "whosaid"].includes(g.id)) ||
                   (filter === "turns" && g.id === "truth"),
               )
               .map((game, i) => (
@@ -286,7 +290,7 @@ export function Lobby({
                   aria-label={`Play ${game.name}`}
                 >
                   <div className="collection-art">
-                    <span className="collection-number">0{i + 1}</span>
+                    <span className="collection-number">{String(i + 1).padStart(2, "0")}</span>
                     <div className="collection-pack">
                       <span className="pack-edge edge-one" />
                       <span className="pack-edge edge-two" />
@@ -302,7 +306,7 @@ export function Lobby({
                       <p>{game.tagline}</p>
                     </div>
                     <span>
-                      {["lies", "knowme"].includes(game.id)
+                      {["lies", "knowme", "whosaid"].includes(game.id)
                         ? "Guess each other"
                         : game.id === "truth"
                           ? "Take turns"
@@ -316,7 +320,7 @@ export function Lobby({
           {filter === "all" && (
             <button
               className="collection-item collection-mix-tile"
-              aria-label="Play Mix all eight"
+              aria-label="Play Mix all twelve"
               onClick={() => onStart("mix")}
             >
               <div className="collection-art">
@@ -326,7 +330,7 @@ export function Lobby({
                 <div className="mix-tile-face">
                   <small>afterhours.</small>
                   <strong>
-                    All eight.
+                    All twelve.
                     <br />
                     One night.
                   </strong>
@@ -339,7 +343,7 @@ export function Lobby({
               </div>
               <div className="collection-caption">
                 <div>
-                  <h3>Mix all eight</h3>
+                  <h3>Mix all twelve</h3>
                   <p>Can’t pick? Start with First Deal.</p>
                 </div>
                 <span>All ways to play</span>

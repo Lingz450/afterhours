@@ -122,6 +122,17 @@ export async function recordRound(
     x.recap.together++;
     if (result.outcome?.matched) x.recap.matches++;
   }
+  // Mind Meld: how often the table landed on the same word.
+  if (!result.outcome?.passed && room.current_game === "meld") {
+    x.recap.melds = (x.recap.melds ?? 0) + 1;
+    if (result.outcome?.matched) x.recap.meldMatches = (x.recap.meldMatches ?? 0) + 1;
+  }
+  // Who Said It?: every guess counts, like the other guessing games.
+  if (!result.outcome?.passed && room.current_game === "whosaid") {
+    const scores = result.outcome?.scores ?? [];
+    x.recap.guesses += scores.reduce((sum, s) => sum + s.of, 0);
+    x.recap.correct += scores.reduce((sum, s) => sum + s.right, 0);
+  }
   if (
     !result.outcome?.passed &&
     ["knowme", "lies"].includes(room.current_game)
@@ -480,6 +491,10 @@ export async function nightAction(c, room, members, me, action, input, result) {
         "knowme",
         "together",
         "bothsides",
+        "takes",
+        "meld",
+        "whosaid",
+        "rank",
       ].includes(mode)
     )
       throw fail("Choose a deck for the next eight.");

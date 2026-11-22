@@ -169,8 +169,8 @@ export default function App() {
                 <p>
                   Sign in, verify your email, and send your invite link. Two
                   people is the minimum; up to eight can play, each with their
-                  own account. Seven games work for any group, and Both Sides is
-                  for exactly two.
+                  own account. Most games work for any group; Both Sides is for
+                  exactly two and Who Said It? needs three or more.
                 </p>
               </div>
             </li>

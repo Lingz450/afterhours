@@ -58,6 +58,43 @@ export function DeckInsignia({ game }: { game: GameId }) {
               />
             ),
           )}
+        {game === "takes" &&
+          // A spread of opinions: bars of different lengths around the middle.
+          Array.from({ length: 9 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${90 - [14, 32, 52, 66, 72, 62, 46, 28, 12][i]} ${40 + i * 12} H${90 + [20, 38, 54, 64, 70, 58, 40, 24, 10][i]}`}
+            />
+          ))}
+        {game === "meld" &&
+          // Squares turning toward one another until they overlap.
+          Array.from({ length: 9 }, (_, i) => (
+            <rect
+              key={i}
+              x={34 + i * 6}
+              y={34 + i * 6}
+              width={112 - i * 12}
+              height={112 - i * 12}
+              rx={6}
+              transform={`rotate(${i * 9} 90 90)`}
+            />
+          ))}
+        {game === "whosaid" &&
+          // Speech bubbles, one inside the next.
+          Array.from({ length: 8 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${30 + i * 8} ${40 + i * 6} H${150 - i * 8} V${112 - i * 4} H${80 - i * 3} L${52 + i * 3} ${142 - i * 2} V${112 - i * 4} H${30 + i * 8} Z`}
+            />
+          ))}
+        {game === "rank" &&
+          // A staircase, first place on the right.
+          Array.from({ length: 9 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${24 + i * 14} 150 V${150 - (i + 1) * 12}`}
+            />
+          ))}
         {game === "bothsides" &&
           Array.from({ length: 9 }, (_, i) => (
             <g key={i}>
@@ -138,6 +175,34 @@ const titles: Record<GameId, React.ReactNode> = {
       Both
       <br />
       <em>sides.</em>
+    </>
+  ),
+  takes: (
+    <>
+      Hot
+      <br />
+      <em>takes.</em>
+    </>
+  ),
+  meld: (
+    <>
+      Mind
+      <br />
+      <em>meld.</em>
+    </>
+  ),
+  whosaid: (
+    <>
+      Who
+      <br />
+      <em>said it?</em>
+    </>
+  ),
+  rank: (
+    <>
+      Rank
+      <br />
+      <em>it.</em>
     </>
   ),
   truth: (

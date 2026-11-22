@@ -1,5 +1,9 @@
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
-import { clientKnowsBothSides } from "./connection-games.mjs";
+import {
+  clientKnowsBothSides,
+  clientKnowsPartyGames,
+} from "./connection-games.mjs";
+import { sizeProblem } from "./room-rules.mjs";
 import {
   createAccountRoom,
   validateRoomConfig,
@@ -296,6 +300,9 @@ export function attachDiscoveryApi(
           );
         } else {
           const config = validateRoomConfig(input.config);
+          // A nudge makes a table of two.
+          const tooSmall = sizeProblem(config.mode, 2);
+          if (tooSmall) throw fail(tooSmall);
           await canMeet(c, me, target);
           const regular = await mutual(c, me, target);
           if (
@@ -425,7 +432,9 @@ export function attachDiscoveryApi(
               409,
             );
           if (
-            (["lies", "knowme", "together"].includes(request.mode) ||
+            (["lies", "knowme", "together", "takes", "meld", "whosaid", "rank"].includes(
+              request.mode,
+            ) ||
               (request.mode === "mix" && request.edition >= 2)) &&
             !["2", "3"].includes(req.headers["x-afterhours-edition"])
           )
@@ -434,6 +443,12 @@ export function attachDiscoveryApi(
             (request.mode === "bothsides" ||
               (request.mode === "mix" && request.edition === 2)) &&
             !clientKnowsBothSides(req.headers)
+          )
+            throw fail("Reload Afterhours to play this newer game.", 409);
+          if (
+            (["takes", "meld", "whosaid", "rank"].includes(request.mode) ||
+              (request.mode === "mix" && request.edition === 3)) &&
+            !clientKnowsPartyGames(req.headers)
           )
             throw fail("Reload Afterhours to play this newer game.", 409);
           await canMeet(c, me, request.sender_id);

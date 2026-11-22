@@ -66,7 +66,7 @@ export async function onlineRequest(
       headers: {
         Authorization: `Bearer ${token}`,
         "X-Afterhours-Edition": "3",
-        "X-Afterhours-Games": "bothsides",
+        "X-Afterhours-Games": "bothsides,party",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),

@@ -9,6 +9,10 @@ export const flamePalettes = {
   never: ["#b287ff", "#e7c8ff"],
   likely: ["#bcf56c", "#f5ffc2"],
   rather: ["#ff70aa", "#87dfff"],
+  takes: ["#ff5a3c", "#ffd0a8"],
+  meld: ["#7b8cff", "#d9deff"],
+  whosaid: ["#e36bff", "#f6d2ff"],
+  rank: ["#35e0a8", "#d4fff0"],
 } as const;
 export const flameWisps = {
   truth: [

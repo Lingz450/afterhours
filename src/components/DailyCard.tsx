@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { onlineRequest } from "../lib/account";
 import type { DailyState } from "../lib/night-types";
+import { ThemedSelect } from "./ThemedSelect";
 export function DailyCard({
   player,
 }: {
@@ -63,19 +64,18 @@ export function DailyCard({
         <>
           <h2>{card.prompt.text}</h2>
           {(card.recent?.length ?? 0) > 1 && (
-            <label>
-              Recent daily conversations
-              <select
+            <div className="themed-field">
+              <span>Recent daily conversations</span>
+              <ThemedSelect
+                label="Recent daily conversations"
                 value={selected ?? card.id}
-                onChange={(e) => setSelected(e.target.value)}
-              >
-                {card.recent?.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {new Date(c.day).toLocaleDateString()}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={setSelected}
+                options={(card.recent ?? []).map((c) => ({
+                  value: c.id,
+                  label: new Date(c.day).toLocaleDateString(),
+                }))}
+              />
+            </div>
           )}
           <p>
             One card per UTC day, at your own pace. This conversation expires{" "}

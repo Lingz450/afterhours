@@ -585,3 +585,86 @@ body .connection-round .online-prompt-bothsides {
     display: none;
   }
 }
+
+/* ---------- The party games: Hot Takes, Mind Meld, Who Said It?, Rank It ---------- */
+.printed-takes {
+  background: #e0674f;
+  color: #fff1ea;
+}
+.printed-meld {
+  background: #aebcf2;
+  color: #222c5a;
+}
+.printed-whosaid {
+  background: #d9a8e0;
+  color: #3d2145;
+}
+.printed-rank {
+  background: #a9dcc8;
+  color: #173f33;
+}
+.printed-takes .printed-name,
+.printed-meld .printed-name,
+.printed-whosaid .printed-name,
+.printed-rank .printed-name {
+  font-size: 28px;
+  line-height: 1.13;
+}
+.printed-takes .deck-insignia,
+.printed-meld .deck-insignia,
+.printed-whosaid .deck-insignia,
+.printed-rank .deck-insignia {
+  width: 115px;
+  height: 115px;
+}
+.collection-takes .collection-art {
+  background: #2a1a17;
+}
+.collection-meld .collection-art {
+  background: #1b1f33;
+}
+.collection-whosaid .collection-art {
+  background: #2a1c2d;
+}
+.collection-rank .collection-art {
+  background: #182a24;
+}
+.collection-takes .collection-number,
+.collection-takes .collection-open,
+.collection-meld .collection-number,
+.collection-meld .collection-open,
+.collection-whosaid .collection-number,
+.collection-whosaid .collection-open,
+.collection-rank .collection-number,
+.collection-rank .collection-open {
+  color: #e1cbb9;
+  border-color: #e1cbb944;
+}
+.online-prompt-takes {
+  --game-color: #ff7a5c;
+}
+.online-prompt-meld {
+  --game-color: #9aa8ff;
+}
+.online-prompt-whosaid {
+  --game-color: #dc9be4;
+}
+.online-prompt-rank {
+  --game-color: #8fd9bd;
+}
+body .connection-round .online-prompt-takes {
+  background: #34170f;
+  color: #ffd9cf;
+}
+body .connection-round .online-prompt-meld {
+  background: #1a2040;
+  color: #dfe4ff;
+}
+body .connection-round .online-prompt-whosaid {
+  background: #34183a;
+  color: #f6dcfa;
+}
+body .connection-round .online-prompt-rank {
+  background: #12302a;
+  color: #d4f5e8;
+}

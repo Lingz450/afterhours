@@ -154,7 +154,7 @@ export function RoomSetup({
                   <Shuffle size={21} />
                 </span>
                 <span>
-                  <strong>Mix all eight</strong>
+                  <strong>Mix all twelve</strong>
                   <small>A different kind of trouble every round.</small>
                 </span>
                 <span className="studio-selection" aria-hidden="true">
@@ -204,7 +204,9 @@ export function RoomSetup({
               <p className="studio-deck-help">
                 {selected?.id === "bothsides"
                   ? "Both Sides is a two-player game, so this room stays at two."
-                  : `Two players to start; up to ${selected?.max ?? 8} can join with the invite link. ${mode === "mix" ? "Both Sides sits out when three or more play." : ""}`}
+                  : selected?.id === "whosaid"
+                    ? `Who Said It? needs at least three players, and up to ${selected.max} can play.`
+                    : `Two players to start; up to ${selected?.max ?? 8} can join with the invite link. ${mode === "mix" ? "Both Sides sits out when three or more play, and Who Said It? joins once there are three." : ""}`}
               </p>
             </fieldset>
             <section
@@ -262,8 +264,7 @@ export function RoomSetup({
                     onChange={(e) => setWarmup(e.target.checked)}
                   />
                   <span>
-                    Warm up · start Chill and ask everyone before going
-                    further.
+                    Warm up · start Chill and ask everyone before going further.
                   </span>
                 </label>
                 <div className="online-segments studio-segments">
@@ -285,7 +286,7 @@ export function RoomSetup({
                 </div>
               </fieldset>
               <div className="studio-plan">
-                <span>{selected?.name ?? "All eight games"}</span>
+                <span>{selected?.name ?? "All twelve games"}</span>
                 <span>
                   {rounds} rounds ·{" "}
                   {heat === "afterdark"

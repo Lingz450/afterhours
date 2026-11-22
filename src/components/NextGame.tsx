@@ -20,17 +20,20 @@ export function NextGame({
   pending: boolean;
 }) {
   const [changing, setChanging] = useState(false);
-  // Both Sides compares exactly two people, so a bigger table cannot pick it.
-  const crowd = state.members.length > 2;
-  const [mode, setMode] = useState<Mode>(
-    crowd && state.mode === "bothsides" ? "mix" : state.mode,
-  );
+  // Some games set their own size (Both Sides is exactly two, Who Said It? needs
+  // three or more), so this table can only pick the ones that fit it.
+  const count = state.members.length;
+  const fits = (id: Mode) => {
+    const game = games.find((g) => g.id === id);
+    return !game || (count >= game.min && count <= game.max);
+  };
+  const [mode, setMode] = useState<Mode>(fits(state.mode) ? state.mode : "mix");
   const [heat, setHeat] = useState<Heat>(state.heat);
   const [deep, setDeep] = useState(state.deep);
   const [rounds, setRounds] = useState(state.rounds);
   const name = (id: Mode) =>
     id === "mix"
-      ? "Mix all eight"
+      ? "Mix all twelve"
       : (games.find((game) => game.id === id)?.name ?? "A new game");
   const go = () =>
     void action("continue", { mode, heat, rounds, deep, edition: 2 });
@@ -59,12 +62,18 @@ export function NextGame({
                   key={id}
                   aria-pressed={mode === id}
                   onClick={() => setMode(id)}
-                  disabled={pending || (crowd && id === "bothsides")}
+                  disabled={pending || !fits(id)}
                 >
-                  {id === "mix" ? <Shuffle size={15} aria-hidden="true" /> : null}
+                  {id === "mix" ? (
+                    <Shuffle size={15} aria-hidden="true" />
+                  ) : null}
                   {name(id)}
-                  {crowd && id === "bothsides" ? (
-                    <small> · two players only</small>
+                  {!fits(id) ? (
+                    <small>
+                      {id === "bothsides"
+                        ? " · two players only"
+                        : " · needs three or more"}
+                    </small>
                   ) : null}
                 </button>
               ))}
@@ -131,8 +140,8 @@ export function NextGame({
         {changing ? "Keep the same game" : "Choose something else"}
       </button>
       <p className="next-game-note">
-        {partner ?? "Everyone"} sees what’s next before the first card, and
-        you stay in the same room. No new link.
+        {partner ?? "Everyone"} sees what’s next before the first card, and you
+        stay in the same room. No new link.
       </p>
     </div>
   );

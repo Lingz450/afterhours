@@ -1,3 +1,4 @@
+import { onlineError } from "./account-auth.mjs";
 import limits from "../src/data/room-limits.json" with { type: "json" };
 
 // How many players a room holds. Two is the least a game needs; anyone with the
@@ -8,6 +9,30 @@ export const MAX_PLAYERS = limits.max;
 
 // Games that only make sense between exactly two people.
 export const TWO_PLAYER_GAMES = ["bothsides"];
+// The four party games added after Both Sides. Rooms for them need the database
+// to accept their mode names (migration 017).
+export const MORE_GAMES = ["takes", "meld", "whosaid", "rank"];
+// How many players a game needs. Anything not listed takes two to the cap.
+export const GAME_SIZES = {
+  bothsides: { min: 2, max: 2 },
+  // Everyone guesses who wrote which line, which needs at least two other lines.
+  whosaid: { min: 3, max: MAX_PLAYERS },
+};
+/**
+ * Rooms for the party games need migration 017. Until it is applied they are
+ * left out of mixes and refused plainly instead of failing in the database.
+ */
+export async function partyReady(c, mode, roster) {
+  const ready = await hasMoreGames(c);
+  if (!ready && MORE_GAMES.includes(mode))
+    throw onlineError(
+      "That game arrives with the next update. Pick another game for now.",
+      409,
+    );
+  return ready ? roster : roster.filter((g) => !MORE_GAMES.includes(g));
+}
+export const maxPlayersFor = (mode) => GAME_SIZES[mode]?.max ?? MAX_PLAYERS;
+export const minPlayersFor = (mode) => GAME_SIZES[mode]?.min ?? MIN_PLAYERS;
 
 /**
  * Who takes part in the current round. Someone who joins mid-game watches the
@@ -30,7 +55,10 @@ export function actorOf(room, members) {
 }
 /** The games a mix can deal to this many players. */
 export const gamesFor = (roster, count) =>
-  count === 2 ? roster : roster.filter((g) => !TWO_PLAYER_GAMES.includes(g));
+  roster.filter((g) => {
+    const size = GAME_SIZES[g];
+    return !size || (count >= size.min && count <= size.max);
+  });
 /** Why a room of this size cannot play this mode, or null if it can. */
 export function sizeProblem(mode, count) {
   if (count < MIN_PLAYERS)
@@ -39,6 +67,8 @@ export function sizeProblem(mode, count) {
     return `A room holds up to ${MAX_PLAYERS} players.`;
   if (TWO_PLAYER_GAMES.includes(mode) && count !== 2)
     return "Both Sides is for exactly two players. Pick another game for this many, or mix it up.";
+  if (count < minPlayersFor(mode))
+    return "Who Said It? needs at least three players. Add someone, or pick another game.";
   return null;
 }
 
@@ -58,4 +88,22 @@ export async function hasJoinRound(c) {
   );
   joinRoundKnown = found.rows.length > 0;
   return joinRoundKnown;
+}
+
+let moreKnown = false;
+let moreCheckedAt = 0;
+/**
+ * The party games need migration 017, which lets the database store their mode
+ * names. Until it is applied they are left out of mixes and refused clearly,
+ * rather than failing with a database error.
+ */
+export async function hasMoreGames(c) {
+  if (moreKnown) return true;
+  if (Date.now() - moreCheckedAt < 60000) return false;
+  moreCheckedAt = Date.now();
+  const found = await c.query(
+    "SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname='online_rooms_mode_check'",
+  );
+  moreKnown = found.rows.some((row) => String(row.def).includes("'whosaid'"));
+  return moreKnown;
 }

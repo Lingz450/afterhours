@@ -2,6 +2,7 @@ import { allGames } from "./connection-games.mjs";
 import { randomBytes, createHash } from "node:crypto";
 import { onlineError as fail } from "./account-auth.mjs";
 import { event } from "./product-metrics.mjs";
+import { partyReady } from "./room-rules.mjs";
 
 // Which games a "mix" rotates through. Older clients keep the four classics.
 export const gameRoster = (edition) =>
@@ -41,6 +42,22 @@ export async function createAccountRoom(
   via = guestId ? "nudge" : "invite",
 ) {
   const config = validateRoomConfig(input);
+  // A mix of every game, or a single party game, needs migration 017.
+  const roster =
+    config.edition >= 2
+      ? config.preset === "first-deal"
+        ? [
+            "rather",
+            "never",
+            "likely",
+            "truth",
+            "lies",
+            "knowme",
+            "together",
+            "bothsides",
+          ]
+        : await partyReady(c, config.mode, allGames)
+      : ["truth", "never", "likely", "rather"];
   await c.query(
     "SELECT id FROM afterhours.profiles WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",
     [[hostId, ...(guestId ? [guestId] : [])]],
@@ -67,20 +84,7 @@ export async function createAccountRoom(
         config.heat,
         config.deep,
         config.rounds,
-        config.edition >= 2
-          ? config.preset === "first-deal"
-            ? [
-                "rather",
-                "never",
-                "likely",
-                "truth",
-                "lies",
-                "knowme",
-                "together",
-                "bothsides",
-              ]
-            : allGames
-          : ["truth", "never", "likely", "rather"],
+        roster,
         config.edition === 3 ? 3 : 2,
         config.edition === 3
           ? {

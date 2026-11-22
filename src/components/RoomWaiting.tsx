@@ -36,12 +36,14 @@ export function RoomWaiting({
   const reduced = useReducedMotion();
   const host = state.hostId === you;
   const ready = state.members.length;
-  const remaining = Math.max(0, minimum - ready);
   const game = games.find((game) => game.id === state.mode);
-  // Both Sides compares two people, so that table is exactly two.
-  const twoOnly = state.mode === "bothsides";
-  const capacity = twoOnly ? 2 : (state.capacity ?? 8);
-  const startable = ready >= minimum && ready <= capacity;
+  // Some games set their own size: Both Sides is exactly two, and Who Said It?
+  // needs at least three.
+  const needs = Math.max(minimum, game?.min ?? minimum);
+  const capacity = game?.max ?? state.capacity ?? 8;
+  const twoOnly = capacity === 2;
+  const remaining = Math.max(0, needs - ready);
+  const startable = ready >= needs && ready <= capacity;
   return (
     <motion.section
       className="online-waiting room-lounge"
@@ -113,7 +115,9 @@ export function RoomWaiting({
       <div className="online-roster lounge-roster">
         <div className="lounge-roster-heading">
           <h2>At the table</h2>
-          <span aria-label={`${state.members.length} of ${capacity} seats taken`}>
+          <span
+            aria-label={`${state.members.length} of ${capacity} seats taken`}
+          >
             {state.members.length}
             <small>/{capacity}</small>
           </span>
@@ -177,23 +181,25 @@ export function RoomWaiting({
         <div className="lounge-ready">
           <div>
             <span>
-              {ready >= minimum
+              {ready >= needs
                 ? "Ready when you are"
-                : `${ready} of ${minimum} joined`}
+                : `${ready} of ${needs} joined`}
             </span>
-            <span>{twoOnly ? "2 players" : `${minimum}–${capacity} players`}</span>
+            <span>
+              {twoOnly ? "2 players" : `${needs}–${capacity} players`}
+            </span>
           </div>
           <div
             className="lounge-ready-track"
             role="progressbar"
             aria-label="Players joined"
             aria-valuemin={0}
-            aria-valuemax={minimum}
-            aria-valuenow={Math.min(ready, minimum)}
+            aria-valuemax={needs}
+            aria-valuenow={Math.min(ready, needs)}
           >
             <motion.span
               initial={false}
-              animate={{ width: `${Math.min(ready / minimum, 1) * 100}%` }}
+              animate={{ width: `${Math.min(ready / needs, 1) * 100}%` }}
               transition={{
                 duration: reduced ? 0 : 0.7,
                 ease: [0.16, 1, 0.3, 1],
@@ -227,6 +233,16 @@ export function RoomWaiting({
         {state.mode === "mix" && ready > 2 && (
           <p className="lounge-start-note">
             Both Sides is for two, so it sits out while three or more play.
+          </p>
+        )}
+        {state.mode === "mix" && ready < 3 && (
+          <p className="lounge-start-note">
+            Who Said It? joins the mix once three of you are here.
+          </p>
+        )}
+        {state.mode === "whosaid" && ready < 3 && (
+          <p className="lounge-start-note">
+            Who Said It? needs at least three players.
           </p>
         )}
       </div>

@@ -15,6 +15,7 @@ import { SafetyReport } from "./SafetyReport";
 import { downloadCalendar } from "../lib/calendar";
 import { DeleteAccount } from "./DeleteAccount";
 import { SupportInbox } from "./SupportInbox";
+import { ThemedSelect } from "./ThemedSelect";
 type Person = PlayerProfile & { id: string };
 interface Regular {
   player: Person;
@@ -520,41 +521,46 @@ function PlaySettings({
             off removes me from discovery and cancels incoming pending nudges.
           </span>
         </label>
-        <label>
-          With someone new, I keep it…
-          <select
+        <div className="themed-field">
+          <span>With someone new, I keep it…</span>
+          <ThemedSelect
+            label="With someone new, I keep it"
             value={draft.ceiling}
-            onChange={(e) =>
+            onChange={(ceiling) =>
               setDraft({
                 ...draft,
-                ceiling: e.target.value as PlayPreferences["ceiling"],
+                ceiling: ceiling as PlayPreferences["ceiling"],
               })
             }
-          >
-            <option value="chill">Chill</option>
-            <option value="bold">Bold</option>
-            <option value="afterdark">After dark</option>
-          </select>
-        </label>
+            options={[
+              { value: "chill", label: "Chill" },
+              { value: "bold", label: "Bold" },
+              { value: "afterdark", label: "After dark" },
+            ]}
+          />
+        </div>
         <p>Your ceiling also protects any proposed move to After dark.</p>
-        <label>
-          Show my photo to
-          <select
+        <div className="themed-field">
+          <span>Show my photo to</span>
+          <ThemedSelect
+            label="Show my photo to"
             value={draft.photoVisibility}
-            onChange={(e) =>
+            onChange={(photoVisibility) =>
               setDraft({
                 ...draft,
-                photoVisibility: e.target
-                  .value as PlayPreferences["photoVisibility"],
+                photoVisibility:
+                  photoVisibility as PlayPreferences["photoVisibility"],
               })
             }
-          >
-            <option value="everyone">
-              Eligible players who can see my profile
-            </option>
-            <option value="played">People I have played with</option>
-          </select>
-        </label>
+            options={[
+              {
+                value: "everyone",
+                label: "Eligible players who can see my profile",
+              },
+              { value: "played", label: "People I have played with" },
+            ]}
+          />
+        </div>
         <fieldset>
           <legend>Favourite games · optional</legend>
           {games.map((g) => (

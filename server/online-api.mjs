@@ -3,6 +3,8 @@ import { randomUUID, createHash } from "node:crypto";
 import {
   bothSidesValue,
   clientKnowsBothSides,
+  clientKnowsPartyGames,
+  hasPartyGames,
   hasBothSides,
   connectionGames,
   connectionProjection,
@@ -33,10 +35,17 @@ import {
   actorOf,
   gamesFor,
   hasJoinRound,
+  maxPlayersFor,
+  partyReady,
   roundPlayers,
   sizeProblem,
 } from "./room-rules.mjs";
 import { event } from "./product-metrics.mjs";
+import {
+  guessAnswer,
+  partyGames,
+  validatePartyAnswer,
+} from "./party-games.mjs";
 import { drawClassicPair } from "./pair-draw.mjs";
 import { nextGameRoom } from "./next-game.mjs";
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
@@ -134,6 +143,13 @@ export function validateOnlineAnswer(game, value, members) {
     return { type: "choice", value: value.value };
   if (game === "likely" && members.some((m) => m.id === value?.value))
     return { type: "choice", value: value.value };
+  if (partyGames.includes(game)) {
+    const answer = validatePartyAnswer(game, value);
+    if (answer) return answer;
+    if (game === "meld") throw fail("Type one word, up to 24 characters.");
+    if (game === "whosaid")
+      throw fail("Write a line, up to 140 characters.");
+  }
   throw fail("Choose one of the options on this card.");
 }
 
@@ -301,7 +317,11 @@ async function snapshot(c, room, you) {
                   result.choicesComplete &&
                   !result.complete
                 ? "reflect"
-                : !room.current_card
+                : room.current_game === "whosaid" &&
+                    result.choicesComplete &&
+                    !result.complete
+                  ? "guess"
+                  : !room.current_card
                   ? "choose"
                   : result.complete
                     ? "reveal"
@@ -561,9 +581,11 @@ export function attachOnlineApi(
             `This room is full. A room holds up to ${MAX_PLAYERS} players.`,
             409,
           );
-        if (room.mode === "bothsides" && seated >= 2)
+        if (seated >= maxPlayersFor(room.mode))
           throw fail(
-            "Both Sides is a two-player game, and this table already has its two.",
+            room.mode === "bothsides"
+              ? "Both Sides is a two-player game, and this table already has its two."
+              : "This room is full.",
             409,
           );
         // Joining a running game: watch the round on the table, play from the next.
@@ -601,6 +623,8 @@ export function attachOnlineApi(
       )
         throw fail("Reload Afterhours to play this newer game.", 409);
       if (hasBothSides(room) && !clientKnowsBothSides(req.headers))
+        throw fail("Reload Afterhours to play this newer game.", 409);
+      if (hasPartyGames(room) && !clientKnowsPartyGames(req.headers))
         throw fail("Reload Afterhours to play this newer game.", 409);
       await c.query(
         "UPDATE afterhours.online_members SET seen_at=now() WHERE room_id=$1 AND profile_id=$2",
@@ -714,7 +738,7 @@ export function attachOnlineApi(
       } else if (b.action === "reflect") {
         if (
           room.status !== "playing" ||
-          room.current_game !== "together" ||
+          !["together", "whosaid"].includes(room.current_game) ||
           input.round !== room.round_number
         )
           throw fail("This round has changed.", 409);
@@ -729,19 +753,23 @@ export function attachOnlineApi(
         if (!projection.choicesComplete || projection.outcome?.passed)
           throw fail("Choose together before sharing a reflection.", 409);
         if (
-          !projection.choices.some(
-            (a) => a.id === me.id && a.answer.type !== "pass",
+          !answers.some(
+            (a) => a.profile_id === me.id && a.answer.type !== "pass",
           )
         )
           throw fail("Only players who chose can share a reflection.", 403);
-        const reflection = reflectionAnswer(input.answer);
+        const reflection =
+          room.current_game === "whosaid"
+            ? guessAnswer(input.answer, room, answers, me.id)
+            : reflectionAnswer(input.answer);
         const previous = answers.find(
           (a) => a.profile_id === me.id,
         )?.reflection;
         if (
           previous &&
           (previous.type !== reflection.type ||
-            previous.text !== reflection.text)
+            previous.text !== reflection.text ||
+            JSON.stringify(previous.map) !== JSON.stringify(reflection.map))
         )
           throw fail("Your reflection is already shared.", 409);
         await c.query(
@@ -819,6 +847,7 @@ export function attachOnlineApi(
         if (members.length < MIN_PLAYERS)
           throw fail("You need at least two players at the table.", 409);
         const next = nextGameRoom(input);
+        next.game_roster = await partyReady(c, next.mode, next.game_roster);
         const tooMany = sizeProblem(next.mode, members.length);
         if (tooMany) throw fail(tooMany, 409);
         await enforceGroupCeilings(

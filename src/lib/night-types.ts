@@ -7,6 +7,9 @@ export interface NightRecap {
   together: number;
   correct: number;
   guesses: number;
+  /** Mind Meld rounds played, and how many ended with a matching word. */
+  melds?: number;
+  meldMatches?: number;
 }
 export interface NightProduct {
   revealAt?: number | null;
