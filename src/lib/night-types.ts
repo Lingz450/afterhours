@@ -28,7 +28,7 @@ export interface NightProduct {
     voted: boolean;
   } | null;
   moodNotice: string | null;
-  storyRequest: { id: string; round: number } | null;
+  storyRequest: { id: string; round: number; from?: string } | null;
 }
 export interface NightPlan {
   mode: Mode;

@@ -282,7 +282,7 @@ function ChatPanel({
       </div>
       <div className="chat-toolbar">
         <div className="chat-member-avatars" aria-label="People in this room">
-          {room.members.slice(0, 5).map((person, i) => (
+          {room.members.slice(0, 8).map((person, i) => (
             <span
               key={person.id}
               title={person.name}

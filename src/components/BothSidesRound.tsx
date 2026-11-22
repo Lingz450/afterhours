@@ -31,7 +31,12 @@ export function BothSidesRound({
   // After submitting, players can still change their answers until their
   // partner has submitted.
   const [changing, setChanging] = useState(false);
-  const partner = state.members.find((m) => m.id !== state.you);
+  // Someone who joined during this round watches it, and plays from the next.
+  const players = state.players ?? state.members.map((m) => m.id);
+  const watching = !players.includes(state.you);
+  const partner = state.members.find(
+    (m) => players.includes(m.id) && m.id !== state.you,
+  );
   const partnerName = partner?.name ?? "your partner";
   const host = state.you === state.hostId;
   const locked = pending || !connected;
@@ -91,7 +96,14 @@ export function BothSidesRound({
         </p>
       </motion.div>
 
-      {!reveal && (!state.yourAnswer || changing) && (
+      {!reveal && watching && (
+        <p className="connection-watching" role="status">
+          You joined during this round, so you’ll watch this one and play from
+          the next card. Both Sides is for two, so it sits out once three or
+          more are playing.
+        </p>
+      )}
+      {!reveal && !watching && (!state.yourAnswer || changing) && (
         <div className="bs-answer">
           <ol className="bs-steps" aria-label="Your two answers">
             <li aria-current={step === 0 ? "step" : undefined}>

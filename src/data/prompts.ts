@@ -4,6 +4,7 @@ export type GameId = ClassicGameId | ConnectionGameId;
 export type Mode = GameId | "mix";
 export type Heat = "chill" | "bold" | "afterdark";
 export type Kind = "truth" | "dare" | "never" | "likely" | "rather";
+import limits from "./room-limits.json" with { type: "json" };
 import { extraPrompts } from "./extra-prompts";
 import { adultPrompts } from "./adult-prompts";
 import { nightPrompts } from "./night-prompts";
@@ -22,6 +23,15 @@ export interface Prompt {
   spicy?: boolean;
 }
 
+// Two is the least a game needs; anyone with the invite link can join up to the
+// cap. Both Sides compares exactly two people, so it stays at two.
+const groupPlayers = {
+  players: `${limits.min}–${limits.max}`,
+  min: limits.min,
+  max: limits.max,
+};
+const twoPlayers = { players: "2", min: 2, max: 2 };
+
 export const games = [
   {
     id: "truth" as const,
@@ -30,8 +40,7 @@ export const games = [
     tagline: "Spill it. Or prove it.",
     description: "A little honesty. A little audacity.",
     color: "#f48b6d",
-    players: "2",
-    min: 2,
+    ...groupPlayers,
     tag: "THE CLASSIC",
     group: "all",
   },
@@ -42,8 +51,7 @@ export const games = [
     tagline: "Oh, so you have?",
     description: "Turns out, everyone has a story.",
     color: "#c0aff2",
-    players: "2",
-    min: 2,
+    ...groupPlayers,
     tag: "STORY TIME",
     group: "all",
   },
@@ -54,8 +62,7 @@ export const games = [
     tagline: "Names will be named.",
     description: "You already know who it is.",
     color: "#d4e895",
-    players: "2",
-    min: 2,
+    ...groupPlayers,
     tag: "THE GROUP CHAT",
     group: "crew",
   },
@@ -66,8 +73,7 @@ export const games = [
     tagline: "Pick your problem.",
     description: "Two choices. Absolutely no easy way out.",
     color: "#f0adc2",
-    players: "2",
-    min: 2,
+    ...groupPlayers,
     tag: "PICK A SIDE",
     group: "all",
   },
@@ -78,8 +84,7 @@ export const games = [
     tagline: "Three stories. One doesn't add up.",
     description: "Write two true things and one lie. See if they can spot it.",
     color: "#e9bb79",
-    players: "2",
-    min: 2,
+    ...groupPlayers,
     tag: "CALL MY BLUFF",
     group: "all",
   },
@@ -90,8 +95,7 @@ export const games = [
     tagline: "Think you know my answer?",
     description: "One of you answers. The other guesses. Reveal together.",
     color: "#91c9d1",
-    players: "2",
-    min: 2,
+    ...groupPlayers,
     tag: "READ MY MIND",
     group: "all",
   },
@@ -103,8 +107,7 @@ export const games = [
     description:
       "Choose privately, reveal your matches, then go a little deeper.",
     color: "#d8ac9d",
-    players: "2",
-    min: 2,
+    ...groupPlayers,
     tag: "OUR KIND OF CONNECTION",
     group: "two",
   },
@@ -116,8 +119,7 @@ export const games = [
     description:
       "Answer for yourself, then for your partner. Reveal where your views line up.",
     color: "#a7c8a0",
-    players: "2",
-    min: 2,
+    ...twoPlayers,
     tag: "THE VIEW FROM HERE",
     group: "two",
   },

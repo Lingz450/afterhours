@@ -6,13 +6,17 @@ export async function pairHistory(c, members) {
     "SELECT id FROM afterhours.profiles WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",
     [ids],
   );
+  // Shared card history is kept per pair. A bigger table has no single pair,
+  // so there it relies on what each person has seen on their own.
   const together = new Set(
-    (
-      await c.query(
-        "SELECT card_id FROM afterhours.pair_cards WHERE first_id=$1 AND second_id=$2",
-        ids,
-      )
-    ).rows.map((r) => r.card_id),
+    ids.length === 2
+      ? (
+          await c.query(
+            "SELECT card_id FROM afterhours.pair_cards WHERE first_id=$1 AND second_id=$2",
+            ids,
+          )
+        ).rows.map((r) => r.card_id)
+      : [],
   );
   const individual = (
     await c.query(
@@ -42,6 +46,7 @@ export function freshChoice(candidates, history) {
   );
 }
 export async function rememberPair(c, ids, id) {
+  if (ids.length !== 2) return;
   await c.query(
     "INSERT INTO afterhours.pair_cards(first_id,second_id,card_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
     [...ids, id],

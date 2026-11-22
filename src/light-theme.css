@@ -136,3 +136,76 @@ html[data-theme="light"] body [data-slot="switch"][data-state="unchecked"] .app-
     height: 16px;
   }
 }
+
+/* The night screens (First Deal, Find players, regulars, last call, recap) are
+   dark panels first. These are their light twins, chosen by hand. */
+html[data-theme="light"] {
+  --night-paper: #f7f5f1;
+  --night-raised: #efebe4;
+  --night-field: #ffffff;
+  --night-ink: #1d1a17;
+  --night-muted: #5d564e;
+  --night-copper: #8a552c;
+  --night-line: #28201a2e;
+  --night-soft: #efebe4;
+  --night-danger: #a1362a;
+}
+html[data-theme="light"] .first-deal-plan {
+  border-color: #28201a26;
+}
+html[data-theme="light"] .first-deal-plan .online-segments {
+  background: #ebe6de;
+  border-color: #28201a1f;
+}
+html[data-theme="light"] .first-deal-plan .online-segments button[aria-pressed="true"],
+html[data-theme="light"] .online-segments button[aria-pressed="true"] {
+  background: #e6b99a;
+  color: #30231b;
+  box-shadow: 0 1px 2px #28201a33;
+}
+html[data-theme="light"] .first-deal-plan .online-segments button[aria-pressed="false"]:hover {
+  background: #28201a12;
+}
+html[data-theme="light"] .discovery-notice {
+  background: #e4ecd8;
+  color: #35422b;
+}
+html[data-theme="light"] .discovery-block:hover {
+  color: #a1362a;
+}
+
+/* A keyboard ring that shows on white. */
+html[data-theme="light"]
+  :is(button, a, input, textarea, select, summary, [role="button"], [role="tab"]):focus-visible,
+html[data-theme="light"] body .app-dialog .modal-close:focus-visible,
+html[data-theme="light"] input[type="checkbox"]:not(.consent > input):focus-visible {
+  outline: 2px solid #8a552c !important;
+  outline-offset: 2px;
+}
+
+/* Checkboxes: a darker outline on white, and a deep copper fill when checked. */
+html[data-theme="light"] input[type="checkbox"]:not(.consent > input) {
+  border-color: #6f655b;
+  color: #ffffff;
+}
+html[data-theme="light"] input[type="checkbox"]:not(.consent > input):checked {
+  background-color: #8a552c;
+  border-color: #8a552c;
+}
+html[data-theme="light"] input[type="checkbox"]:not(.consent > input):hover:not(:disabled) {
+  border-color: #8a552c;
+}
+
+/* Close buttons on white. */
+html[data-theme="light"] body .app-dialog .modal-close,
+html[data-theme="light"] body .app-dialog [data-slot="dialog-close"] {
+  background: #ffffff;
+  border-color: #28201a47;
+  color: #1d1a17;
+}
+html[data-theme="light"] body .app-dialog .modal-close:hover,
+html[data-theme="light"] body .app-dialog [data-slot="dialog-close"]:hover {
+  background: #f1ede6;
+  border-color: #28201a73;
+  color: #000000;
+}

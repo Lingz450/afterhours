@@ -20,7 +20,11 @@ export function NextGame({
   pending: boolean;
 }) {
   const [changing, setChanging] = useState(false);
-  const [mode, setMode] = useState<Mode>(state.mode);
+  // Both Sides compares exactly two people, so a bigger table cannot pick it.
+  const crowd = state.members.length > 2;
+  const [mode, setMode] = useState<Mode>(
+    crowd && state.mode === "bothsides" ? "mix" : state.mode,
+  );
   const [heat, setHeat] = useState<Heat>(state.heat);
   const [deep, setDeep] = useState(state.deep);
   const [rounds, setRounds] = useState(state.rounds);
@@ -30,7 +34,10 @@ export function NextGame({
       : (games.find((game) => game.id === id)?.name ?? "A new game");
   const go = () =>
     void action("continue", { mode, heat, rounds, deep, edition: 2 });
-  const partner = state.members.find((m) => m.id !== state.you)?.name;
+  const partner =
+    state.members.length === 2
+      ? state.members.find((m) => m.id !== state.you)?.name
+      : undefined;
 
   return (
     <div className="next-game">
@@ -52,10 +59,13 @@ export function NextGame({
                   key={id}
                   aria-pressed={mode === id}
                   onClick={() => setMode(id)}
-                  disabled={pending}
+                  disabled={pending || (crowd && id === "bothsides")}
                 >
                   {id === "mix" ? <Shuffle size={15} aria-hidden="true" /> : null}
                   {name(id)}
+                  {crowd && id === "bothsides" ? (
+                    <small> · two players only</small>
+                  ) : null}
                 </button>
               ))}
             </div>
@@ -121,7 +131,7 @@ export function NextGame({
         {changing ? "Keep the same game" : "Choose something else"}
       </button>
       <p className="next-game-note">
-        {partner ?? "Your player"} sees what’s next before the first card, and
+        {partner ?? "Everyone"} sees what’s next before the first card, and
         you stay in the same room. No new link.
       </p>
     </div>

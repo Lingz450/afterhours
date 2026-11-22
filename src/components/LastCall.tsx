@@ -34,6 +34,10 @@ export function LastCall({
     [error, setError] = useState("");
   const voice = useVoiceNote(30);
   const revealed = state.phase === "reveal";
+  // Who is playing this round; someone who joined during it watches.
+  const players = state.players ?? state.members.map((m) => m.id);
+  const watching = !players.includes(state.you);
+  const crowd = players.length > 2;
   const answer = async (a: OnlineAnswer) => {
     const ok = await action("lastcall-answer", {
       round: state.round,
@@ -64,8 +68,8 @@ export function LastCall({
       <span className="eyebrow">Last call · at your own pace</span>
       <h1 id="last-call-heading">{state.prompt?.text}</h1>
       <p>
-        A final thought, a short voice note, or a quiet pass. Both answers
-        reveal together.
+        A final thought, a short voice note, or a quiet pass.{" "}
+        {crowd ? "Everyone’s answers" : "Both answers"} reveal together.
       </p>
       {revealed ? (
         <div className="last-call-reveal" aria-live="polite">
@@ -106,8 +110,16 @@ export function LastCall({
             <p>Your host will close the night.</p>
           )}
         </div>
+      ) : watching ? (
+        <p role="status">
+          You joined during this round, so you’ll watch this one.
+        </p>
       ) : state.yourAnswer ? (
-        <p role="status">Your Last call is locked. Waiting for your person.</p>
+        <p role="status">
+          {crowd
+            ? `Your Last call is locked. ${state.responded.length} of ${players.length} are in.`
+            : "Your Last call is locked. Waiting for your person."}
+        </p>
       ) : (
         <>
           <label htmlFor="last-call-text">

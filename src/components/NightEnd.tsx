@@ -20,7 +20,12 @@ export function NightEnd({
   const [choice, setChoice] = useState<boolean | null>(null),
     [formed, setFormed] = useState(false),
     [error, setError] = useState("");
-  const peer = state.members.find((m) => m.id !== state.you),
+  // Regulars, "play again sometime" and a dealt-again table belong to two
+  // people. At a bigger table the night just ends, and the host can carry on.
+  const pairNight = state.members.length === 2;
+  const peer = pairNight
+      ? state.members.find((m) => m.id !== state.you)
+      : undefined,
     x = state.product;
   const peerId = peer?.id;
   const [nextMode, setNextMode] = useState<Mode>(
@@ -71,7 +76,9 @@ export function NightEnd({
   };
   return (
     <section className="night-end">
-      <span className="eyebrow">One for you two</span>
+      <span className="eyebrow">
+        {pairNight ? "One for you two" : "One for the table"}
+      </span>
       <div className="night-end-people">
         {state.members.map((m) => (
           <ProfileAvatar
@@ -88,7 +95,9 @@ export function NightEnd({
       <h1>That’s the night.</h1>
       <p>
         {state.exhausted
-          ? "This deck is all told for you two. Pick a fresh deck below at the same mood."
+          ? pairNight
+            ? "This deck is all told for you two. Pick a fresh deck below at the same mood."
+            : "This deck is all told for this table. Pick a fresh deck below at the same mood."
           : "A few new stories. Good company."}
       </p>
       {x?.recap && (
@@ -115,7 +124,7 @@ export function NightEnd({
         contains no answers or pass counts.
       </p>
       {error && <p role="alert">{error}</p>}
-      {formed ? (
+      {!pairNight ? null : formed ? (
         <div className="regular-formed" role="status">
           <h2>You’re Regulars.</h2>
           <p>Find {peer?.name} in Your people to deal again or pick a night.</p>
@@ -147,47 +156,51 @@ export function NightEnd({
           )}
         </div>
       )}
-      <div className="night-rematch">
-        <h2>Still here for another eight?</h2>
-        <p>
-          A new room opens only when you both choose it. A lone yes or no stays
-          private. Choose the same deck to meet at the next table; the mood
-          stays the same.
-        </p>
-        <label>
-          Next deck
-          <select
-            value={nextMode}
-            disabled={pending}
-            onChange={(e) => {
-              setNextMode(e.target.value as Mode);
-              if (x?.rematchYours) void action("rematch", { yes: false });
-            }}
-          >
-            <option value="mix">A little of everything</option>
-            {games.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          className="online-primary"
-          disabled={pending || x?.rematchYours}
-          onClick={() => void action("rematch", { yes: true, mode: nextMode })}
-        >
-          {x?.rematchYours ? "Your yes is saved" : "Play another 8"}
-        </button>
-        {x?.rematchYours && (
+      {pairNight && (
+        <div className="night-rematch">
+          <h2>Still here for another eight?</h2>
+          <p>
+            A new room opens only when you both choose it. A lone yes or no
+            stays private. Choose the same deck to meet at the next table; the
+            mood stays the same.
+          </p>
+          <label>
+            Next deck
+            <select
+              value={nextMode}
+              disabled={pending}
+              onChange={(e) => {
+                setNextMode(e.target.value as Mode);
+                if (x?.rematchYours) void action("rematch", { yes: false });
+              }}
+            >
+              <option value="mix">A little of everything</option>
+              {games.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
-            className="account-text-button"
-            onClick={() => void action("rematch", { yes: false })}
+            className="online-primary"
+            disabled={pending || x?.rematchYours}
+            onClick={() =>
+              void action("rematch", { yes: true, mode: nextMode })
+            }
           >
-            Change my mind
+            {x?.rematchYours ? "Your yes is saved" : "Play another 8"}
           </button>
-        )}
-      </div>
+          {x?.rematchYours && (
+            <button
+              className="account-text-button"
+              onClick={() => void action("rematch", { yes: false })}
+            >
+              Change my mind
+            </button>
+          )}
+        </div>
+      )}
       <fieldset className="night-pulse">
         <legend>
           How was this night? Optional, counted without your name.
@@ -215,6 +228,12 @@ export function NightEnd({
           </p>
           <NextGame state={state} action={action} pending={pending} />
         </section>
+      )}
+      {state.you !== state.hostId && !pairNight && (
+        <p className="online-finished-wait" role="status">
+          Your host can set up another game for everyone at this table. You’re
+          still in the room, and the chat is right here.
+        </p>
       )}
       <button className="account-text-button" onClick={onLeave}>
         Done for tonight

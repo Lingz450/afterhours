@@ -77,9 +77,9 @@ body [data-slot="dialog-content"].app-dialog.discovery-dialog {
   max-width: 960px;
   padding: 0;
   overflow: hidden;
-  background: #f1eee7;
-  color: #302c28;
-  border-color: #d5cec3;
+  background: #211e1c;
+  color: #f1eee7;
+  border-color: #ffffff14;
 }
 .discovery-dialog .modal-scroll {
   padding: 32px;
@@ -92,14 +92,14 @@ body [data-slot="dialog-content"].app-dialog.discovery-dialog {
   padding-right: 32px;
 }
 body .app-dialog.discovery-dialog .modal-description {
-  color: #685e54 !important;
+  color: #bcae9f !important;
   font-size: 14px !important;
 }
 .discovery-dialog button:focus-visible,
 .discovery-dialog summary:focus-visible,
 .discovery-dialog input:focus-visible,
 .discovery-dialog select:focus-visible {
-  outline: 2px solid #595650 !important;
+  outline: 2px solid #e6b99a !important;
   outline-offset: 3px;
 }
 .discovery-dialog button:disabled {
@@ -112,7 +112,7 @@ body .app-dialog.discovery-dialog .modal-description {
   justify-content: space-between;
   gap: 24px;
   padding: 22px 0;
-  border-bottom: 1px solid #d7d0c6;
+  border-bottom: 1px solid #ffffff14;
 }
 .discovery-visibility label {
   display: block;
@@ -123,7 +123,7 @@ body .app-dialog.discovery-dialog .modal-description {
 .discovery-visibility p {
   max-width: 550px;
   margin-top: 6px;
-  color: #685e54;
+  color: #bcae9f;
   font-size: 13px;
   line-height: 1.65;
 }
@@ -134,7 +134,7 @@ body .app-dialog.discovery-dialog .modal-description {
   display: flex;
   gap: 28px;
   margin-bottom: 22px;
-  border-bottom: 1px solid #d7d0c6;
+  border-bottom: 1px solid #ffffff14;
 }
 .discovery-tabs button {
   display: inline-flex;
@@ -145,11 +145,11 @@ body .app-dialog.discovery-dialog .modal-description {
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   font-size: 14px;
-  color: #74675c;
+  color: #bcae9f;
 }
 .discovery-tabs button[aria-selected="true"] {
-  border-color: #80573f;
-  color: #302c28;
+  border-color: #e6b99a;
+  color: #f1eee7;
   font-weight: 650;
 }
 .discovery-search-row {
@@ -165,21 +165,21 @@ body .app-dialog.discovery-dialog .modal-description {
   gap: 10px;
   min-height: 46px;
   padding: 0 14px;
-  border: 1px solid #cfc5b9;
+  border: 1px solid #ffffff26;
   border-radius: 10px;
-  background: #faf8f2;
-  color: #766a5f;
+  background: #171514;
+  color: #a89b8e;
 }
 .discovery-search input {
   width: 100%;
   min-width: 0;
   height: 44px;
   background: transparent;
-  color: #302c28;
+  color: #f1eee7;
   font-size: 16px;
 }
 .discovery-search input::placeholder {
-  color: #7a6e63;
+  color: #9a8e82;
 }
 .discovery-online-filter {
   display: flex;
@@ -190,16 +190,11 @@ body .app-dialog.discovery-dialog .modal-description {
   white-space: nowrap;
   cursor: pointer;
 }
-.discovery-dialog input[type="checkbox"] {
-  width: 17px;
-  height: 17px;
-  accent-color: #80573f;
-}
 .discovery-game-options {
-  border: 1px solid #d7d0c6;
+  border: 1px solid #ffffff14;
   border-radius: 10px;
   margin-bottom: 16px;
-  background: #eae4da66;
+  background: #ffffff0a;
 }
 .discovery-game-options summary {
   display: flex;
@@ -216,13 +211,13 @@ body .app-dialog.discovery-dialog .modal-description {
 }
 .discovery-game-options summary > svg {
   flex-shrink: 0;
-  color: #80573f;
+  color: #e6b99a;
 }
 .discovery-option-change {
   margin-left: auto;
   text-decoration: underline;
   text-underline-offset: 3px;
-  color: #80573f;
+  color: #e6b99a;
 }
 .discovery-config {
   display: grid;
@@ -247,12 +242,12 @@ body .app-dialog.discovery-dialog .modal-description {
 }
 .discovery-mood-note {
   padding: 0 14px 16px;
-  color: #80573f;
+  color: #e6b99a;
   font-size: 13px;
   line-height: 1.6;
 }
 .discovery-help {
-  color: #6f6256;
+  color: #bcae9f;
   font-size: 13px;
   line-height: 1.65;
   margin: 14px 0;
@@ -261,8 +256,8 @@ body .app-dialog.discovery-dialog .modal-description {
   padding: 12px 15px;
   margin-bottom: 16px;
   border-radius: 8px;
-  background: #dce3d0;
-  color: #35422b;
+  background: #263021;
+  color: #cfe0bf;
   font-size: 13px;
   line-height: 1.6;
 }
@@ -278,7 +273,7 @@ body .app-dialog.discovery-dialog .modal-description {
   align-items: center;
   gap: 15px;
   padding: 20px 0;
-  border-bottom: 1px solid #d7d0c6;
+  border-bottom: 1px solid #ffffff14;
 }
 .discovery-player > svg,
 .nudge-row > svg {
@@ -296,7 +291,7 @@ body .app-dialog.discovery-dialog .modal-description {
 }
 .discovery-person-copy > p {
   margin-top: 5px;
-  color: #685e54;
+  color: #bcae9f;
   font-size: 13px;
   line-height: 1.65;
   overflow-wrap: anywhere;
@@ -306,17 +301,17 @@ body .app-dialog.discovery-dialog .modal-description {
   align-items: center;
   gap: 6px;
   margin-top: 4px;
-  color: #75695e;
+  color: #b4a799;
   font-size: 12px;
 }
 .player-status i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #a2998e;
+  background: #8f8579;
 }
 .player-status.is-online i {
-  background: #526c3e;
+  background: #8fbf6a;
 }
 .discovery-player-actions,
 .nudge-row-actions {
@@ -340,13 +335,16 @@ body .app-dialog.discovery-dialog .modal-description {
   font-weight: 650;
 }
 .discovery-primary {
-  background: #302823;
-  color: #faf6ee;
+  background: #e6b99a;
+  color: #30231b;
+}
+.discovery-primary:hover:not(:disabled) {
+  background: #edc8ac;
 }
 .discovery-secondary {
-  border-color: #cbbfb1;
-  color: #5e4c3e;
-  background: #faf8f255;
+  border-color: #ffffff33;
+  color: #e8d9cb;
+  background: transparent;
 }
 .discovery-block {
   display: grid;
@@ -354,19 +352,19 @@ body .app-dialog.discovery-dialog .modal-description {
   width: 44px;
   height: 44px;
   flex-shrink: 0;
-  color: #8b7563;
+  color: #c2ad9b;
   border-radius: 50%;
 }
 .discovery-block:hover {
-  color: #703e31;
-  background: #d9cabe55;
+  color: #f2a89b;
+  background: #ffffff14;
 }
 .discovery-text {
   min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 4px;
   font-size: 13px;
-  color: #6f5846;
+  color: #e0c5ae;
   padding: 0 4px;
 }
 .discovery-pagination {
@@ -376,7 +374,7 @@ body .app-dialog.discovery-dialog .modal-description {
   gap: 12px;
 }
 .discovery-footnote {
-  color: #75695e;
+  color: #b4a799;
   font-size: 12px;
   line-height: 1.7;
   margin-top: 22px;
@@ -387,12 +385,12 @@ body .app-dialog.discovery-dialog .modal-description {
   gap: 10px;
   padding: 42px 16px;
   text-align: center;
-  color: #796657;
+  color: #bcae9f;
   font-size: 14px;
   line-height: 1.7;
 }
 .discovery-empty h3 {
-  color: #43382e;
+  color: #f1eee7;
   font-size: 18px;
   font-weight: 600;
 }
@@ -403,16 +401,16 @@ body .app-dialog.discovery-dialog .modal-description {
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: #796657;
+  color: #bcae9f;
   font-weight: 650;
   margin-top: 26px;
 }
 .nudge-state {
   font-size: 12px;
-  color: #796657;
+  color: #bcae9f;
 }
 .nudge-row .nudge-details {
-  color: #80573f;
+  color: #e6b99a;
   font-size: 12px;
 }
 .nudge-row-actions {
@@ -522,27 +520,15 @@ body .app-dialog.discovery-dialog .modal-description {
   }
 }
 
-body .app-dialog.discovery-dialog .modal-close {
-  color: #4e4238;
-  width: 44px;
-  height: 44px;
-  top: 12px;
-  right: 12px;
-}
 body [data-slot="dialog-content"].app-dialog.discovery-block-dialog {
-  background: #f1eee7;
-  color: #302c28;
-  border-color: #d5cec3;
+  background: #211e1c;
+  color: #f1eee7;
+  border-color: #ffffff14;
 }
 body .app-dialog.discovery-block-dialog .modal-description {
-  color: #685e54 !important;
-}
-body .app-dialog.discovery-block-dialog .modal-close {
-  color: #4e4238;
-  width: 44px;
-  height: 44px;
+  color: #bcae9f !important;
 }
 .discovery-block-dialog button:focus-visible {
-  outline: 2px solid #595650 !important;
+  outline: 2px solid #e6b99a !important;
   outline-offset: 3px;
 }

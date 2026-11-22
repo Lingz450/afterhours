@@ -146,8 +146,13 @@ test("verified online accounts own their seats and choices stay private until re
     expect(JSON.stringify(roster.members)).not.toContain("Invented stranger");
     await call(0, req("start"), 400);
     const joined = await call(1, req("join"));
-    const full = await call(2, req("join"), 409);
-    expect(JSON.stringify(full)).toContain("both seats are taken");
+    // A room holds up to eight, so a third person with the invitation can join
+    // and, by leaving, hands the seat back.
+    const third = await call(2, req("join"));
+    expect(third.room.members).toHaveLength(3);
+    await call(2, req("leave"));
+    expect((await call(0, req("poll"))).room.members).toHaveLength(2);
+    await call(2, req("poll"), 403);
     // Reproduce mobile background suspension without a 25-second sleep.
     // Only mutate this reserved development room, never a remote deployment.
     if (["127.0.0.1", "localhost"].includes(new URL(base).hostname)) {
@@ -253,7 +258,7 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
     await host.getByRole("switch", { name: "Go deeper", exact: true }).click();
     await host
       .getByRole("button", {
-        name: "Would You Rather 2 players",
+        name: "Would You Rather 2–8 players",
         exact: true,
       })
       .click();

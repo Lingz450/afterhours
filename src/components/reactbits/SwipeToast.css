@@ -205,7 +205,12 @@
 .swipe-toast__close::before {
   content: '';
   position: absolute;
-  inset: -8px;
+  inset: -10px;
+}
+
+.swipe-toast__close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 .swipe-toast__action:active,

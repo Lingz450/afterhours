@@ -38,6 +38,10 @@ export function RoomWaiting({
   const ready = state.members.length;
   const remaining = Math.max(0, minimum - ready);
   const game = games.find((game) => game.id === state.mode);
+  // Both Sides compares two people, so that table is exactly two.
+  const twoOnly = state.mode === "bothsides";
+  const capacity = twoOnly ? 2 : (state.capacity ?? 8);
+  const startable = ready >= minimum && ready <= capacity;
   return (
     <motion.section
       className="online-waiting room-lounge"
@@ -50,8 +54,10 @@ export function RoomWaiting({
           <h1>Your room’s open.</h1>
           <p>
             {canInvite
-              ? "Send your friend a seat. They’ll sign in and meet you here."
-              : "Your seats are saved. Meet here when you’re both ready."}
+              ? ready < minimum
+                ? "Send the link to the people you want at the table. They’ll sign in and meet you here."
+                : `Anyone with the link can still join, up to ${capacity} players.`
+              : "Your seats are saved. Meet here when everyone’s ready."}
           </p>
         </div>
         <div className="lounge-invitation">
@@ -70,7 +76,9 @@ export function RoomWaiting({
             <h2>
               {canInvite
                 ? "One link. Your people."
-                : "Your table. Just you two."}
+                : ready === 2
+                  ? "Your table. Just you two."
+                  : "Your table. Everyone’s here."}
             </h2>
             <p>
               {game?.name ?? "A mix of games"}
@@ -105,9 +113,9 @@ export function RoomWaiting({
       <div className="online-roster lounge-roster">
         <div className="lounge-roster-heading">
           <h2>At the table</h2>
-          <span>
+          <span aria-label={`${state.members.length} of ${capacity} seats taken`}>
             {state.members.length}
-            <small>/2</small>
+            <small>/{capacity}</small>
           </span>
         </div>
         <ul>
@@ -162,7 +170,7 @@ export function RoomWaiting({
                   ? "A seat for your friend"
                   : "A few seats to fill"}
               </strong>
-              <p>Your friend needs to join with their own account.</p>
+              <p>Each player joins with their own verified account.</p>
             </div>
           </div>
         )}
@@ -173,7 +181,7 @@ export function RoomWaiting({
                 ? "Ready when you are"
                 : `${ready} of ${minimum} joined`}
             </span>
-            <span>2 players</span>
+            <span>{twoOnly ? "2 players" : `${minimum}–${capacity} players`}</span>
           </div>
           <div
             className="lounge-ready-track"
@@ -196,7 +204,7 @@ export function RoomWaiting({
         {host ? (
           <button
             className="online-primary"
-            disabled={pending || ready !== 2}
+            disabled={pending || !startable}
             onClick={onStart}
           >
             {pending ? "Starting…" : "Start together"}
@@ -211,7 +219,14 @@ export function RoomWaiting({
           <p className="lounge-start-note">
             {remaining > 0
               ? "Your friend can join from anywhere."
-              : "You’re all here. Let the cards talk."}
+              : canInvite
+                ? "Start whenever you like, or wait for more to join with the link."
+                : "You’re all here. Let the cards talk."}
+          </p>
+        )}
+        {state.mode === "mix" && ready > 2 && (
+          <p className="lounge-start-note">
+            Both Sides is for two, so it sits out while three or more play.
           </p>
         )}
       </div>

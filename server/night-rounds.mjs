@@ -3,9 +3,11 @@ import { onlineError as fail } from "./account-auth.mjs";
 import {
   pair,
   heatRank,
-  pairAllowed,
-  enforceCeilings,
+  groupAllowed,
+  ceilingProblem,
+  enforceGroupCeilings,
 } from "./product-common.mjs";
+import { roundPlayers, actorOf } from "./room-rules.mjs";
 import { event } from "./product-metrics.mjs";
 import { createAccountRoom } from "./create-account-room.mjs";
 import { normalizeAudioMime } from "./chat-metadata.mjs";
@@ -41,9 +43,10 @@ export function closingCard(room) {
   };
   return true;
 }
-export function closingProjection(members, answers, you) {
+export function closingProjection(everyone, answers, you, room = {}) {
+  const members = roundPlayers(room, everyone);
   const complete =
-    members.length === 2 &&
+    members.length >= 2 &&
     members.every((m) => answers.some((a) => a.profile_id === m.id));
   return {
     complete,
@@ -123,8 +126,14 @@ export async function recordRound(
     !result.outcome?.passed &&
     ["knowme", "lies"].includes(room.current_game)
   ) {
-    x.recap.guesses++;
-    if (result.outcome?.guessedRight) x.recap.correct++;
+    // Every guesser counts, not just the first.
+    const guessers = result.outcome?.guessers;
+    x.recap.guesses += guessers?.length ?? 1;
+    x.recap.correct += guessers
+      ? guessers.filter((g) => g.right).length
+      : result.outcome?.guessedRight
+        ? 1
+        : 0;
   }
   for (const [i, m] of members.entries())
     await event(
@@ -137,7 +146,7 @@ export async function recordRound(
     );
 }
 export async function finishNight(c, room, members) {
-  if (room.experience_version < 3 || members.length !== 2) return;
+  if (room.experience_version < 3) return;
   const ids = pair(members.map((m) => m.id));
   const plan = {
     mode: room.mode,
@@ -147,14 +156,18 @@ export async function finishNight(c, room, members) {
     edition: 3,
     preset: room.extras?.preset ?? "custom",
   };
-  await c.query(
-    "INSERT INTO afterhours.nights(id,first_id,second_id,plan,recap) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING",
-    [room.night_id, ...ids, plan, room.extras?.recap ?? {}],
-  );
-  await c.query(
-    "UPDATE afterhours.regulars SET plan=$3,recap=$4,last_played_at=now() WHERE first_id=$1 AND second_id=$2",
-    [...ids, plan, room.extras?.recap ?? {}],
-  );
+  // Regulars and night history belong to pairs, so only a two-player night
+  // is written to them. A bigger night still keeps its recap and metrics.
+  if (ids.length === 2) {
+    await c.query(
+      "INSERT INTO afterhours.nights(id,first_id,second_id,plan,recap) VALUES($1,$2,$3,$4,$5) ON CONFLICT(id) DO NOTHING",
+      [room.night_id, ...ids, plan, room.extras?.recap ?? {}],
+    );
+    await c.query(
+      "UPDATE afterhours.regulars SET plan=$3,recap=$4,last_played_at=now() WHERE first_id=$1 AND second_id=$2",
+      [...ids, plan, room.extras?.recap ?? {}],
+    );
+  }
   for (const [i, m] of members.entries())
     await event(
       c,
@@ -213,6 +226,22 @@ export async function nightAction(c, room, members, me, action, input, result) {
     input.round !== room.round_number
   )
     throw fail("This round has changed.", 409);
+  // `members` here are the people playing this round. Someone who joined during
+  // it watches, and takes part from the next card.
+  if (
+    room.status === "playing" &&
+    [
+      "reaction",
+      "story-response",
+      "follow-up",
+      "ready",
+      "mood",
+      "mood-vote",
+      "lastcall-answer",
+    ].includes(action) &&
+    !members.some((m) => m.id === me.id)
+  )
+    throw fail("You’ll join in from the next card. For now, watch this one.", 403);
   if (action === "lastcall-answer") {
     if (room.status !== "playing" || room.current_game !== "lastcall")
       throw fail("Last call is not open.", 409);
@@ -276,11 +305,16 @@ export async function nightAction(c, room, members, me, action, input, result) {
       !["No way", "Ha", "Respect", "Same", "Tell me more"].includes(input.kind)
     )
       throw fail("Choose a reaction.");
+    // "Same" is for an answer someone else at the table also gave.
+    const mine = result.choices?.find((a) => a.id === me.id)?.answer;
     const same =
-      result.outcome?.matched ??
-      (result.choices?.length === 2 &&
-        result.choices[0].answer.type === "choice" &&
-        result.choices[0].answer.value === result.choices[1].answer.value);
+      mine?.type === "choice" &&
+      result.choices.some(
+        (a) =>
+          a.id !== me.id &&
+          a.answer.type === "choice" &&
+          a.answer.value === mine.value,
+      );
     if (input.kind === "Same" && !same)
       throw fail("This reaction is for a shared answer.");
     x.reactions ??= [];
@@ -291,9 +325,24 @@ export async function nightAction(c, room, members, me, action, input, result) {
         .length >= 4
     )
       throw fail("Let this reveal breathe.", 429);
-    x.reactions.push(key);
-    const peer = members.find((m) => m.id !== me.id);
+    // The person a "Tell me more" is for: whoever the card was about, otherwise
+    // the only other player, or whoever the reactor picks in a bigger room.
+    let peer = null;
     if (input.kind === "Tell me more") {
+      const others = members.filter((m) => m.id !== me.id);
+      const subject = ["truth", "lies", "knowme"].includes(room.current_game)
+        ? actorOf(room, members)
+        : null;
+      peer =
+        subject && subject.id !== me.id
+          ? subject
+          : others.length === 1
+            ? others[0]
+            : others.find((m) => m.id === input.to);
+      if (!peer) throw fail("Choose who you would like to hear it from.");
+    }
+    x.reactions.push(key);
+    if (peer) {
       x.storyRequests ??= [];
       x.storyRequests.push({
         id: randomUUID(),
@@ -344,7 +393,7 @@ export async function nightAction(c, room, members, me, action, input, result) {
       !result.complete ||
       room.current_game !== "rather" ||
       result.choices.some((a) => a.answer.type === "pass") ||
-      result.choices[0]?.answer.value === result.choices[1]?.answer.value
+      new Set(result.choices.map((a) => a.answer.value)).size < 2
     )
       throw fail("This follow-up opens after different choices.", 409);
     x.followUp = true;
@@ -375,14 +424,8 @@ export async function nightAction(c, room, members, me, action, input, result) {
     } else {
       if ((x.moodCooldown ?? 0) > room.round_number)
         throw fail("Enjoy a few more rounds at this mood first.", 409);
-      const people = await pairAllowed(c, ...members.map((m) => m.id));
-      if (
-        people.some(
-          (p) =>
-            heatRank[input.heat] > heatRank[p.preferences?.ceiling ?? "bold"] &&
-            (!x.familiar || input.heat === "afterdark"),
-        )
-      )
+      const people = await groupAllowed(c, members.map((m) => m.id));
+      if (ceilingProblem(people, x.familiar === true, input.heat))
         throw fail("That mood is above one of your play preferences.", 409);
       x.moodProposal = {
         id: randomUUID(),
@@ -401,27 +444,28 @@ export async function nightAction(c, room, members, me, action, input, result) {
       x.moodNotice = "Keeping the current mood.";
     } else {
       if (!p.votes.includes(me.id)) p.votes.push(me.id);
-      if (p.votes.length === 2) {
-        const people = await pairAllowed(c, ...members.map((m) => m.id));
-        if (
-          people.some(
-            (person) =>
-              heatRank[p.heat] >
-                heatRank[person.preferences?.ceiling ?? "bold"] &&
-              (!x.familiar || p.heat === "afterdark"),
-          )
-        )
+      if (members.every((m) => p.votes.includes(m.id))) {
+        const people = await groupAllowed(c, members.map((m) => m.id));
+        if (ceilingProblem(people, x.familiar === true, p.heat))
           throw fail("A play preference has changed. Keep it lighter.", 409);
         room.intensity = p.heat;
         room.deep = p.deep;
         delete x.moodProposal;
-        x.moodNotice = "You both agreed. The next card will use the new mood.";
+        x.moodNotice =
+          members.length === 2
+            ? "You both agreed. The next card will use the new mood."
+            : "Everyone agreed. The next card will use the new mood.";
       }
     }
   } else if (action === "rematch") {
     if (room.status !== "finished" || typeof input.yes !== "boolean")
       throw fail("Finish this night before dealing another.", 409);
-    await pairAllowed(c, ...members.map((m) => m.id));
+    if (members.length !== 2)
+      throw fail(
+        "Dealing again is for two players. The host can set up another game for everyone here.",
+        409,
+      );
+    await groupAllowed(c, members.map((m) => m.id));
     x.rematch ??= { votes: [] };
     if (x.rematch.roomId) return true;
     const mode = input.mode ?? room.mode;
@@ -450,7 +494,7 @@ export async function nightAction(c, room, members, me, action, input, result) {
       x.rematch.votes.length === 2 &&
       members.every((m) => x.rematch.plans[m.id] === mode)
     ) {
-      await enforceCeilings(c, ...members.map((m) => m.id), {
+      await enforceGroupCeilings(c, members.map((m) => m.id), {
         heat: room.intensity,
       });
       const { room: next } = await createAccountRoom(

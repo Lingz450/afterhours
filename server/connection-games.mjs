@@ -3,6 +3,7 @@ import { connectionCards as baseCards } from "./connection-cards.mjs";
 import { bothSidesCards } from "./both-sides-cards.mjs";
 import { onlineError as fail } from "./account-auth.mjs";
 import { pairHistory, freshChoice, rememberPair } from "./pair-draw.mjs";
+import { actorOf, roundPlayers } from "./room-rules.mjs";
 import drop from "../src/data/fresh-drop.json" with { type: "json" };
 
 const connectionCards = [...baseCards, ...bothSidesCards];
@@ -31,10 +32,16 @@ export const allGames = [
   ...connectionGames,
 ];
 const rank = { chill: 0, bold: 1, afterdark: 2 };
-export function connectionProjection(room, members, answers, you) {
-  const actor = members[room.turn_index % members.length]?.id;
+export function connectionProjection(room, everyone, allAnswers, you) {
+  // Only the people playing this round count. Someone who joined during it
+  // watches, and takes part from the next card.
+  const members = roundPlayers(room, everyone);
+  const playing = new Set(members.map((m) => m.id));
+  const answers = allAnswers.filter((a) => playing.has(a.profile_id));
+  const game = room.current_game;
+  const actor = actorOf(room, everyone)?.id;
   const expected =
-    room.current_game === "lies"
+    game === "lies"
       ? members.filter((m) => m.id !== actor).map((m) => m.id)
       : members.map((m) => m.id);
   const choicesComplete =
@@ -42,38 +49,76 @@ export function connectionProjection(room, members, answers, you) {
     (Boolean(room.current_card?.options) &&
       expected.length > 0 &&
       expected.every((id) => answers.some((a) => a.profile_id === id)));
+  // A round is passed when the person it is about passes, or when too few
+  // real answers are left to compare. One guesser passing in a bigger room
+  // does not end the round for everyone else.
+  const real = answers.filter((a) => a.answer.type !== "pass");
+  const realGuesses = real.filter((a) => a.profile_id !== actor);
   const passed =
     Boolean(room.current_card?.skipped) ||
-    answers.some((a) => a.answer.type === "pass");
-  const reflected = members.every((m) =>
-    answers.some((a) => a.profile_id === m.id && a.reflection),
-  );
+    (choicesComplete &&
+      (game === "lies"
+        ? realGuesses.length === 0
+        : game === "knowme"
+          ? answers.some((a) => a.profile_id === actor && a.answer.type === "pass") ||
+            realGuesses.length === 0
+          : game === "together"
+            ? real.length < 2
+            : answers.some((a) => a.answer.type === "pass")));
+  // Only people who made a real choice reflect on a shared answer.
+  const reflected = real.every((a) => a.reflection);
   const complete =
-    choicesComplete &&
-    (room.current_game !== "together" || passed || reflected);
+    choicesComplete && (game !== "together" || passed || reflected);
   const mine = answers.find((a) => a.profile_id === you);
   let outcome = null;
   if (choicesComplete) {
     outcome = { passed };
-    if (!passed && room.current_game === "lies")
+    if (!passed && game === "lies") {
+      const lie = room.round_secret?.lie;
+      const guessers = realGuesses.map((a) => ({
+        id: a.profile_id,
+        right: a.answer.value === lie,
+      }));
       outcome = {
         ...outcome,
-        correctIndex: room.round_secret?.lie,
-        guessedRight: answers[0]?.answer.value === room.round_secret?.lie,
+        correctIndex: lie,
+        guessers,
+        rightCount: guessers.filter((g) => g.right).length,
+        guessedRight: guessers.every((g) => g.right),
       };
-    if (!passed && room.current_game === "knowme")
+    }
+    if (!passed && game === "knowme") {
+      const truth = answers.find((a) => a.profile_id === actor)?.answer.value;
+      const guessers = realGuesses.map((a) => ({
+        id: a.profile_id,
+        right: a.answer.value === truth,
+      }));
       outcome = {
         ...outcome,
-        guessedRight:
-          answers.find((a) => a.profile_id === actor)?.answer.value ===
-          answers.find((a) => a.profile_id !== actor)?.answer.value,
+        guessers,
+        rightCount: guessers.filter((g) => g.right).length,
+        guessedRight: guessers.every((g) => g.right),
       };
-    if (!passed && room.current_game === "together")
+    }
+    if (!passed && game === "together") {
+      // Groups of people who chose the same answer, biggest first.
+      const groups = [];
+      for (const a of real) {
+        const group = groups.find((g) => g.value === a.answer.value);
+        if (group) group.ids.push(a.profile_id);
+        else groups.push({ value: a.answer.value, ids: [a.profile_id] });
+      }
+      groups.sort((a, b) => b.ids.length - a.ids.length);
       outcome = {
         ...outcome,
-        matched: answers[0]?.answer.value === answers[1]?.answer.value,
+        groups,
+        // Someone chose the same as someone else.
+        matched: (groups[0]?.ids.length ?? 0) >= 2,
+        // Everyone who chose, chose the same.
+        everyone: groups.length === 1 && real.length === members.length,
       };
-    if (!passed && room.current_game === "bothsides" && members.length === 2) {
+    }
+    if (!passed && game === "bothsides" && members.length === 2) {
       const pick = (id) =>
         bothSidesPair(answers.find((a) => a.profile_id === id)?.answer);
       // For each person: what they said about themselves, and what their
@@ -104,8 +149,10 @@ export function connectionProjection(room, members, answers, you) {
       .filter((a) => a.reflection)
       .map((a) => a.profile_id),
     reflections:
-      choicesComplete && reflected
-        ? answers.map((a) => ({ id: a.profile_id, answer: a.reflection }))
+      choicesComplete && reflected && !passed
+        ? answers
+            .filter((a) => a.reflection)
+            .map((a) => ({ id: a.profile_id, answer: a.reflection }))
         : [],
   };
 }

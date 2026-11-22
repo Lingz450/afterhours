@@ -33,6 +33,20 @@ export async function pairAllowed(c, a, b) {
   if (rows.length !== 2) throw fail("This player is not available.", 404);
   return rows;
 }
+/** Everyone in a group is verified, available, and has no block with anyone else. */
+export async function groupAllowed(c, ids) {
+  const unique = pair(ids);
+  if (unique.length < 2) throw fail("Choose another player.");
+  const rows = (
+    await c.query(
+      `SELECT p.* FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id WHERE p.id=ANY($1::uuid[]) AND p.adult_confirmed_at IS NOT NULL AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now()) AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks WHERE blocker_id=ANY($1::uuid[]) AND blocked_id=ANY($1::uuid[])) ORDER BY p.id`,
+      [unique],
+    )
+  ).rows;
+  if (rows.length !== unique.length)
+    throw fail("This player is not available.", 404);
+  return rows;
+}
 export function publicPerson(row, { known = false } = {}) {
   return {
     id: row.id,
@@ -61,6 +75,30 @@ export async function knownPair(c, a, b) {
       )
     ).rows.length,
   );
+}
+/** Every pair at the table already knows each other. */
+export async function knownGroup(c, ids) {
+  const unique = pair(ids);
+  for (let i = 0; i < unique.length; i++)
+    for (let j = i + 1; j < unique.length; j++)
+      if (!(await knownPair(c, unique[i], unique[j]))) return false;
+  return unique.length > 1;
+}
+/** The mood must sit within every player's own play preference. */
+export function ceilingProblem(people, known, heat) {
+  const ceiling = Math.min(
+    ...people.map((p) => heatRank[p.preferences?.ceiling ?? "bold"]),
+  );
+  return heatRank[heat] > ceiling && (!known || heat === "afterdark");
+}
+export async function enforceGroupCeilings(c, ids, plan) {
+  const people = await groupAllowed(c, ids),
+    known = await knownGroup(c, ids);
+  if (ceilingProblem(people, known, plan.heat))
+    throw fail(
+      "That mood is above one of your play preferences. Choose something lighter.",
+      409,
+    );
 }
 export async function enforceCeilings(c, a, b, plan) {
   const people = await pairAllowed(c, a, b),

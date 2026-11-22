@@ -13,6 +13,7 @@ import "./header.css";
 import "./surface-theme.css";
 import "./connection-games.css";
 import "./first-and-second-night.css";
+import "./dialog-controls.css";
 import "./light-theme.css";
 import App from "./App.tsx";
 import { Analytics } from "@vercel/analytics/react";

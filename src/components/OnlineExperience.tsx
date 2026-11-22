@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Eye,
   LogOut,
   ShieldCheck,
   Users,
@@ -27,6 +28,7 @@ import { ShareCard } from "./ShareCard";
 import { ThemeToggle } from "./ThemeToggle";
 import { NextGame } from "./NextGame";
 import "../compact-rooms.css";
+import "../group-rooms.css";
 import { shareSpecFromRoom } from "../lib/share-card";
 import { RoomSetup } from "./RoomSetup";
 import { RoomWaiting } from "./RoomWaiting";
@@ -37,7 +39,7 @@ import { LastCall } from "./LastCall";
 import { NightTools, type ChatIntent } from "./NightTools";
 import { NightEnd } from "./NightEnd";
 import { CommunityHub } from "./CommunityHub";
-import { SafetyReport } from "./SafetyReport";
+import { ReportPicker, SafetyReport } from "./SafetyReport";
 import "../online.css";
 import "../auth-design.css";
 import "../room-studio.css";
@@ -286,7 +288,8 @@ function OnlineTable({
   }, [copied]);
   const [story, setStory] = useState("");
   const [chatIntent, setChatIntent] = useState<ChatIntent>();
-  const [reporting, setReporting] = useState(false);
+  // Reporting a player: with more than one other person at the table, you pick who.
+  const [reporting, setReporting] = useState<"pick" | string | null>(null);
   useEffect(() => {
     if (state?.product?.rematchRoomId) onEnter(state.product.rematchRoomId);
   }, [state?.product?.rematchRoomId, onEnter]);
@@ -329,7 +332,13 @@ function OnlineTable({
   const answered = Boolean(state?.yourAnswer);
   const picking = !answered || changing;
   const chosen = picking ? picked : (state?.yourAnswer?.value ?? null);
-  const minimum = 2;
+  const minimum = state?.minPlayers ?? 2;
+  // Who is playing this round. Someone who joined during it watches, and plays
+  // from the next card.
+  const players = state?.players ?? state?.members.map((m) => m.id) ?? [];
+  const watching = Boolean(state) && !players.includes(state?.you ?? "");
+  const playing = state?.members.filter((m) => players.includes(m.id)) ?? [];
+  const others = state?.members.filter((m) => m.id !== state.you) ?? [];
   const choiceLabel = (choice: OnlineAnswer) =>
     choice.type === "pass"
       ? "Passed"
@@ -361,10 +370,12 @@ function OnlineTable({
               ? "Reconnecting needed"
               : "Connecting…"}
         </span>
-        {state?.members.some((m) => m.id !== state.you) && (
+        {others.length > 0 && (
           <button
             className="account-text-button"
-            onClick={() => setReporting(true)}
+            onClick={() =>
+              setReporting(others.length === 1 ? others[0].id : "pick")
+            }
           >
             Report player
           </button>
@@ -392,8 +403,11 @@ function OnlineTable({
           onStart={() => void action("start")}
           pending={Boolean(pending)}
           minimum={minimum}
-          // Once both players are seated there is nobody left to invite.
-          canInvite={Boolean(invite) && state.members.length < 2}
+          // Once every seat is taken there is nobody left to invite.
+          canInvite={
+            Boolean(invite) &&
+            state.members.length < (state.mode === "bothsides" ? 2 : (state.capacity ?? 8))
+          }
         />
       ) : state.phase === "finished" &&
         state.product &&
@@ -409,7 +423,11 @@ function OnlineTable({
         <section className="online-finished">
           <Check size={35} />
           <h1>
-            {state.exhausted ? "That deck’s all told." : "One for you two."}
+            {state.exhausted
+              ? "That deck’s all told."
+              : state.members.length === 2
+                ? "One for you two."
+                : "One for the table."}
           </h1>
           <p>
             {state.exhausted
@@ -484,12 +502,12 @@ function OnlineTable({
                 <h1>
                   {mine
                     ? "Your move."
-                    : `${actor?.name ?? "Your friend"}’s move.`}
+                    : `${actor?.name ?? "Another player"}’s move.`}
                 </h1>
                 <p>
                   {mine
                     ? "A little honesty, or a little courage?"
-                    : "Waiting for them to choose truth or dare."}
+                    : `Waiting for ${others.length > 1 ? (actor?.name ?? "them") : "them"} to choose truth or dare.`}
                 </p>
                 {mine && (
                   <div className="online-choice-buttons">
@@ -588,6 +606,13 @@ function OnlineTable({
                   </div>
                 ) : (
                   <div className="online-answer-area">
+                    {watching && (
+                      <p className="online-wait-status" role="status">
+                        <Eye size={16} />
+                        You joined during this round, so you’ll watch this one and
+                        play from the next card.
+                      </p>
+                    )}
                     {state.game === "truth" ? (
                       mine ? (
                         <>
@@ -626,7 +651,7 @@ function OnlineTable({
                         </p>
                       )
                     ) : (
-                      <div className="online-choice-buttons">
+                      <div className="online-choice-buttons" hidden={watching}>
                         {state.game === "rather"
                           ? state.prompt?.options?.map((option, index) => (
                               <button
@@ -654,7 +679,7 @@ function OnlineTable({
                                   {label}
                                 </button>
                               ))
-                            : state.members.map((member) => (
+                            : playing.map((member) => (
                                 <button
                                   key={member.id}
                                   disabled={busy || !picking}
@@ -674,7 +699,7 @@ function OnlineTable({
                               ))}
                       </div>
                     )}
-                    {state.game === "truth" ? (
+                    {watching ? null : state.game === "truth" ? (
                       state.yourAnswer ? (
                         <p className="online-wait-status" role="status">
                           <ShieldCheck size={16} />
@@ -727,7 +752,7 @@ function OnlineTable({
                         <p className="online-wait-status" role="status">
                           <ShieldCheck size={16} />
                           Your answer is in.{" "}
-                          {`${state.responded.length} of ${state.members.length} have answered. You can change it until everyone has.`}
+                          {`${state.responded.length} of ${playing.length} have answered. You can change it until everyone has.`}
                         </p>
                         {state.yourAnswer?.type === "choice" && (
                           <button
@@ -746,7 +771,7 @@ function OnlineTable({
                         )}
                       </div>
                     )}
-                    {state.game !== "truth" && (
+                    {state.game !== "truth" && !watching && (
                       <p className="online-field-note">
                         Choices stay private until everyone submits.
                       </p>
@@ -771,7 +796,16 @@ function OnlineTable({
                     size={28}
                   />
                   {member.name}
-                  <i className={member.online ? "member-connected" : ""} />
+                  <i
+                    className={member.online ? "member-connected" : ""}
+                    title={member.online ? "Connected" : "Away"}
+                  />
+                  <span className="sr-only">
+                    {member.online ? "Connected" : "Away"}
+                  </span>
+                  {!players.includes(member.id) && (
+                    <small className="roster-watching">Joins next card</small>
+                  )}
                   {state.responded.includes(member.id) && <Check size={13} />}
                 </span>
               ))}
@@ -799,11 +833,18 @@ function OnlineTable({
         </div>
       )}
       {state && <ChatDock room={connection} key={roomId} intent={chatIntent} />}
-      {reporting && state && (
+      {reporting === "pick" && state && (
+        <ReportPicker
+          people={others}
+          onPick={setReporting}
+          onClose={() => setReporting(null)}
+        />
+      )}
+      {reporting && reporting !== "pick" && state && (
         <SafetyReport
-          player={state.members.find((m) => m.id !== state.you)!}
+          player={state.members.find((m) => m.id === reporting) ?? others[0]}
           roomId={roomId}
-          onClose={() => setReporting(false)}
+          onClose={() => setReporting(null)}
         />
       )}
     </main>
