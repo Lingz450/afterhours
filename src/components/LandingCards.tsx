@@ -58,6 +58,13 @@ export function DeckInsignia({ game }: { game: GameId }) {
               />
             ),
           )}
+        {game === "bothsides" &&
+          Array.from({ length: 9 }, (_, i) => (
+            <g key={i}>
+              <circle cx={66 + i * 1.6} cy="90" r={54 - i * 5.4} />
+              <circle cx={114 - i * 1.6} cy="90" r={54 - i * 5.4} />
+            </g>
+          ))}
         {game === "truth" &&
           Array.from({ length: 13 }, (_, i) => (
             <ellipse
@@ -124,6 +131,13 @@ const titles: Record<GameId, React.ReactNode> = {
       We belong
       <br />
       <em>together.</em>
+    </>
+  ),
+  bothsides: (
+    <>
+      Both
+      <br />
+      <em>sides.</em>
     </>
   ),
   truth: (

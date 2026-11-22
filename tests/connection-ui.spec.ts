@@ -210,10 +210,9 @@ test("guessing hides the peer answer and together separates choices from written
   await page
     .getByRole("button", { name: "A A tiny restaurant", exact: true })
     .click();
+  await page.getByRole("button", { name: "Submit answer" }).click();
   await expect(
-    page.getByText("Your choice is locked in. Waiting for the reveal.", {
-      exact: true,
-    }),
+    page.getByText(/Your answer is in\. You can change it until Ada submits\./),
   ).toBeVisible();
   await expect(page.locator(".connection-choices")).toHaveCount(0);
   Object.assign(mock.state, {
@@ -280,15 +279,16 @@ test("guessing hides the peer answer and together separates choices from written
     fullPage: true,
   });
 });
-test("all seven games appear in the landing collection and preserve account-only entry", async ({
+test("all eight games appear in the landing collection and preserve account-only entry", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".collection-item")).toHaveCount(8);
+  await expect(page.locator(".collection-item")).toHaveCount(9);
   for (const name of [
     "Two Truths and a Lie",
     "How Well Do You Know Me?",
     "We Belong Together",
+    "Both Sides",
   ])
     await expect(
       page.getByRole("button", { name: `Play ${name}`, exact: true }),

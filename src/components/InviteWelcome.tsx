@@ -48,7 +48,7 @@ export function InviteWelcome() {
         <h2>{preview.host.name} saved you a seat.</h2>
         <p>
           {games.find((g) => g.id === preview.plan.mode)?.name ??
-            "Mix of all seven"}{" "}
+            "Mix of all eight"}{" "}
           ·{" "}
           {preview.plan.heat === "afterdark"
             ? "After dark"

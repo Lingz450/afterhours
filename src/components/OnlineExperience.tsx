@@ -22,6 +22,11 @@ import { Logo } from "./Lobby";
 import { ProfileAvatar, ProfileSettings } from "./ProfileSettings";
 import { ChatDock } from "./ChatDock";
 import { ConnectionRound } from "./ConnectionRound";
+import { BothSidesRound } from "./BothSidesRound";
+import { ShareCard } from "./ShareCard";
+import { NextGame } from "./NextGame";
+import "../compact-rooms.css";
+import { shareSpecFromRoom } from "../lib/share-card";
 import { RoomSetup } from "./RoomSetup";
 import { RoomWaiting } from "./RoomWaiting";
 import { TableLoader } from "./TableLoading";
@@ -283,6 +288,13 @@ function OnlineTable({
   useEffect(() => {
     if (state?.product?.rematchRoomId) onEnter(state.product.rematchRoomId);
   }, [state?.product?.rematchRoomId, onEnter]);
+  // Choice games: pick, change your mind, then submit. A submitted answer can
+  // still be changed until everyone has answered.
+  const [pick, setPick] = useState<{
+    key: string;
+    value: string | number | null;
+    changing: boolean;
+  } | null>(null);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(inviteUrl);
@@ -291,6 +303,15 @@ function OnlineTable({
       document.querySelector<HTMLInputElement>("#online-invite")?.select();
     }
   };
+  // The selection belongs to one round, so a new round starts with none.
+  const roundKey = `${state?.id}-${state?.round}`;
+  const current = pick?.key === roundKey ? pick : null;
+  const picked = current?.value ?? null;
+  const changing = current?.changing ?? false;
+  const setPicked = (value: string | number | null) =>
+    setPick({ key: roundKey, value, changing });
+  const setChanging = (next: boolean) =>
+    setPick({ key: roundKey, value: picked, changing: next });
   const answer = (value: OnlineAnswer) =>
     action("answer", { round: state?.round, answer: value });
   const waiting = !state;
@@ -302,6 +323,10 @@ function OnlineTable({
     Boolean(state?.yourAnswer) ||
     Boolean(pending) ||
     connection.status !== "connected";
+  const busy = Boolean(pending) || connection.status !== "connected";
+  const answered = Boolean(state?.yourAnswer);
+  const picking = !answered || changing;
+  const chosen = picking ? picked : (state?.yourAnswer?.value ?? null);
   const minimum = 2;
   const choiceLabel = (choice: OnlineAnswer) =>
     choice.type === "pass"
@@ -365,7 +390,8 @@ function OnlineTable({
           onStart={() => void action("start")}
           pending={Boolean(pending)}
           minimum={minimum}
-          canInvite={Boolean(invite)}
+          // Once both players are seated there is nobody left to invite.
+          canInvite={Boolean(invite) && state.members.length < 2}
         />
       ) : state.phase === "finished" &&
         state.product &&
@@ -391,313 +417,384 @@ function OnlineTable({
           <p>
             {state.round} rounds · {state.members.length} registered players
           </p>
-          <button className="online-primary" onClick={onLeave}>
-            Start a new night
-            <ArrowRight size={17} />
+          {state.you === state.hostId ? (
+            <NextGame
+              state={state}
+              action={action}
+              pending={Boolean(pending)}
+            />
+          ) : (
+            <p className="online-finished-wait" role="status">
+              Waiting for{" "}
+              {state.members.find((m) => m.id === state.hostId)?.name ??
+                "your host"}{" "}
+              to pick what’s next. You’re still in the room, and the chat is
+              right here.
+            </p>
+          )}
+          <button
+            className="account-text-button online-finished-leave"
+            onClick={onLeave}
+          >
+            Leave the room
           </button>
         </section>
       ) : (
-        <section className="online-play">
-          <div className="online-round-heading">
-            <span>
-              Round {state.round} of {state.rounds}
-            </span>
-            <span>
-              {state.heat === "afterdark"
-                ? "After dark"
-                : state.heat === "bold"
-                  ? "Bold"
-                  : "Chill"}
-            </span>
-          </div>
-          {state.game === "lastcall" ? (
-            <LastCall
-              state={state}
-              action={action}
-              pending={Boolean(pending)}
-            />
-          ) : ["lies", "knowme", "together"].includes(state.game) ? (
-            <ConnectionRound
-              key={`${state.id}-${state.round}`}
-              state={state}
-              action={action}
-              pending={Boolean(pending)}
-              connected={connection.status === "connected"}
-              onChat={(mode) => setChatIntent({ mode, key: Date.now() })}
-            />
-          ) : state.phase === "choose" ? (
-            <div className="online-choose">
-              <h1>
-                {mine
-                  ? "Your move."
-                  : `${actor?.name ?? "Your friend"}’s move.`}
-              </h1>
-              <p>
-                {mine
-                  ? "A little honesty, or a little courage?"
-                  : "Waiting for them to choose truth or dare."}
-              </p>
-              {mine && (
-                <div className="online-choice-buttons">
-                  <button
-                    disabled={Boolean(pending)}
-                    onClick={() =>
-                      void action("choose", {
-                        round: state.round,
-                        kind: "truth",
-                      })
-                    }
-                  >
-                    Truth
-                  </button>
-                  <button
-                    disabled={Boolean(pending)}
-                    onClick={() =>
-                      void action("choose", {
-                        round: state.round,
-                        kind: "dare",
-                      })
-                    }
-                  >
-                    Dare
-                  </button>
-                </div>
-              )}
+        <div className="online-play-frame">
+          <section className="online-play">
+            <div className="online-round-heading">
+              <span>
+                Round {state.round} of {state.rounds}
+              </span>
+              <span>
+                {state.heat === "afterdark"
+                  ? "After dark"
+                  : state.heat === "bold"
+                    ? "Bold"
+                    : "Chill"}
+              </span>
             </div>
-          ) : (
-            <>
-              <motion.div
-                key={state.prompt?.id}
-                className={`online-prompt online-prompt-${state.game}`}
-                initial={{ opacity: 0.85, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <span>
-                  {games.find((g) => g.id === state.game)?.name ?? "The card"}
-                </span>
-                <FlameFrame
-                  game={state.game === "mix" ? "truth" : state.game}
-                />
+            {state.game === "lastcall" ? (
+              <LastCall
+                state={state}
+                action={action}
+                pending={Boolean(pending)}
+              />
+            ) : state.game === "bothsides" ? (
+              <BothSidesRound
+                key={`${state.id}-${state.round}`}
+                state={state}
+                action={action}
+                pending={Boolean(pending)}
+                connected={connection.status === "connected"}
+              />
+            ) : ["lies", "knowme", "together"].includes(state.game) ? (
+              <ConnectionRound
+                key={`${state.id}-${state.round}`}
+                state={state}
+                action={action}
+                pending={Boolean(pending)}
+                connected={connection.status === "connected"}
+                onChat={(mode) => setChatIntent({ mode, key: Date.now() })}
+              />
+            ) : state.phase === "choose" ? (
+              <div className="online-choose">
                 <h1>
-                  {state.game === "rather"
-                    ? "Would you rather…"
-                    : state.prompt?.text}
+                  {mine
+                    ? "Your move."
+                    : `${actor?.name ?? "Your friend"}’s move.`}
                 </h1>
-                {state.game === "truth" && <p>{actor?.name}’s turn</p>}
-              </motion.div>
-              {revealed ? (
-                <div className="online-reveal" aria-live="polite">
-                  <h2>The choices are in.</h2>
-                  <ul>
-                    {state.choices.map((choice) => {
-                      const member = state.members.find(
-                        (m) => m.id === choice.id,
-                      );
-                      return (
-                        <li key={choice.id}>
-                          <ProfileAvatar
-                            profile={{
-                              photo: member?.photo,
-                              avatar: member?.avatar ?? 0,
-                              color: member?.color ?? 0,
-                            }}
-                            size={36}
-                          />
-                          <div>
-                            <strong>{member?.name}</strong>
-                            <p>{choiceLabel(choice.answer)}</p>
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  {host ? (
+                <p>
+                  {mine
+                    ? "A little honesty, or a little courage?"
+                    : "Waiting for them to choose truth or dare."}
+                </p>
+                {mine && (
+                  <div className="online-choice-buttons">
                     <button
-                      className="online-primary"
                       disabled={Boolean(pending)}
-                      onClick={() => {
-                        setStory("");
-                        void action("next", { round: state.round });
-                      }}
+                      onClick={() =>
+                        void action("choose", {
+                          round: state.round,
+                          kind: "truth",
+                        })
+                      }
                     >
-                      {state.round === state.rounds
-                        ? "Finish the night"
-                        : "Next card"}
-                      <ArrowRight size={18} />
+                      Truth
                     </button>
-                  ) : (
-                    <p className="online-field-note">
-                      The host will deal the next card.
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div className="online-answer-area">
-                  {state.game === "truth" ? (
-                    mine ? (
-                      <>
-                        <label
-                          className="online-story-label"
-                          htmlFor="online-story"
-                        >
-                          Tell your story here, in chat, or by voice.
-                        </label>
-                        <textarea
-                          id="online-story"
-                          className="online-story"
-                          value={story}
-                          onChange={(e) => setStory(e.target.value)}
-                          maxLength={500}
-                          rows={3}
-                          disabled={locked}
-                          placeholder="Your words, if you’d like."
-                        />
-                        <button
-                          className="online-primary"
-                          disabled={locked}
-                          onClick={() =>
-                            void answer({ type: "done", text: story })
-                          }
-                        >
-                          {state.prompt?.kind === "dare"
-                            ? "Done"
-                            : "I’ve answered"}
-                          <Check size={18} />
-                        </button>
-                      </>
+                    <button
+                      disabled={Boolean(pending)}
+                      onClick={() =>
+                        void action("choose", {
+                          round: state.round,
+                          kind: "dare",
+                        })
+                      }
+                    >
+                      Dare
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <motion.div
+                  key={state.prompt?.id}
+                  className={`online-prompt online-prompt-${state.game}`}
+                  initial={{ opacity: 0.85, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <span>
+                    {games.find((g) => g.id === state.game)?.name ?? "The card"}
+                  </span>
+                  <FlameFrame
+                    game={state.game === "mix" ? "truth" : state.game}
+                  />
+                  <h1>
+                    {state.game === "rather"
+                      ? "Would you rather…"
+                      : state.prompt?.text}
+                  </h1>
+                  {state.game === "truth" && <p>{actor?.name}’s turn</p>}
+                </motion.div>
+                {revealed ? (
+                  <div className="online-reveal" aria-live="polite">
+                    <h2>The choices are in.</h2>
+                    <ul>
+                      {state.choices.map((choice) => {
+                        const member = state.members.find(
+                          (m) => m.id === choice.id,
+                        );
+                        return (
+                          <li key={choice.id}>
+                            <ProfileAvatar
+                              profile={{
+                                photo: member?.photo,
+                                avatar: member?.avatar ?? 0,
+                                color: member?.color ?? 0,
+                              }}
+                              size={36}
+                            />
+                            <div>
+                              <strong>{member?.name}</strong>
+                              <p>{choiceLabel(choice.answer)}</p>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {host ? (
+                      <button
+                        className="online-primary"
+                        disabled={Boolean(pending)}
+                        onClick={() => {
+                          setStory("");
+                          void action("next", { round: state.round });
+                        }}
+                      >
+                        {state.round === state.rounds
+                          ? "Finish the night"
+                          : "Next card"}
+                        <ArrowRight size={18} />
+                      </button>
                     ) : (
-                      <p className="online-wait-status">
-                        Waiting for {actor?.name} to answer.
+                      <p className="online-field-note">
+                        The host will deal the next card.
                       </p>
-                    )
-                  ) : (
-                    <div className="online-choice-buttons">
-                      {state.game === "rather"
-                        ? state.prompt?.options?.map((option, index) => (
-                            <button
-                              key={option}
-                              disabled={locked}
-                              aria-pressed={state.yourAnswer?.value === index}
-                              onClick={() =>
-                                void answer({ type: "choice", value: index })
-                              }
-                            >
-                              {option}
-                            </button>
-                          ))
-                        : state.game === "never"
-                          ? (
-                              [
-                                ["have", "I have"],
-                                ["never", "Never"],
-                              ] as const
-                            ).map(([value, label]) => (
+                    )}
+                  </div>
+                ) : (
+                  <div className="online-answer-area">
+                    {state.game === "truth" ? (
+                      mine ? (
+                        <>
+                          <label
+                            className="online-story-label"
+                            htmlFor="online-story"
+                          >
+                            Tell your story here, in chat, or by voice.
+                          </label>
+                          <textarea
+                            id="online-story"
+                            className="online-story"
+                            value={story}
+                            onChange={(e) => setStory(e.target.value)}
+                            maxLength={500}
+                            rows={3}
+                            disabled={locked}
+                            placeholder="Your words, if you’d like."
+                          />
+                          <button
+                            className="online-primary"
+                            disabled={locked}
+                            onClick={() =>
+                              void answer({ type: "done", text: story })
+                            }
+                          >
+                            {state.prompt?.kind === "dare"
+                              ? "Done"
+                              : "I’ve answered"}
+                            <Check size={18} />
+                          </button>
+                        </>
+                      ) : (
+                        <p className="online-wait-status">
+                          Waiting for {actor?.name} to answer.
+                        </p>
+                      )
+                    ) : (
+                      <div className="online-choice-buttons">
+                        {state.game === "rather"
+                          ? state.prompt?.options?.map((option, index) => (
                               <button
-                                key={value}
-                                disabled={locked}
-                                aria-pressed={state.yourAnswer?.value === value}
-                                onClick={() =>
-                                  void answer({ type: "choice", value })
-                                }
+                                key={option}
+                                disabled={busy || !picking}
+                                aria-pressed={chosen === index}
+                                onClick={() => setPicked(index)}
                               >
-                                {label}
+                                {option}
                               </button>
                             ))
-                          : state.members.map((member) => (
-                              <button
-                                key={member.id}
-                                disabled={locked}
-                                aria-pressed={
-                                  state.yourAnswer?.value === member.id
-                                }
-                                onClick={() =>
-                                  void answer({
-                                    type: "choice",
-                                    value: member.id,
-                                  })
-                                }
-                              >
-                                <ProfileAvatar
-                                  profile={{
-                                    photo: member.photo,
-                                    avatar: member.avatar ?? 0,
-                                    color: member.color ?? 0,
-                                  }}
-                                  size={28}
-                                />
-                                {member.name}
-                              </button>
-                            ))}
-                    </div>
-                  )}
-                  {state.yourAnswer ? (
-                    <p className="online-wait-status" role="status">
-                      <ShieldCheck size={16} />
-                      Your choice is locked in.{" "}
-                      {state.game !== "truth" &&
-                        `${state.responded.length} of ${state.members.length} have answered.`}
-                    </p>
-                  ) : (
-                    (state.game !== "truth" || mine) && (
-                      <button
-                        className="account-text-button"
-                        disabled={locked}
-                        onClick={() => void answer({ type: "pass" })}
-                      >
-                        Pass this card
-                      </button>
-                    )
-                  )}
-                  {state.game !== "truth" && (
-                    <p className="online-field-note">
-                      Choices stay private until everyone answers.
-                    </p>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-          <div
-            className="online-playing-roster"
-            aria-label="Players in this room"
-          >
-            {state.members.map((member) => (
-              <span key={member.id}>
-                <ProfileAvatar
-                  profile={{
-                    photo: member.photo,
-                    avatar: member.avatar ?? 0,
-                    color: member.color ?? 0,
-                  }}
-                  size={28}
-                />
-                {member.name}
-                <i className={member.online ? "member-connected" : ""} />
-                {state.responded.includes(member.id) && <Check size={13} />}
-              </span>
-            ))}
-          </div>
-          <NightTools
-            state={state}
-            action={action}
-            pending={Boolean(pending)}
-            onChat={(mode) => setChatIntent({ mode, key: Date.now() })}
-          />
-          {host && state.phase !== "reveal" && (
-            <button
-              className="online-pass-round"
-              disabled={Boolean(pending)}
-              onClick={() => {
-                setStory("");
-                void action("skip", { round: state.round });
-              }}
+                          : state.game === "never"
+                            ? (
+                                [
+                                  ["have", "I have"],
+                                  ["never", "Never"],
+                                ] as const
+                              ).map(([value, label]) => (
+                                <button
+                                  key={value}
+                                  disabled={busy || !picking}
+                                  aria-pressed={chosen === value}
+                                  onClick={() => setPicked(value)}
+                                >
+                                  {label}
+                                </button>
+                              ))
+                            : state.members.map((member) => (
+                                <button
+                                  key={member.id}
+                                  disabled={busy || !picking}
+                                  aria-pressed={chosen === member.id}
+                                  onClick={() => setPicked(member.id)}
+                                >
+                                  <ProfileAvatar
+                                    profile={{
+                                      photo: member.photo,
+                                      avatar: member.avatar ?? 0,
+                                      color: member.color ?? 0,
+                                    }}
+                                    size={28}
+                                  />
+                                  {member.name}
+                                </button>
+                              ))}
+                      </div>
+                    )}
+                    {state.game === "truth" ? (
+                      state.yourAnswer ? (
+                        <p className="online-wait-status" role="status">
+                          <ShieldCheck size={16} />
+                          Your choice is locked in.
+                        </p>
+                      ) : (
+                        mine && (
+                          <button
+                            className="account-text-button"
+                            disabled={locked}
+                            onClick={() => void answer({ type: "pass" })}
+                          >
+                            Pass this card
+                          </button>
+                        )
+                      )
+                    ) : picking ? (
+                      <div className="online-submit">
+                        <button
+                          className="online-primary"
+                          disabled={busy || picked === null}
+                          onClick={() => {
+                            if (picked === null) return;
+                            void answer({ type: "choice", value: picked });
+                            setChanging(false);
+                          }}
+                        >
+                          Submit answer <Check size={16} />
+                        </button>
+                        {changing ? (
+                          <button
+                            className="account-text-button"
+                            disabled={busy}
+                            onClick={() => setChanging(false)}
+                          >
+                            Keep my first answer
+                          </button>
+                        ) : (
+                          <button
+                            className="account-text-button"
+                            disabled={busy}
+                            onClick={() => void answer({ type: "pass" })}
+                          >
+                            Pass this card
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="online-submit">
+                        <p className="online-wait-status" role="status">
+                          <ShieldCheck size={16} />
+                          Your answer is in.{" "}
+                          {`${state.responded.length} of ${state.members.length} have answered. You can change it until everyone has.`}
+                        </p>
+                        {state.yourAnswer?.type === "choice" && (
+                          <button
+                            className="account-text-button"
+                            disabled={busy}
+                            onClick={() =>
+                              setPick({
+                                key: roundKey,
+                                value: state.yourAnswer?.value ?? null,
+                                changing: true,
+                              })
+                            }
+                          >
+                            Change my answer
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    {state.game !== "truth" && (
+                      <p className="online-field-note">
+                        Choices stay private until everyone submits.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+            <ShareCard spec={shareSpecFromRoom(state)} />
+            <div
+              className="online-playing-roster"
+              aria-label="Players in this room"
             >
-              Pass the whole round
-              <ArrowRight size={15} />
-            </button>
-          )}
-        </section>
+              {state.members.map((member) => (
+                <span key={member.id}>
+                  <ProfileAvatar
+                    profile={{
+                      photo: member.photo,
+                      avatar: member.avatar ?? 0,
+                      color: member.color ?? 0,
+                    }}
+                    size={28}
+                  />
+                  {member.name}
+                  <i className={member.online ? "member-connected" : ""} />
+                  {state.responded.includes(member.id) && <Check size={13} />}
+                </span>
+              ))}
+            </div>
+            <NightTools
+              state={state}
+              action={action}
+              pending={Boolean(pending)}
+              onChat={(mode) => setChatIntent({ mode, key: Date.now() })}
+            />
+            {host && state.phase !== "reveal" && (
+              <button
+                className="online-pass-round"
+                disabled={Boolean(pending)}
+                onClick={() => {
+                  setStory("");
+                  void action("skip", { round: state.round });
+                }}
+              >
+                Pass the whole round
+                <ArrowRight size={15} />
+              </button>
+            )}
+          </section>
+        </div>
       )}
       {state && <ChatDock room={connection} key={roomId} intent={chatIntent} />}
       {reporting && state && (

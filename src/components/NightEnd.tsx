@@ -3,6 +3,7 @@ import type { OnlineState } from "../lib/use-online-room";
 import { onlineRequest } from "../lib/account";
 import { ProfileAvatar } from "./ProfileSettings";
 import { games, type Mode } from "../data/prompts";
+import { NextGame } from "./NextGame";
 export function NightEnd({
   state,
   action,
@@ -205,6 +206,16 @@ export function NightEnd({
           </button>
         ))}
       </fieldset>
+      {state.you === state.hostId && (
+        <section className="night-rematch">
+          <h2>Keep this room</h2>
+          <p>
+            Keep your conversation and seats. The next game opens in the lounge
+            so you can see its settings before starting.
+          </p>
+          <NextGame state={state} action={action} pending={pending} />
+        </section>
+      )}
       <button className="account-text-button" onClick={onLeave}>
         Done for tonight
       </button>

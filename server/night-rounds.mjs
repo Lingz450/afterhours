@@ -435,6 +435,7 @@ export async function nightAction(c, room, members, me, action, input, result) {
         "lies",
         "knowme",
         "together",
+        "bothsides",
       ].includes(mode)
     )
       throw fail("Choose a deck for the next eight.");

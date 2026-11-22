@@ -27,7 +27,8 @@ async function post(i: number, body: unknown, status = 200) {
     headers: {
       Authorization: `Bearer ${tokens[i]}`,
       Origin: base,
-      "X-Afterhours-Edition": "2",
+      "X-Afterhours-Edition": "3",
+      "X-Afterhours-Games": "bothsides",
     },
   });
   expect(response.status()).toBe(status);
@@ -58,7 +59,8 @@ async function room(i: number, body: unknown, status = 200) {
     headers: {
       Authorization: `Bearer ${tokens[i]}`,
       Origin: base,
-      "X-Afterhours-Edition": "2",
+      "X-Afterhours-Edition": "3",
+      "X-Afterhours-Games": "bothsides",
     },
   });
   expect(response.status()).toBe(status);

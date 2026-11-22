@@ -24,6 +24,7 @@ async function call(i: number, body: unknown, status = 200) {
       Origin: base,
       Authorization: `Bearer ${tokens[i]}`,
       "X-Afterhours-Edition": "2",
+      "X-Afterhours-Games": "bothsides",
     },
   });
   expect(response.status()).toBe(status);
@@ -121,12 +122,16 @@ test.afterAll(async () => {
       "DELETE FROM afterhours.played_connection_cards WHERE profile_id=ANY($1::uuid[])",
       [ids],
     );
-    if(saved.length)await pool.query('INSERT INTO afterhours.played_connection_cards SELECT * FROM jsonb_populate_recordset(NULL::afterhours.played_connection_cards,$1::jsonb)',[JSON.stringify(saved)]);
+    if (saved.length)
+      await pool.query(
+        "INSERT INTO afterhours.played_connection_cards SELECT * FROM jsonb_populate_recordset(NULL::afterhours.played_connection_cards,$1::jsonb)",
+        [JSON.stringify(saved)],
+      );
   }
   await Promise.all(contexts.map((c) => c.dispose()));
   await pool?.end();
 });
-test("existing clients keep four-game mixes while new rooms can rotate all seven", async () => {
+test("existing clients keep four-game mixes while new rooms can rotate all eight", async () => {
   const legacy = await create("mix");
   const current = await create("mix", 2);
   const oldClientPoll = (roomId: string) =>
@@ -151,6 +156,7 @@ test("existing clients keep four-game mixes while new rooms can rotate all seven
     "lies",
     "knowme",
     "together",
+    "bothsides",
   ]);
   let state = (await act(0, current, "start")).room;
   for (const game of [
@@ -161,6 +167,7 @@ test("existing clients keep four-game mixes while new rooms can rotate all seven
     "lies",
     "knowme",
     "together",
+    "bothsides",
   ]) {
     expect(state.game).toBe(game);
     state = (await act(0, current, "skip", { round: state.round })).room;

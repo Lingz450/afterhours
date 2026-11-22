@@ -64,17 +64,19 @@
   font-size: 14px;
   line-height: 1.7;
 }
+/* Room cards are dark, like the classic games, so each deck's neon flame
+   reads against them. The pastel versions stay on the landing page. */
 body .connection-round .online-prompt-lies {
-  background: #ead4ac;
-  color: #3c3020;
+  background: #2b2314;
+  color: #f5dca9;
 }
 body .connection-round .online-prompt-knowme {
-  background: #b6d8d9;
-  color: #203d46;
+  background: #14282d;
+  color: #c9f0f6;
 }
 body .connection-round .online-prompt-together {
-  background: #e1bcb1;
-  color: #4b302d;
+  background: #2d1b1c;
+  color: #ffd9cc;
 }
 body .connection-round .online-prompt > span,
 body .connection-round .online-prompt > p {
@@ -344,5 +346,242 @@ body .connection-round .online-prompt > p {
   .printed-knowme .printed-name,
   .printed-together .printed-name {
     font-size: 28px;
+  }
+}
+
+/* ---------- Both Sides ---------- */
+.printed-bothsides {
+  background: #b9d1ae;
+  color: #25392a;
+}
+.printed-bothsides .printed-name {
+  font-size: 28px;
+  line-height: 1.13;
+}
+.printed-bothsides .deck-insignia {
+  width: 115px;
+  height: 115px;
+}
+.collection-bothsides .collection-art {
+  background: #1c261e;
+}
+.collection-bothsides .collection-number,
+.collection-bothsides .collection-open {
+  color: #e1cbb9;
+  border-color: #e1cbb944;
+}
+.online-prompt-bothsides {
+  --game-color: #a7c8a0;
+}
+body .connection-round .online-prompt-bothsides {
+  background: #162a1f;
+  color: #d6f5e0;
+}
+.bs-answer {
+  max-width: 720px;
+  margin: 28px auto 0;
+}
+.bs-steps {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: #bcae9f;
+}
+.bs-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bs-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  font-size: 11px;
+}
+.bs-steps li[aria-current="step"] {
+  color: #f1eee7;
+  font-weight: 600;
+}
+.bs-steps li[aria-current="step"] > span {
+  border-color: #e6b99a;
+  color: #e6b99a;
+}
+.bs-answer .connection-options {
+  margin-top: 0;
+}
+.bs-actions {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  text-align: center;
+}
+.bs-actions .online-primary {
+  width: 100%;
+}
+.bs-actions .account-text-button {
+  min-height: 44px;
+}
+.bs-actions p {
+  font-size: 13px;
+  color: #bcae9f;
+  margin-top: 8px;
+}
+.bs-recap {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+.bs-recap li {
+  padding: 14px 16px;
+  border: 1px solid #ffffff1c;
+  border-radius: 13px;
+  background: #211e1c;
+}
+.bs-recap span,
+.bs-caption {
+  font-size: 12px;
+  color: #d3b59c;
+}
+.bs-recap p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.bs-recap b,
+.bs-pick b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+  color: #d4b49a;
+}
+.bs-score {
+  margin: -12px 0 22px;
+  font-size: 14px;
+  color: #bcae9f;
+}
+.bs-panels {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 24px;
+}
+.bs-panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #ffffff1a;
+  border-radius: 16px;
+  background: #1b1918;
+}
+.bs-panel.is-same {
+  border-color: #e6b99a66;
+}
+.bs-panel header {
+  margin-bottom: 16px;
+}
+.bs-panel header span {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e6b99a;
+}
+.bs-panel header h3 {
+  margin: 6px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+/* You are always the left column, your partner always the right. */
+.bs-cells {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #ffffff16;
+  border-radius: 12px;
+  background: #151312;
+}
+.bs-cell {
+  min-width: 0;
+  padding: 14px 18px 16px;
+}
+.bs-cell + .bs-cell {
+  border-left: 1px solid #ffffff16;
+}
+.bs-speaker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+.bs-speaker strong {
+  font-size: 14px;
+  color: #f1eee7;
+}
+.bs-caption {
+  display: block;
+}
+.bs-pick {
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.bs-link {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #ffffff2a;
+  border-radius: 50%;
+  background: #211e1c;
+  color: #bcae9f;
+}
+.bs-panel.is-same .bs-link {
+  border-color: #e6b99a;
+  background: #e6b99a;
+  color: #2a1d16;
+}
+.bs-panel footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #bcae9f;
+}
+.bs-panel.is-same footer {
+  color: #e6b99a;
+}
+@media (max-width: 559px) {
+  .bs-cells {
+    grid-template-columns: 1fr;
+  }
+  .bs-cell + .bs-cell {
+    border-top: 1px solid #ffffff16;
+    border-left: 0;
+  }
+  .bs-link {
+    display: none;
   }
 }

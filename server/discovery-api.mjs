@@ -1,4 +1,5 @@
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
+import { clientKnowsBothSides } from "./connection-games.mjs";
 import {
   createAccountRoom,
   validateRoomConfig,
@@ -427,6 +428,12 @@ export function attachDiscoveryApi(
             (["lies", "knowme", "together"].includes(request.mode) ||
               (request.mode === "mix" && request.edition >= 2)) &&
             !["2", "3"].includes(req.headers["x-afterhours-edition"])
+          )
+            throw fail("Reload Afterhours to play this newer game.", 409);
+          if (
+            (request.mode === "bothsides" ||
+              (request.mode === "mix" && request.edition === 2)) &&
+            !clientKnowsBothSides(req.headers)
           )
             throw fail("Reload Afterhours to play this newer game.", 409);
           await canMeet(c, me, request.sender_id);

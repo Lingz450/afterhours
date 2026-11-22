@@ -1,6 +1,9 @@
 import { validProfilePhoto } from "./profile-photo.mjs";
 import { randomUUID, createHash } from "node:crypto";
 import {
+  bothSidesValue,
+  clientKnowsBothSides,
+  hasBothSides,
   connectionGames,
   connectionProjection,
   drawConnection,
@@ -26,6 +29,7 @@ import {
 } from "./product-common.mjs";
 import { event } from "./product-metrics.mjs";
 import { drawClassicPair } from "./pair-draw.mjs";
+import { nextGameRoom } from "./next-game.mjs";
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
 import {
   normalizeAudioMime,
@@ -100,6 +104,12 @@ export function validateOnlineAnswer(game, value, members) {
   if (game === "never" && ["have", "never"].includes(value?.value))
     return { type: "choice", value: value.value };
   if (game === "rather" && [0, 1].includes(value?.value))
+    return { type: "choice", value: value.value };
+  if (
+    game === "bothsides" &&
+    value?.type === "choice" &&
+    bothSidesValue(value.value)
+  )
     return { type: "choice", value: value.value };
   if (
     ["lies", "knowme", "together"].includes(game) &&
@@ -514,6 +524,8 @@ export function attachOnlineApi(
         !["2", "3"].includes(req.headers["x-afterhours-edition"])
       )
         throw fail("Reload Afterhours to play this newer game.", 409);
+      if (hasBothSides(room) && !clientKnowsBothSides(req.headers))
+        throw fail("Reload Afterhours to play this newer game.", 409);
       await c.query(
         "UPDATE afterhours.online_members SET seen_at=now() WHERE room_id=$1 AND profile_id=$2",
         [room.id, me.id],
@@ -680,17 +692,91 @@ export function attachOnlineApi(
             [room.id, room.round_number, me.id],
           )
         ).rows[0];
-        if (
+        const changed =
           previous &&
           (previous.answer.type !== answer.type ||
             previous.answer.value !== answer.value ||
-            previous.answer.text !== answer.text)
-        )
-          throw fail("Your choice is already locked in.", 409);
+            previous.answer.text !== answer.text);
+        if (changed) {
+          // A player can change their answer until it has been revealed. Once
+          // everyone's choices are in, the round is final.
+          const rows = (
+            await c.query(
+              "SELECT profile_id,answer,reflection FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
+              [room.id, room.round_number],
+            )
+          ).rows;
+          const progress = projectChoices(room, members, rows, me.id);
+          if (progress.choicesComplete ?? progress.complete)
+            throw fail(
+              "This round has been revealed, so your answer is final.",
+              409,
+            );
+          await c.query(
+            "UPDATE afterhours.online_answers SET answer=$4 WHERE room_id=$1 AND round_number=$2 AND profile_id=$3",
+            [room.id, room.round_number, me.id, answer],
+          );
+        } else
+          await c.query(
+            "INSERT INTO afterhours.online_answers(room_id,round_number,profile_id,answer) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+            [room.id, room.round_number, me.id, answer],
+          );
+      } else if (b.action === "continue") {
+        // Carry on in this room with a new game instead of sharing a new link.
+        if (!host) throw fail("Only the host can set up the next game.", 403);
+        if (room.status !== "finished")
+          throw fail("Finish this game before starting another.", 409);
+        if (members.length !== 2)
+          throw fail("Both players need to be at the table.", 409);
+        const next = nextGameRoom(input);
+        await enforceCeilings(c, ...members.map((m) => m.id), {
+          heat: next.intensity,
+        });
+        if (room.extras?.rematch?.roomId)
+          throw fail("Your next table is already open.", 409);
+        if (hasBothSides(next) && !clientKnowsBothSides(req.headers))
+          throw fail("Reload Afterhours to play this newer game.", 409);
+        // Answers are keyed by round number, which starts again at 1. The chat
+        // and each account's played-card history stay as they are.
         await c.query(
-          "INSERT INTO afterhours.online_answers(room_id,round_number,profile_id,answer) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
-          [room.id, room.round_number, me.id, answer],
+          "DELETE FROM afterhours.online_answers WHERE room_id=$1",
+          [room.id],
         );
+        const reset = await c.query(
+          `UPDATE afterhours.online_rooms SET mode=$2,intensity=$3,deep=$4,max_rounds=$5,game_roster=$6,
+          status=$7,round_number=$8,turn_index=$9,current_game=$10,current_card=$11,used_cards=$12,
+          exhausted=$13,round_secret=$14,night_id=gen_random_uuid(),extras=$15,
+          expires_at=now()+interval '4 hours',touched_at=now() WHERE id=$1 RETURNING night_id,extras`,
+          [
+            room.id,
+            next.mode,
+            next.intensity,
+            next.deep,
+            next.max_rounds,
+            next.game_roster,
+            next.status,
+            next.round_number,
+            next.turn_index,
+            next.current_game,
+            next.current_card,
+            next.used_cards,
+            next.exhausted,
+            next.round_secret,
+            {
+              preset: "custom",
+              via: "continue",
+              recap: {
+                rounds: 0,
+                games: [],
+                matches: 0,
+                together: 0,
+                correct: 0,
+                guesses: 0,
+              },
+            },
+          ],
+        );
+        Object.assign(room, next, reset.rows[0]);
       } else if (["next", "skip"].includes(b.action)) {
         if (!host) throw fail("Only the host can deal the next card.", 403);
         if (room.status !== "playing" || input.round !== room.round_number)

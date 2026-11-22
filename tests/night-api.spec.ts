@@ -30,6 +30,7 @@ async function api(i: number, path: string, body?: unknown, status = 200) {
       Authorization: `Bearer ${tokens[i]}`,
       Origin: base,
       "X-Afterhours-Edition": "3",
+      "X-Afterhours-Games": "bothsides",
     },
   });
   expect(r.status(), `${path} expected ${status}, received ${r.status()}`).toBe(
@@ -241,7 +242,9 @@ test.afterAll(async () => {
   for (const c of contexts) await c.dispose();
   await pool?.end();
 });
-test("First Deal has a private opener, safe reactions, Last call, mutual Regulars and one retry-safe rematch", async ({browser}) => {
+test("First Deal has a private opener, safe reactions, Last call, mutual Regulars and one retry-safe rematch", async ({
+  browser,
+}) => {
   const made = await api(0, "/api/online/room", {
     action: "create",
     input: plan,
@@ -291,17 +294,32 @@ test("First Deal has a private opener, safe reactions, Last call, mutual Regular
   ).room;
   expect(state.phase).toBe("reveal");
   expect(state.choices).toHaveLength(2);
-  const liveContexts=await Promise.all([0,1].map(async i=>browser.newContext({storageState:await contexts[i].storageState(),viewport:{width:i?1440:390,height:900}})));
+  const liveContexts = await Promise.all(
+    [0, 1].map(async (i) =>
+      browser.newContext({
+        storageState: await contexts[i].storageState(),
+        viewport: { width: i ? 1440 : 390, height: 900 },
+      }),
+    ),
+  );
   try {
-    const pages=await Promise.all(liveContexts.map(c=>c.newPage()));
-    const faults:string[]=[];for(const p of pages)p.on('pageerror',e=>faults.push(e.message));
-    await Promise.all(pages.map(p=>p.goto(`${base}/?online=${id}`)));
-    for(const p of pages){await expect(p.locator('.online-reveal')).toBeVisible({timeout:20000});await expect(p.getByRole('button',{name:'Tell me more',exact:true})).toBeVisible();}
+    const pages = await Promise.all(liveContexts.map((c) => c.newPage()));
+    const faults: string[] = [];
+    for (const p of pages) p.on("pageerror", (e) => faults.push(e.message));
+    await Promise.all(pages.map((p) => p.goto(`${base}/?online=${id}`)));
+    for (const p of pages) {
+      await expect(p.locator(".online-reveal")).toBeVisible({ timeout: 20000 });
+      await expect(
+        p.getByRole("button", { name: "Tell me more", exact: true }),
+      ).toBeVisible();
+    }
     await liveContexts[0].setOffline(true);
     await liveContexts[0].setOffline(false);
-    await expect(pages[0].locator('.online-reveal')).toBeVisible();
+    await expect(pages[0].locator(".online-reveal")).toBeVisible();
     expect(faults).toEqual([]);
-  }finally{await Promise.all(liveContexts.map(c=>c.close()));}
+  } finally {
+    await Promise.all(liveContexts.map((c) => c.close()));
+  }
   await room(0, id, "reaction", { round: 1, kind: "Tell me more" });
   await room(0, id, "reaction", { round: 1, kind: "Tell me more" });
   state = (await room(1, id, "poll")).room;
@@ -378,6 +396,68 @@ test("First Deal has a private opener, safe reactions, Last call, mutual Regular
   ).toHaveLength(2);
   await room(0, next, "leave");
 });
+test("continuing in the same room preserves seats and chat but starts a private fresh night", async () => {
+  const made = await api(0, "/api/online/room", {
+    action: "create",
+    input: { ...plan, preset: "custom", mode: "bothsides" },
+  });
+  const id = made.room.id;
+  rooms.push(id);
+  await api(1, "/api/online/room", {
+    action: "join",
+    roomId: id,
+    invite: made.invite,
+  });
+  await room(0, id, "message", { text: "Keep our conversation." });
+  const previousNight = made.room.product.nightId;
+  // Only this reserved development fixture room is changed. Simulate a finished night
+  // with stale private state to exercise the actual continuation endpoint.
+  await pool.query(
+    "UPDATE afterhours.online_rooms SET status='finished',round_number=8,current_game='lastcall',extras=$2 WHERE id=$1 AND host_profile_id=$3",
+    [
+      id,
+      {
+        recorded: [1, 2, 8],
+        reveal: { round: 1, at: Date.now() },
+        rematch: { votes: [ids[0]] },
+        reactions: ["old"],
+        recap: { rounds: 7, games: ["rather"] },
+      },
+      ids[0],
+    ],
+  );
+  await pool.query(
+    "INSERT INTO afterhours.online_answers(room_id,round_number,profile_id,answer) VALUES($1,1,$2,$3)",
+    [id, ids[0], { type: "done", text: "PRIVATE PREVIOUS NIGHT" }],
+  );
+  const next = (
+    await room(0, id, "continue", {
+      mode: "bothsides",
+      heat: "chill",
+      deep: false,
+      rounds: 8,
+      edition: 3,
+    })
+  ).room;
+  expect(next.id).toBe(id);
+  expect(next.phase).toBe("waiting");
+  expect(next.members).toHaveLength(2);
+  expect(next.product.nightId).not.toBe(previousNight);
+  expect(next.product.recap.rounds).toBe(0);
+  expect(next.product.rematchYours).toBe(false);
+  expect(
+    next.messages.some(
+      (m: { text: string }) => m.text === "Keep our conversation.",
+    ),
+  ).toBe(true);
+  expect(JSON.stringify(next)).not.toContain("PRIVATE PREVIOUS NIGHT");
+  const started = (await room(0, id, "start")).room;
+  expect(started.game).toBe("bothsides");
+  expect(started.choices).toEqual([]);
+  expect(started.yourAnswer).toBeNull();
+  await room(0, id, "leave");
+});
+
 test("daily choices stay private, scheduling needs agreement and the clock, and metrics reject non-reviewers", async () => {
   await community(0, { action: "daily-opt", playerId: ids[1], enabled: true });
   await api(0, "/api/online/daily", { action: "poll", playerId: ids[1] }, 409);

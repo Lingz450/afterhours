@@ -175,7 +175,7 @@ export function Lobby({
               transition={{ duration: 1, delay: 0.2, ease: soft }}
             >
               <p>
-                Seven card games for two adults.
+                Eight card games for two adults.
                 <br />
                 Private answers, revealed together.
               </p>
@@ -223,7 +223,7 @@ export function Lobby({
           </div>
           <div>
             <p>
-              Seven ways to play.
+              Eight ways to play.
               <br />A few unfamiliar sides of your person.
             </p>
             <button className="landing-text-button" onClick={onHelp}>
@@ -261,7 +261,13 @@ export function Lobby({
                 (g) =>
                   filter === "all" ||
                   (filter === "together" &&
-                    ["never", "rather", "likely", "together"].includes(g.id)) ||
+                    [
+                      "never",
+                      "rather",
+                      "likely",
+                      "together",
+                      "bothsides",
+                    ].includes(g.id)) ||
                   (filter === "guess" && ["lies", "knowme"].includes(g.id)) ||
                   (filter === "turns" && g.id === "truth"),
               )
@@ -308,7 +314,7 @@ export function Lobby({
           {filter === "all" && (
             <button
               className="collection-item collection-mix-tile"
-              aria-label="Play Mix all seven"
+              aria-label="Play Mix all eight"
               onClick={() => onStart("mix")}
             >
               <div className="collection-art">
@@ -316,7 +322,7 @@ export function Lobby({
                 <div className="mix-tile-face">
                   <small>afterhours.</small>
                   <strong>
-                    All seven.
+                    All eight.
                     <br />
                     One night.
                   </strong>
@@ -329,7 +335,7 @@ export function Lobby({
               </div>
               <div className="collection-caption">
                 <div>
-                  <h3>Mix all seven</h3>
+                  <h3>Mix all eight</h3>
                   <p>Can’t pick? Start with First Deal.</p>
                 </div>
                 <span>All ways to play</span>

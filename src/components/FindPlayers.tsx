@@ -438,7 +438,7 @@ export function FindPlayers({
                     label="Game"
                     value={config.mode}
                     options={[
-                      { value: "mix", label: "Mix all seven" },
+                      { value: "mix", label: "Mix all eight" },
                       ...games.map((game) => ({
                         value: game.id,
                         label: game.name,

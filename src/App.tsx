@@ -156,7 +156,7 @@ export default function App() {
                 <h3>Find your people.</h3>
                 <p>
                   Sign in, verify your email, and invite one friend. Two people,
-                  two accounts. All seven games work with just the two of you.
+                  two accounts. All eight games work with just the two of you.
                 </p>
               </div>
             </li>

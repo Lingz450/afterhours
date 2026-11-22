@@ -67,7 +67,7 @@ const pages = {
     sections: [
       [
         "Bring your person",
-        "Choose Invite someone. First Deal is eight Chill rounds with Go deeper off; it opens on Would You Rather, explores all seven games, and closes with Last call. You can also choose a specific deck and make your own night. Copy the invitation. Your person signs in and joins their own seat.",
+        "Choose Invite someone. First Deal is eight Chill rounds with Go deeper off; it opens on Would You Rather, samples the game collection, and closes with Last call. You can also choose a specific deck and make your own night. Copy the invitation. Your person signs in and joins their own seat.",
       ],
       [
         "Meet a player",
