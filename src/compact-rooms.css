@@ -1,0 +1,170 @@
+/* A round should fit on one screen: answers two to a row, a tighter card, and
+   less empty space between the parts. */
+.online-play .online-prompt {
+  min-height: 0;
+  padding: 22px 28px;
+  gap: 12px;
+}
+.online-play .online-prompt h1,
+.online-play .connection-round .online-prompt h1 {
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.22;
+}
+.online-play .online-prompt > p,
+.online-play .connection-round .online-prompt > p {
+  margin: 4px 0 0;
+}
+
+/* Answers two per row. Two Truths and a Lie shows three statements, so it stays
+   in one column. */
+.online-play .connection-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.online-play .connection-lies .connection-options {
+  grid-template-columns: 1fr;
+}
+.online-play .connection-options > .connection-instructions {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+}
+.online-play .connection-option {
+  min-height: 58px;
+  padding: 10px 14px;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.online-play .connection-option-number {
+  width: 26px;
+  height: 26px;
+}
+.online-play .online-choice-buttons {
+  margin-top: 16px;
+  gap: 10px;
+}
+.online-play .bs-answer {
+  margin-top: 14px;
+}
+.online-play .bs-steps {
+  margin-bottom: 10px;
+}
+
+/* Submit sits straight under the answers. */
+.connection-submit,
+.online-submit {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+}
+.connection-submit .online-primary,
+.online-submit .online-primary {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 4px;
+}
+.connection-submit .account-text-button,
+.online-submit .account-text-button {
+  min-height: 40px;
+}
+.online-play .connection-choice-status {
+  margin: 12px 0 8px;
+}
+.online-play .bs-actions {
+  margin-top: 12px;
+}
+.online-play .bs-actions .online-primary {
+  max-width: 420px;
+}
+
+/* Share is below the fold; keep it light. */
+.online-play .share-card {
+  margin-top: 16px;
+  padding: 12px 24px 12px 16px;
+}
+.online-play .share-card-hint {
+  display: none;
+}
+
+/* Very narrow phones: one answer per row again. */
+@media (max-width: 339px) {
+  .online-play .connection-options {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .online-play .online-prompt {
+    padding: 18px 20px;
+  }
+  .online-play .connection-option {
+    padding: 9px 11px;
+    font-size: 14px;
+  }
+}
+
+/* Wide rooms: the card on the left, the answers on the right, so the width is
+   used and nothing needs scrolling. The frame is measured on its own width, so
+   this also works beside the docked chat panel. */
+.online-play-frame {
+  container: play / inline-size;
+}
+@container play (min-width: 900px) {
+  .online-play-frame .online-play {
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 36px;
+    align-items: start;
+  }
+  .online-play > * {
+    grid-column: 1 / -1;
+  }
+  /* Truth, Never, Most Likely, Would You Rather */
+  .online-play > .online-prompt {
+    grid-column: 1;
+    grid-row: 2;
+    position: sticky;
+    top: 24px;
+    min-height: 300px;
+    margin: 0;
+  }
+  .online-play > .online-answer-area,
+  .online-play > .online-reveal,
+  .online-play > .online-choose {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+  }
+  .online-play > .online-answer-area > :first-child {
+    margin-top: 0;
+  }
+  /* Two Truths, Know Me, Together, Both Sides */
+  .online-play > .connection-round {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 36px;
+    align-items: start;
+  }
+  .online-play .connection-round > .online-prompt {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    position: sticky;
+    top: 24px;
+    min-height: 300px;
+  }
+  .online-play .connection-round > :not(.online-prompt) {
+    grid-column: 2;
+    max-width: none;
+    margin: 0 0 14px;
+  }
+  .online-play .online-prompt h1,
+  .online-play .connection-round .online-prompt h1 {
+    font-size: clamp(28px, 2.8vw, 40px);
+  }
+  .online-play .share-card {
+    max-width: 720px;
+    margin-inline: auto;
+  }
+}

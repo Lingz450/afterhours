@@ -138,7 +138,7 @@ for (const width of [320, 390, 768, 1440])
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Lock in both answers", exact: true }),
+      page.getByRole("button", { name: "Submit answers", exact: true }),
     ).toBeDisabled();
     if (shots) {
       mkdirSync(shots, { recursive: true });
@@ -151,9 +151,11 @@ for (const width of [320, 390, 768, 1440])
       .getByRole("button", { name: /^C Sends voice notes/ })
       .click();
     await page
-      .getByRole("button", { name: "Lock in both answers", exact: true })
+      .getByRole("button", { name: "Submit answers", exact: true })
       .click();
-    await expect(page.getByText(/Locked in\. Waiting for Ada\./)).toBeVisible();
+    await expect(
+      page.getByText(/Your answers are in\. You can change them until Ada submits\./),
+    ).toBeVisible();
     expect(mock.actions[0]).toMatchObject({
       action: "answer",
       games: "bothsides",
