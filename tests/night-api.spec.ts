@@ -2,6 +2,7 @@ import { test, expect, type APIRequestContext } from "@playwright/test";
 import { readFileSync, existsSync } from "node:fs";
 import { parse } from "dotenv";
 import { Pool } from "pg";
+import { randomUUID } from "node:crypto";
 const fixturePath =
   process.env.AFTERHOURS_ONLINE_FIXTURES ?? ".env.online-fixtures.local";
 const fixtures = existsSync(fixturePath)
@@ -408,7 +409,11 @@ test("continuing in the same room preserves seats and chat but starts a private 
     roomId: id,
     invite: made.invite,
   });
-  await room(0, id, "message", { text: "Keep our conversation." });
+  await room(0, id, "send", {
+    id: randomUUID(),
+    type: "text",
+    text: "Keep our conversation.",
+  });
   const previousNight = made.room.product.nightId;
   // Only this reserved development fixture room is changed. Simulate a finished night
   // with stale private state to exercise the actual continuation endpoint.

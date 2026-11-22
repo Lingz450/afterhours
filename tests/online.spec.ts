@@ -465,9 +465,7 @@ test("verified account profile edits persist without creating another player", a
   try {
     const page = await context.newPage();
     await page.goto("/?online");
-    await page
-      .getByRole("button", { name: "Your online profile", exact: true })
-      .click();
+    await page.getByRole("button", { name: /^Your online profile/ }).click();
     await page
       .getByRole("textbox", { name: /What should we call you/ })
       .fill("QA Night Owl");
@@ -498,9 +496,7 @@ test("verified account profile edits persist without creating another player", a
     await page.getByRole("button", { name: "That’s me", exact: true }).click();
     expect((await saved).ok()).toBe(true);
     await page.reload();
-    await page
-      .getByRole("button", { name: "Your online profile", exact: true })
-      .click();
+    await page.getByRole("button", { name: /^Your online profile/ }).click();
     await expect(
       page.getByRole("textbox", { name: /What should we call you/ }),
     ).toHaveValue("QA Night Owl");
