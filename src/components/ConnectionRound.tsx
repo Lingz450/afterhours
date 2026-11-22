@@ -21,6 +21,10 @@ export function ConnectionRound({
   const [statements, setStatements] = useState(["", "", ""]);
   const [lie, setLie] = useState<number | null>(null);
   const [reflection, setReflection] = useState("");
+  // Players pick, can change their mind, then submit. They can still change a
+  // submitted answer until their partner has submitted theirs.
+  const [picked, setPicked] = useState<number | null>(null);
+  const [changing, setChanging] = useState(false);
   const actor = state.members.find((m) => m.id === state.turnId);
   const mine = state.you === state.turnId;
   const host = state.you === state.hostId;
@@ -30,6 +34,14 @@ export function ConnectionRound({
   const shown = reflecting || reveal;
   const send = (answer: OnlineAnswer) =>
     void action("answer", { round: state.round, answer });
+  const partner = state.members.find((m) => m.id !== state.you);
+  const answered = Boolean(state.yourAnswer);
+  const picking = !answered || changing;
+  const chosen = picking
+    ? picked
+    : typeof state.yourAnswer?.value === "number"
+      ? state.yourAnswer.value
+      : null;
   const respond = (answer: OnlineAnswer) =>
     void action("reflect", { round: state.round, answer });
   const label = (answer: OnlineAnswer) =>
@@ -192,15 +204,15 @@ export function ConnectionRound({
                   <button
                     className="connection-option"
                     key={i}
-                    disabled={locked || Boolean(state.yourAnswer)}
-                    aria-pressed={state.yourAnswer?.value === i}
-                    onClick={() => send({ type: "choice", value: i })}
+                    disabled={locked || !picking}
+                    aria-pressed={chosen === i}
+                    onClick={() => setPicked(i)}
                   >
                     <span className="connection-option-number">
                       {String.fromCharCode(65 + i)}
                     </span>
                     <span>{option}</span>
-                    {state.yourAnswer?.value === i && <Check size={18} />}
+                    {chosen === i && <Check size={18} />}
                   </button>
                 ),
               )}
@@ -208,24 +220,66 @@ export function ConnectionRound({
           )}
           {!shown && (
             <div className="connection-choice-status">
-              {state.yourAnswer ? (
-                <p role="status">
-                  <LockKeyhole size={15} />
-                  Your choice is locked in. Waiting for the reveal.
-                </p>
-              ) : state.game === "lies" && mine ? (
+              {state.game === "lies" && mine ? (
                 <p role="status">Your friend is making their guess.</p>
+              ) : picking ? (
+                <div className="connection-submit">
+                  <button
+                    className="online-primary"
+                    disabled={locked || picked === null}
+                    onClick={() => {
+                      if (picked === null) return;
+                      send({ type: "choice", value: picked });
+                      setChanging(false);
+                    }}
+                  >
+                    Submit answer <Check size={16} />
+                  </button>
+                  {changing ? (
+                    <button
+                      className="account-text-button"
+                      disabled={locked}
+                      onClick={() => setChanging(false)}
+                    >
+                      Keep my first answer
+                    </button>
+                  ) : (
+                    <button
+                      className="account-text-button"
+                      disabled={locked}
+                      onClick={() => send({ type: "pass" })}
+                    >
+                      Pass this card
+                    </button>
+                  )}
+                </div>
               ) : (
-                <button
-                  className="account-text-button"
-                  disabled={locked}
-                  onClick={() => send({ type: "pass" })}
-                >
-                  Pass this card
-                </button>
+                <div className="connection-submit">
+                  <p role="status">
+                    <LockKeyhole size={15} />
+                    Your answer is in. You can change it until{" "}
+                    {partner?.name ?? "your player"} submits.
+                  </p>
+                  {state.yourAnswer?.type === "choice" && (
+                    <button
+                      className="account-text-button"
+                      disabled={locked}
+                      onClick={() => {
+                        setPicked(
+                          typeof state.yourAnswer?.value === "number"
+                            ? state.yourAnswer.value
+                            : null,
+                        );
+                        setChanging(true);
+                      }}
+                    >
+                      Change my answer
+                    </button>
+                  )}
+                </div>
               )}
               {state.game !== "lies" && (
-                <p>Answers stay private until both of you choose.</p>
+                <p>Answers stay private until both of you submit.</p>
               )}
             </div>
           )}

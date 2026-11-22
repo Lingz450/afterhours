@@ -210,10 +210,9 @@ test("guessing hides the peer answer and together separates choices from written
   await page
     .getByRole("button", { name: "A A tiny restaurant", exact: true })
     .click();
+  await page.getByRole("button", { name: "Submit answer" }).click();
   await expect(
-    page.getByText("Your choice is locked in. Waiting for the reveal.", {
-      exact: true,
-    }),
+    page.getByText(/Your answer is in\. You can change it until Ada submits\./),
   ).toBeVisible();
   await expect(page.locator(".connection-choices")).toHaveCount(0);
   Object.assign(mock.state, {

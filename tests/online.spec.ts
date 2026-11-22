@@ -281,10 +281,12 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
       .first()
       .innerText();
     await host.locator(".online-choice-buttons button").first().click();
-    await expect(host.getByText(/Your choice is locked in/)).toBeVisible();
+    await host.getByRole("button", { name: "Submit answer" }).click();
+    await expect(host.getByText(/Your answer is in/)).toBeVisible();
     await guest.reload();
     await expect(guest.locator(".online-reveal")).toHaveCount(0);
     await guest.locator(".online-choice-buttons button").last().click();
+    await guest.getByRole("button", { name: "Submit answer" }).click();
     for (const page of [host, guest]) {
       await expect(page.locator(".online-reveal li")).toHaveCount(2, {
         timeout: 15000,

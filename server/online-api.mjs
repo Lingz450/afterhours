@@ -516,17 +516,35 @@ export function attachOnlineApi(
             [room.id, room.round_number, me.id],
           )
         ).rows[0];
-        if (
+        const changed =
           previous &&
           (previous.answer.type !== answer.type ||
             previous.answer.value !== answer.value ||
-            previous.answer.text !== answer.text)
-        )
-          throw fail("Your choice is already locked in.", 409);
-        await c.query(
-          "INSERT INTO afterhours.online_answers(room_id,round_number,profile_id,answer) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
-          [room.id, room.round_number, me.id, answer],
-        );
+            previous.answer.text !== answer.text);
+        if (changed) {
+          // A player can change their answer until it has been revealed. Once
+          // everyone's choices are in, the round is final.
+          const rows = (
+            await c.query(
+              "SELECT profile_id,answer,reflection FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
+              [room.id, room.round_number],
+            )
+          ).rows;
+          const progress = projectChoices(room, members, rows, me.id);
+          if (progress.choicesComplete ?? progress.complete)
+            throw fail(
+              "This round has been revealed, so your answer is final.",
+              409,
+            );
+          await c.query(
+            "UPDATE afterhours.online_answers SET answer=$4 WHERE room_id=$1 AND round_number=$2 AND profile_id=$3",
+            [room.id, room.round_number, me.id, answer],
+          );
+        } else
+          await c.query(
+            "INSERT INTO afterhours.online_answers(room_id,round_number,profile_id,answer) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+            [room.id, room.round_number, me.id, answer],
+          );
       } else if (["next", "skip"].includes(b.action)) {
         if (!host) throw fail("Only the host can deal the next card.", 403);
         if (room.status !== "playing" || input.round !== room.round_number)
