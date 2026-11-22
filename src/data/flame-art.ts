@@ -1,10 +1,10 @@
 // Flame colours and wisp shapes for each deck. Shared by the on-screen
 // FlameFrame and the shareable card image so both draw the same flame.
 export const flamePalettes = {
-  lies: ["#d9a65d", "#fce2af"],
-  knowme: ["#7db9cc", "#c5ece8"],
-  together: ["#c48c83", "#f2d4b0"],
-  bothsides: ["#86b883", "#dcefc9"],
+  lies: ["#ffb227", "#ffe9a8"],
+  knowme: ["#46b8ff", "#cdeeff"],
+  together: ["#ff7a7a", "#ffe0c8"],
+  bothsides: ["#3ee08f", "#d9ffe9"],
   truth: ["#ff804b", "#ffdc97"],
   never: ["#b287ff", "#e7c8ff"],
   likely: ["#bcf56c", "#f5ffc2"],

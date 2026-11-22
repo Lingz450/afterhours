@@ -64,17 +64,19 @@
   font-size: 14px;
   line-height: 1.7;
 }
+/* Room cards are dark, like the classic games, so each deck's neon flame
+   reads against them. The pastel versions stay on the landing page. */
 body .connection-round .online-prompt-lies {
-  background: #ead4ac;
-  color: #3c3020;
+  background: #2b2314;
+  color: #f5dca9;
 }
 body .connection-round .online-prompt-knowme {
-  background: #b6d8d9;
-  color: #203d46;
+  background: #14282d;
+  color: #c9f0f6;
 }
 body .connection-round .online-prompt-together {
-  background: #e1bcb1;
-  color: #4b302d;
+  background: #2d1b1c;
+  color: #ffd9cc;
 }
 body .connection-round .online-prompt > span,
 body .connection-round .online-prompt > p {
@@ -372,8 +374,8 @@ body .connection-round .online-prompt > p {
   --game-color: #a7c8a0;
 }
 body .connection-round .online-prompt-bothsides {
-  background: #b9d1ae;
-  color: #25392a;
+  background: #162a1f;
+  color: #d6f5e0;
 }
 .bs-answer {
   max-width: 720px;
