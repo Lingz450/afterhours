@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
 import { createApiRouter } from "./server/database.mjs";
+import lightTheme from "./tools/postcss-light-theme.mjs";
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -16,6 +17,8 @@ export default defineConfig({
       },
     },
   ],
+  // Adds a light twin of every dark rule at build time; see the plugin.
+  css: { postcss: { plugins: [lightTheme()] } },
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: { host: "127.0.0.1", port: 5173, strictPort: true },
   build: {

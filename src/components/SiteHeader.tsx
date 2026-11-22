@@ -15,6 +15,7 @@ import type { PlayerProfile } from "../lib/profile";
 import { Logo } from "./Lobby";
 import { ProfileAvatar } from "./ProfileSettings";
 import Magnet from "./reactbits/Magnet";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader({
   profile,
@@ -125,6 +126,7 @@ export function SiteHeader({
               Invite someone <ArrowUpRight size={17} />
             </button>
           </Magnet>
+          <ThemeToggle />
           <button
             className="header-profile"
             aria-label="Your profile"

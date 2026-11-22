@@ -1,0 +1,138 @@
+/* Light mode. Most of it is generated at build time from the dark styles (see
+   tools/postcss-light-theme.mjs). This file holds what is chosen by hand: the
+   base colours, the toggle, and the cards, which stay dark with their neon. */
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #f7f5f1;
+  --ink: #1d1a17;
+  --muted: #5d564e;
+  --subtle: #6c655e;
+  --line: #e4dfd7;
+  color: #1d1a17;
+  background: #ffffff;
+}
+html[data-theme="light"] body {
+  color: #1d1a17;
+  background: #ffffff;
+}
+/* Whole pages are white, not just near-white. Panels and fields inside them
+   keep the soft off-white the generated rules give them. */
+html[data-theme="light"] body :is(
+    #root,
+    .online-shell,
+    .account-screen,
+    .landing-site,
+    .landing-site .site-header
+  ) {
+  background: #ffffff;
+}
+html[data-theme="light"] ::selection {
+  background: #e6b99a;
+  color: #2a1d16;
+}
+
+/* The toggle */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff22;
+  border-radius: 50%;
+  background: #ffffff0a;
+  color: #e6d3c4;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.theme-toggle:hover {
+  background: #ffffff14;
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid #e6b99a;
+  outline-offset: 3px;
+}
+html[data-theme="light"] .theme-toggle {
+  border-color: #28201a30;
+  background: #ffffff;
+  color: #4b3a2e;
+}
+html[data-theme="light"] .theme-toggle:hover {
+  background: #f3efe9;
+}
+html[data-theme="light"] .theme-toggle:focus-visible {
+  outline-color: #8a552c;
+}
+
+/* Cards keep their dark faces and neon in light mode. Their colour tokens go
+   back to the dark values, and text inside inherits the card's own colour. */
+html[data-theme="light"]
+  :is(
+    .online-prompt,
+    .printed-card,
+    .lounge-card,
+    .studio-deck-art,
+    .scene-card,
+    .card-scene,
+    .question-preview,
+    .playing-card-wrap
+  ) {
+  color-scheme: dark;
+  --ink: #f3f0e9;
+  --muted: #b5afaa;
+  --subtle: #88827d;
+  --line: #443f3b;
+}
+html[data-theme="light"]
+  .online-prompt
+  :is(h1, h2, h3, p, span, strong, small, em, li, label, a) {
+  color: inherit;
+}
+
+/* The share button's pull-back ring was drawn for a dark page. */
+html[data-theme="light"] .share-card .sling-button {
+  --sl-well: #ebe5dc !important;
+  --sl-band: #c9b8a5 !important;
+}
+
+/* A switch that is off needs a visible track on white. */
+html[data-theme="light"] body [data-slot="switch"][data-state="unchecked"] {
+  background-color: #d8d0c5;
+}
+html[data-theme="light"] body [data-slot="switch"][data-state="unchecked"] .app-switch-thumb {
+  background-color: #ffffff;
+}
+
+/* The room header has one more button now. On phones 360px wide or less the
+   logo and buttons are a little smaller so everything still fits. */
+@media (max-width: 360px) {
+  html body .online-shell:not(.account-screen) .online-header {
+    padding: 8px;
+    gap: 6px;
+  }
+  html body .online-shell:not(.account-screen) .online-header .wordmark {
+    font-size: 16px;
+    gap: 5px;
+  }
+  html body .online-shell:not(.account-screen) .online-header .wordmark .brand-mark {
+    width: 22px;
+    height: 22px;
+  }
+  html body .online-shell:not(.account-screen) .online-header .online-header-actions {
+    gap: 3px;
+  }
+  html body .online-shell:not(.account-screen) .online-header .theme-toggle,
+  html body .online-shell:not(.account-screen) .online-header .online-icon,
+  html body .online-shell:not(.account-screen) .online-header .discovery-launch {
+    width: 36px;
+    height: 36px;
+  }
+  html body .online-header .theme-toggle svg {
+    width: 16px;
+    height: 16px;
+  }
+}

@@ -168,3 +168,12 @@
     margin-inline: auto;
   }
 }
+
+/* The lounge's decorative card art can hang past the right edge on a narrow
+   phone. Clip it there so it can never cause sideways scrolling. Wider screens
+   are left alone so the cards' shadows are not cut. */
+@media (max-width: 480px) {
+  .online-shell .room-lounge {
+    overflow-x: clip;
+  }
+}
