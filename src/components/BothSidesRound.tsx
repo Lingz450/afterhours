@@ -28,6 +28,9 @@ export function BothSidesRound({
   const [step, setStep] = useState<0 | 1>(0);
   const [self, setSelf] = useState<number | null>(null);
   const [other, setOther] = useState<number | null>(null);
+  // After submitting, players can still change their answers until their
+  // partner has submitted.
+  const [changing, setChanging] = useState(false);
   const partner = state.members.find((m) => m.id !== state.you);
   const partnerName = partner?.name ?? "your partner";
   const host = state.you === state.hostId;
@@ -53,6 +56,7 @@ export function BothSidesRound({
       round: state.round,
       answer: { type: "choice", value: `${self}:${other}` },
     });
+    setChanging(false);
   };
   const choose = (i: number) => {
     if (step === 0) {
@@ -80,14 +84,14 @@ export function BothSidesRound({
           {reveal
             ? "Same card. Two views each."
             : mine
-              ? "Your answers are locked in."
+              ? "Your answers are in."
               : step === 0
                 ? "First, answer for yourself."
                 : `Now answer for ${partnerName}.`}
         </p>
       </motion.div>
 
-      {!reveal && !state.yourAnswer && (
+      {!reveal && (!state.yourAnswer || changing) && (
         <div className="bs-answer">
           <ol className="bs-steps" aria-label="Your two answers">
             <li aria-current={step === 0 ? "step" : undefined}>
@@ -125,30 +129,45 @@ export function BothSidesRound({
                   disabled={locked || other === null}
                   onClick={lock}
                 >
-                  Lock in both answers <LockKeyhole size={16} />
+                  Submit answers <Check size={16} />
                 </button>
                 <button
                   className="account-text-button"
                   disabled={locked}
                   onClick={() => setStep(0)}
                 >
-                  Change my first answer
+                  Back to my first answer
                 </button>
               </>
             )}
-            <button
-              className="account-text-button"
-              disabled={locked}
-              onClick={() => void action("answer", { round: state.round, answer: { type: "pass" } })}
-            >
-              Pass this card
-            </button>
-            <p>Answers stay private until you have both locked in.</p>
+            {changing ? (
+              <button
+                className="account-text-button"
+                disabled={locked}
+                onClick={() => setChanging(false)}
+              >
+                Keep my submitted answers
+              </button>
+            ) : (
+              <button
+                className="account-text-button"
+                disabled={locked}
+                onClick={() =>
+                  void action("answer", {
+                    round: state.round,
+                    answer: { type: "pass" },
+                  })
+                }
+              >
+                Pass this card
+              </button>
+            )}
+            <p>Answers stay private until you have both submitted.</p>
           </div>
         </div>
       )}
 
-      {!reveal && state.yourAnswer && (
+      {!reveal && state.yourAnswer && !changing && (
         <div className="bs-answer">
           {mine && (
             <ul className="bs-recap" aria-label="Your locked answers">
@@ -169,9 +188,24 @@ export function BothSidesRound({
           <div className="connection-choice-status">
             <p role="status">
               <LockKeyhole size={15} />
-              {mine ? "Locked in." : "You passed this card."} Waiting for{" "}
-              {partnerName}.
+              {mine
+                ? `Your answers are in. You can change them until ${partnerName} submits.`
+                : `You passed this card. Waiting for ${partnerName}.`}
             </p>
+            {mine && (
+              <button
+                className="account-text-button"
+                disabled={locked}
+                onClick={() => {
+                  setSelf(mine.self);
+                  setOther(mine.other);
+                  setStep(0);
+                  setChanging(true);
+                }}
+              >
+                Change my answers
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -25,6 +25,7 @@ import { ConnectionRound } from "./ConnectionRound";
 import { BothSidesRound } from "./BothSidesRound";
 import { ShareCard } from "./ShareCard";
 import { NextGame } from "./NextGame";
+import "../compact-rooms.css";
 import { shareSpecFromRoom } from "../lib/share-card";
 import { RoomSetup } from "./RoomSetup";
 import { RoomWaiting } from "./RoomWaiting";
@@ -248,6 +249,13 @@ function OnlineTable({
     return () => clearTimeout(timer);
   }, [copied]);
   const [story, setStory] = useState("");
+  // Choice games: pick, change your mind, then submit. A submitted answer can
+  // still be changed until everyone has answered.
+  const [pick, setPick] = useState<{
+    key: string;
+    value: string | number | null;
+    changing: boolean;
+  } | null>(null);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(inviteUrl);
@@ -256,6 +264,15 @@ function OnlineTable({
       document.querySelector<HTMLInputElement>("#online-invite")?.select();
     }
   };
+  // The selection belongs to one round, so a new round starts with none.
+  const roundKey = `${state?.id}-${state?.round}`;
+  const current = pick?.key === roundKey ? pick : null;
+  const picked = current?.value ?? null;
+  const changing = current?.changing ?? false;
+  const setPicked = (value: string | number | null) =>
+    setPick({ key: roundKey, value, changing });
+  const setChanging = (next: boolean) =>
+    setPick({ key: roundKey, value: picked, changing: next });
   const answer = (value: OnlineAnswer) =>
     action("answer", { round: state?.round, answer: value });
   const waiting = !state;
@@ -267,6 +284,10 @@ function OnlineTable({
     Boolean(state?.yourAnswer) ||
     Boolean(pending) ||
     connection.status !== "connected";
+  const busy = Boolean(pending) || connection.status !== "connected";
+  const answered = Boolean(state?.yourAnswer);
+  const picking = !answered || changing;
+  const chosen = picking ? picked : (state?.yourAnswer?.value ?? null);
   const minimum = 2;
   const choiceLabel = (choice: OnlineAnswer) =>
     choice.type === "pass"
@@ -361,6 +382,7 @@ function OnlineTable({
           </button>
         </section>
       ) : (
+        <div className="online-play-frame">
         <section className="online-play">
           <div className="online-round-heading">
             <span>
@@ -542,11 +564,9 @@ function OnlineTable({
                         ? state.prompt?.options?.map((option, index) => (
                             <button
                               key={option}
-                              disabled={locked}
-                              aria-pressed={state.yourAnswer?.value === index}
-                              onClick={() =>
-                                void answer({ type: "choice", value: index })
-                              }
+                              disabled={busy || !picking}
+                              aria-pressed={chosen === index}
+                              onClick={() => setPicked(index)}
                             >
                               {option}
                             </button>
@@ -560,11 +580,9 @@ function OnlineTable({
                             ).map(([value, label]) => (
                               <button
                                 key={value}
-                                disabled={locked}
-                                aria-pressed={state.yourAnswer?.value === value}
-                                onClick={() =>
-                                  void answer({ type: "choice", value })
-                                }
+                                disabled={busy || !picking}
+                                aria-pressed={chosen === value}
+                                onClick={() => setPicked(value)}
                               >
                                 {label}
                               </button>
@@ -572,16 +590,9 @@ function OnlineTable({
                           : state.members.map((member) => (
                               <button
                                 key={member.id}
-                                disabled={locked}
-                                aria-pressed={
-                                  state.yourAnswer?.value === member.id
-                                }
-                                onClick={() =>
-                                  void answer({
-                                    type: "choice",
-                                    value: member.id,
-                                  })
-                                }
+                                disabled={busy || !picking}
+                                aria-pressed={chosen === member.id}
+                                onClick={() => setPicked(member.id)}
                               >
                                 <ProfileAvatar
                                   profile={{
@@ -596,27 +607,81 @@ function OnlineTable({
                             ))}
                     </div>
                   )}
-                  {state.yourAnswer ? (
-                    <p className="online-wait-status" role="status">
-                      <ShieldCheck size={16} />
-                      Your choice is locked in.{" "}
-                      {state.game !== "truth" &&
-                        `${state.responded.length} of ${state.members.length} have answered.`}
-                    </p>
-                  ) : (
-                    (state.game !== "truth" || mine) && (
-                      <button
-                        className="account-text-button"
-                        disabled={locked}
-                        onClick={() => void answer({ type: "pass" })}
-                      >
-                        Pass this card
-                      </button>
+                  {state.game === "truth" ? (
+                    state.yourAnswer ? (
+                      <p className="online-wait-status" role="status">
+                        <ShieldCheck size={16} />
+                        Your choice is locked in.
+                      </p>
+                    ) : (
+                      mine && (
+                        <button
+                          className="account-text-button"
+                          disabled={locked}
+                          onClick={() => void answer({ type: "pass" })}
+                        >
+                          Pass this card
+                        </button>
+                      )
                     )
+                  ) : picking ? (
+                    <div className="online-submit">
+                      <button
+                        className="online-primary"
+                        disabled={busy || picked === null}
+                        onClick={() => {
+                          if (picked === null) return;
+                          void answer({ type: "choice", value: picked });
+                          setChanging(false);
+                        }}
+                      >
+                        Submit answer <Check size={16} />
+                      </button>
+                      {changing ? (
+                        <button
+                          className="account-text-button"
+                          disabled={busy}
+                          onClick={() => setChanging(false)}
+                        >
+                          Keep my first answer
+                        </button>
+                      ) : (
+                        <button
+                          className="account-text-button"
+                          disabled={busy}
+                          onClick={() => void answer({ type: "pass" })}
+                        >
+                          Pass this card
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="online-submit">
+                      <p className="online-wait-status" role="status">
+                        <ShieldCheck size={16} />
+                        Your answer is in.{" "}
+                        {`${state.responded.length} of ${state.members.length} have answered. You can change it until everyone has.`}
+                      </p>
+                      {state.yourAnswer?.type === "choice" && (
+                        <button
+                          className="account-text-button"
+                          disabled={busy}
+                          onClick={() =>
+                            setPick({
+                              key: roundKey,
+                              value: state.yourAnswer?.value ?? null,
+                              changing: true,
+                            })
+                          }
+                        >
+                          Change my answer
+                        </button>
+                      )}
+                    </div>
                   )}
                   {state.game !== "truth" && (
                     <p className="online-field-note">
-                      Choices stay private until everyone answers.
+                      Choices stay private until everyone submits.
                     </p>
                   )}
                 </div>
@@ -658,6 +723,7 @@ function OnlineTable({
             </button>
           )}
         </section>
+        </div>
       )}
       {state && <ChatDock room={connection} key={roomId} />}
     </main>
