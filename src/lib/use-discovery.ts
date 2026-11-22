@@ -4,7 +4,10 @@ import type { OnlineProfile } from "../components/AccountGate";
 import type { Heat, Mode } from "../data/prompts";
 
 export interface NudgeConfig {
-  edition?: 1 | 2;
+  edition?: 1 | 2 | 3;
+  preset?: "first-deal" | "custom";
+  warmup?: boolean;
+  opener?: string | null;
   mode: Mode;
   heat: Heat;
   deep: boolean;
@@ -13,6 +16,9 @@ export interface NudgeConfig {
 export interface DiscoveredPlayer extends OnlineProfile {
   online: boolean;
   busy: boolean;
+  availableUntil?: string | null;
+  plan?: NudgeConfig | null;
+  preferences?: { ceiling: Heat; games: string[]; languages: string[] };
 }
 export interface PlayRequest {
   id: string;
@@ -25,6 +31,9 @@ export interface PlayRequest {
   roomId: string | null;
 }
 export interface DiscoveryState {
+  ceiling?: Heat;
+  discoveryChosen?: boolean;
+  availableUntil?: string | null;
   activeRoomId: string | null;
   discoverable: boolean;
   busy: boolean;

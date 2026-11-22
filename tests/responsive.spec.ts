@@ -27,7 +27,8 @@ for (const [width, height] of [
       }),
     ).toBe(true);
     await page
-      .getByRole("button", { name: "Start the night", exact: true })
+      .getByRole("button", { name: "Invite someone", exact: true })
+      .last()
       .click();
     await expect(
       page.getByRole("heading", { name: "Welcome back." }),

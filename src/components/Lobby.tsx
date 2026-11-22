@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { FreshDropNotice } from "./FreshDropNotice";
 import {
   Globe,
   ArrowRight,
@@ -15,11 +16,12 @@ import {
   Shuffle,
   Users,
 } from "lucide-react";
-import { games, prompts, type GameId, type Mode } from "../data/prompts";
+import { games, type GameId, type Mode } from "../data/prompts";
 import type { Session } from "../lib/game";
 import Magnet from "./reactbits/Magnet";
 import { BrandMark } from "./BrandMark";
 import { CardScene, DeckInsignia, PrintedCard } from "./LandingCards";
+import { SampleReveal } from "./SampleReveal";
 import { FlameFrame } from "./FlameFrame";
 
 export function Logo({ onClick }: { onClick: () => void }) {
@@ -32,121 +34,6 @@ export function Logo({ onClick }: { onClick: () => void }) {
 }
 
 const soft = [0.16, 1, 0.3, 1] as const;
-const pool = {
-  truth: prompts.filter(
-    (p) => p.kind === "truth" && p.heat === "bold" && !p.adult,
-  ),
-  never: prompts.filter(
-    (p) => p.kind === "never" && p.heat === "bold" && !p.adult,
-  ),
-  rather: prompts.filter(
-    (p) => p.kind === "rather" && p.heat === "bold" && !p.adult,
-  ),
-};
-
-function QuestionPreview() {
-  const [kind, setKind] = useState<keyof typeof pool>("truth");
-  const [index, setIndex] = useState(0);
-  const card = pool[kind][index % pool[kind].length];
-  return (
-    <section
-      className="conversation-section"
-      aria-labelledby="conversation-heading"
-    >
-      <motion.div
-        className="conversation-copy"
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.9, ease: soft }}
-      >
-        <h2 id="conversation-heading">
-          You think you
-          <br />
-          know your people.
-        </h2>
-        <p>
-          Then someone turns a card.
-          <br />
-          And suddenly, there’s a story you’ve never heard.
-        </p>
-        <div
-          className="preview-tabs"
-          role="group"
-          aria-label="Sample card type"
-        >
-          {(
-            [
-              ["truth", "A little truth"],
-              ["never", "A confession"],
-              ["rather", "A hard choice"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              aria-pressed={kind === value}
-              onClick={() => {
-                setKind(value);
-                setIndex(0);
-              }}
-            >
-              {label}
-              <ArrowUpRight size={13} />
-            </button>
-          ))}
-        </div>
-        <span className="preview-footnote">
-          Real cards from the collection. Try a few.
-        </span>
-      </motion.div>
-      <div className={`question-preview question-${kind}`}>
-        <FlameFrame game={kind} />
-        <div className="question-preview-top">
-          <span>afterhours.</span>
-          <span>
-            {kind === "never"
-              ? "NEVER HAVE I EVER"
-              : kind === "rather"
-                ? "WOULD YOU RATHER"
-                : "THE TRUTH"}
-          </span>
-        </div>
-        <div
-          className="question-preview-content"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={card.id}
-              initial={{ opacity: 0, y: 9 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -7 }}
-              transition={{ duration: 0.35, ease: soft }}
-            >
-              {card.options ? (
-                <>
-                  {card.options[0]}
-                  <span className="preview-or">or</span>
-                  {card.options[1]}?
-                </>
-              ) : (
-                card.text
-              )}
-            </motion.p>
-          </AnimatePresence>
-        </div>
-        <div className="question-preview-bottom">
-          <button onClick={() => setIndex((i) => i + 1)}>
-            Another card
-            <ArrowRight size={17} />
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function RoomStory() {
   return (
     <section className="room-story" aria-labelledby="room-story-heading">
@@ -288,9 +175,9 @@ export function Lobby({
               transition={{ duration: 1, delay: 0.2, ease: soft }}
             >
               <p>
-                Eight party games for grown-ups.
+                Eight card games for two adults.
                 <br />
-                See where the conversation goes.
+                Private answers, revealed together.
               </p>
               <div className="night-hero-actions">
                 <Magnet padding={24} maxOffset={4} magnetStrength={8}>
@@ -298,22 +185,21 @@ export function Lobby({
                     className="landing-primary"
                     onClick={() => onStart("mix")}
                   >
-                    Start the night
+                    Invite someone
                     <span>
                       <ArrowUpRight size={20} />
                     </span>
                   </button>
                 </Magnet>
                 <button className="landing-peek" onClick={onOnline}>
-                  Play online
+                  Find a player
                   <Globe size={15} />
                 </button>
               </div>
               <div className="hero-assurance">
                 <span className="assurance-circles">
-                  <i>A</i>
-                  <i>J</i>
                   <i>YOU</i>
+                  <i>THEM</i>
                 </span>
                 <span>
                   Your people. Your pace.
@@ -332,13 +218,13 @@ export function Lobby({
             <h2 id="decks-heading">
               Pick your kind
               <br />
-              of trouble.
+              of conversation.
             </h2>
           </div>
           <div>
             <p>
               Eight ways to play.
-              <br />A few unfamiliar sides of your friends.
+              <br />A few unfamiliar sides of your person.
             </p>
             <button className="landing-text-button" onClick={onHelp}>
               How it works
@@ -346,12 +232,14 @@ export function Lobby({
             </button>
           </div>
         </div>
+        <FreshDropNotice />
         <div className="collection-filter">
           <div role="group" aria-label="Filter games">
             {[
               ["all", "All games"],
-              ["two", "Just the two of us"],
-              ["crew", "The whole crew"],
+              ["together", "Answer together"],
+              ["guess", "Guess each other"],
+              ["turns", "Take turns"],
             ].map(([value, label]) => (
               <button
                 key={value}
@@ -369,16 +257,28 @@ export function Lobby({
         <motion.div layout className="collection-grid">
           <AnimatePresence mode="popLayout">
             {games
-              .filter((g) => filter !== "two" || g.min === 2)
+              .filter(
+                (g) =>
+                  filter === "all" ||
+                  (filter === "together" &&
+                    [
+                      "never",
+                      "rather",
+                      "likely",
+                      "together",
+                      "bothsides",
+                    ].includes(g.id)) ||
+                  (filter === "guess" && ["lies", "knowme"].includes(g.id)) ||
+                  (filter === "turns" && g.id === "truth"),
+              )
               .map((game, i) => (
                 <motion.button
                   layout
                   key={game.id}
                   className={`collection-item collection-${game.id}`}
                   style={{ "--deck-color": game.color } as CSSProperties}
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
                   transition={{ duration: 0.65, ease: soft }}
                   onClick={() => onStart(game.id)}
                   aria-label={`Play ${game.name}`}
@@ -400,28 +300,53 @@ export function Lobby({
                       <p>{game.tagline}</p>
                     </div>
                     <span>
-                      {game.players}
+                      {["lies", "knowme"].includes(game.id)
+                        ? "Guess each other"
+                        : game.id === "truth"
+                          ? "Take turns"
+                          : "Answer together"}
                       <Users size={12} />
                     </span>
                   </div>
                 </motion.button>
               ))}
           </AnimatePresence>
+          {filter === "all" && (
+            <button
+              className="collection-item collection-mix-tile"
+              aria-label="Play Mix all eight"
+              onClick={() => onStart("mix")}
+            >
+              <div className="collection-art">
+                <span className="collection-number">
+                  {String(games.length + 1).padStart(2, "0")}
+                </span>
+                <div className="mix-tile-face">
+                  <small>afterhours.</small>
+                  <strong>
+                    All eight.
+                    <br />
+                    One night.
+                  </strong>
+                  <Shuffle size={42} />
+                  <small>First Deal ’ Chill ’ 8 rounds</small>
+                </div>
+                <span className="collection-open">
+                  <ArrowUpRight size={20} />
+                </span>
+              </div>
+              <div className="collection-caption">
+                <div>
+                  <h3>Mix all eight</h3>
+                  <p>Can’t pick? Start with First Deal.</p>
+                </div>
+                <span>All ways to play</span>
+              </div>
+            </button>
+          )}
         </motion.div>
-        <button className="collection-mix" onClick={() => onStart("mix")}>
-          <span className="mix-new-icon">
-            <Shuffle size={20} />
-          </span>
-          <span>
-            Can’t pick? <b>Let the night decide.</b>
-          </span>
-          <span>
-            Shuffle all eight
-            <ArrowUpRight size={19} />
-          </span>
-        </button>
       </section>
-      <QuestionPreview />
+      <SampleReveal onStart={() => onStart("mix")} />
       <RoomStory />
       <section className="house-section" aria-labelledby="house-heading">
         <div>
@@ -463,7 +388,7 @@ export function Lobby({
           with one card.
         </h2>
         <button className="landing-primary" onClick={() => onStart("mix")}>
-          Deal us in
+          Invite someone
           <span>
             <ArrowUpRight size={20} />
           </span>
@@ -472,7 +397,7 @@ export function Lobby({
           <Bookmark size={15} />
           {favoritesCount
             ? `${favoritesCount} ${favoritesCount === 1 ? "card" : "cards"} worth keeping`
-            : "Got an inside joke? Make it a card."}
+            : "Your card collection · on this device"}
           <Plus size={14} />
         </button>
         <svg className="finale-mark" viewBox="0 0 1200 220" aria-hidden="true">

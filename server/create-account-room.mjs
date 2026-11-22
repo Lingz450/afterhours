@@ -1,10 +1,11 @@
 import { allGames } from "./connection-games.mjs";
 import { randomBytes, createHash } from "node:crypto";
 import { onlineError as fail } from "./account-auth.mjs";
+import { event } from "./product-metrics.mjs";
 
 // Which games a "mix" rotates through. Older clients keep the four classics.
 export const gameRoster = (edition) =>
-  edition === 2 ? allGames : ["truth", "never", "likely", "rather"];
+  edition >= 2 ? allGames : ["truth", "never", "likely", "rather"];
 
 export function validateRoomConfig(config) {
   if (
@@ -13,19 +14,32 @@ export function validateRoomConfig(config) {
     !["chill", "bold", "afterdark"].includes(config.heat) ||
     ![8, 16, 24].includes(config.rounds) ||
     typeof config.deep !== "boolean" ||
-    (config.edition !== undefined && ![1, 2].includes(config.edition))
+    (config.edition !== undefined && ![1, 2, 3].includes(config.edition)) ||
+    (config.preset !== undefined &&
+      !["first-deal", "custom"].includes(config.preset)) ||
+    (config.warmup !== undefined && typeof config.warmup !== "boolean")
   )
     throw fail("Choose a game, mood and number of rounds.");
   return {
-    mode: config.mode,
-    heat: config.heat,
-    rounds: config.rounds,
-    deep: config.deep,
+    mode: config.preset === "first-deal" ? "mix" : config.mode,
+    heat:
+      config.preset === "first-deal" || config.warmup ? "chill" : config.heat,
+    rounds: config.preset === "first-deal" ? 8 : config.rounds,
+    deep: config.preset === "first-deal" ? false : config.deep,
     edition: config.edition ?? 1,
+    ...(config.edition === 3
+      ? { preset: config.preset ?? "custom", warmup: config.warmup === true }
+      : {}),
   };
 }
 
-export async function createAccountRoom(c, hostId, input, guestId) {
+export async function createAccountRoom(
+  c,
+  hostId,
+  input,
+  guestId,
+  via = guestId ? "nudge" : "invite",
+) {
   const config = validateRoomConfig(input);
   await c.query(
     "SELECT id FROM afterhours.profiles WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",
@@ -45,7 +59,7 @@ export async function createAccountRoom(c, hostId, input, guestId) {
   const invite = randomBytes(24).toString("base64url");
   const room = (
     await c.query(
-      "INSERT INTO afterhours.online_rooms(host_profile_id,invite_hash,mode,intensity,deep,max_rounds,game_roster) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *",
+      "INSERT INTO afterhours.online_rooms(host_profile_id,invite_hash,mode,intensity,deep,max_rounds,game_roster,experience_version,extras) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *",
       [
         hostId,
         createHash("sha256").update(invite).digest("hex"),
@@ -53,7 +67,36 @@ export async function createAccountRoom(c, hostId, input, guestId) {
         config.heat,
         config.deep,
         config.rounds,
-        gameRoster(config.edition),
+        config.edition >= 2
+          ? config.preset === "first-deal"
+            ? [
+                "rather",
+                "never",
+                "likely",
+                "truth",
+                "lies",
+                "knowme",
+                "together",
+                "bothsides",
+              ]
+            : allGames
+          : ["truth", "never", "likely", "rather"],
+        config.edition === 3 ? 3 : 2,
+        config.edition === 3
+          ? {
+              preset: config.preset,
+              warmup: config.warmup,
+              via,
+              recap: {
+                rounds: 0,
+                games: [],
+                matches: 0,
+                together: 0,
+                correct: 0,
+                guesses: 0,
+              },
+            }
+          : {},
       ],
     )
   ).rows[0];
@@ -66,5 +109,24 @@ export async function createAccountRoom(c, hostId, input, guestId) {
       "INSERT INTO afterhours.online_members(room_id,profile_id,seat) VALUES($1,$2,1)",
       [room.id, guestId],
     );
+  if (room.experience_version >= 3)
+    await event(
+      c,
+      "table_created",
+      `${room.night_id}:created`,
+      null,
+      room.night_id,
+      {
+        game: room.mode,
+        mood: room.intensity,
+        rounds: room.max_rounds,
+        deep: room.deep,
+        via,
+      },
+    );
+  await c.query(
+    "UPDATE afterhours.player_discovery SET available_until=NULL WHERE profile_id=ANY($1::uuid[])",
+    [[hostId, ...(guestId ? [guestId] : [])]],
+  );
   return { room, invite };
 }

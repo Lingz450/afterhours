@@ -1,0 +1,2654 @@
+[
+  {
+    "id": "connection-expansion-knowme-chill-001",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "If I found a mystery switch in a holiday flat, what would I do?",
+    "options": [
+      "Press it once",
+      "Look for a label",
+      "Ask the owner",
+      "Leave it alone"
+    ],
+    "followUp": "What's an ordinary thing you've been far too curious about?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-002",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which part of assembling furniture would I take over?",
+    "options": [
+      "Sorting the pieces",
+      "Reading the steps",
+      "Tightening the screws",
+      "Checking the finished thing"
+    ],
+    "followUp": "What have you made that you're still pleased with?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-003",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would make me record a voice note again?",
+    "options": [
+      "A sentence that made no sense",
+      "A very loud background noise",
+      "Sounding more serious than I meant",
+      "Nothing; I'd send it as it is"
+    ],
+    "followUp": "What sounds different in your head from the way it comes out?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-004",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "If a parcel arrived a day early, what would I do?",
+    "options": [
+      "Open it immediately",
+      "Finish what I'm doing first",
+      "Check who sent it",
+      "Save it for the day I expected it"
+    ],
+    "followUp": "What have you been excited to unwrap lately?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-005",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would I do with a jumper that almost fits?",
+    "options": [
+      "Wear it anyway",
+      "Get it altered",
+      "Give it away",
+      "Return it"
+    ],
+    "followUp": "What have you kept despite one annoying flaw?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-006",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Where would I look first for a lost key?",
+    "options": [
+      "Yesterday's clothes",
+      "The bag I used",
+      "Under the furniture",
+      "The last door I opened"
+    ],
+    "followUp": "What's the strangest place you've found something you lost?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-007",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "How would I react to a recipe saying a handful?",
+    "options": [
+      "Use my actual hand",
+      "Look up a measurement",
+      "Add a tiny bit first",
+      "Find another recipe"
+    ],
+    "followUp": "When has guessing the amount worked out for you?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-008",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which shop could delay me on the way somewhere?",
+    "options": [
+      "A stationery shop",
+      "A bakery",
+      "A hardware shop",
+      "A second-hand clothes shop"
+    ],
+    "followUp": "What could keep you browsing longer than you meant to?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-009",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which harmless competition would I take too seriously?",
+    "options": [
+      "Guessing a song's intro",
+      "Getting the best bargain",
+      "Remembering a useless fact",
+      "Finding the quickest route"
+    ],
+    "followUp": "What tiny victory have you been far too pleased about?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-010",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would I do with a book I wasn't enjoying?",
+    "options": [
+      "Finish it out of stubbornness",
+      "Skip ahead",
+      "Put it aside",
+      "Look up the ending"
+    ],
+    "followUp": "What makes a story worth sticking with for you?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-011",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which part of getting a haircut would I overthink?",
+    "options": [
+      "Explaining what I want",
+      "How short is too short",
+      "Whether to chat",
+      "How to style it later"
+    ],
+    "followUp": "Have you ever asked for one thing and left with another?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-012",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "If I had to name a houseplant, what would I choose?",
+    "options": [
+      "A very serious name",
+      "A terrible pun",
+      "A food name",
+      "I wouldn't name it"
+    ],
+    "followUp": "What object or pet have you given an unexpectedly good name?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-013",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which little discovery would I be most likely to tell someone about?",
+    "options": [
+      "A useful shortcut",
+      "A new snack",
+      "A strange fact",
+      "A very funny sign"
+    ],
+    "followUp": "What have you recently learned that you keep bringing up?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-014",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which phone setting would I change first on a new phone?",
+    "options": [
+      "Text size",
+      "Notification sounds",
+      "Wallpaper",
+      "Battery settings"
+    ],
+    "followUp": "What setting do you wish you'd discovered sooner?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-015",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "At a cafe, what would make me switch tables?",
+    "options": [
+      "A wobbly leg",
+      "A cold draught",
+      "A loud speaker",
+      "Sun in my eyes"
+    ],
+    "followUp": "What tiny detail can make a good seat a bad one?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-016",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "How would I approach a very large jigsaw?",
+    "options": [
+      "Finish the edges",
+      "Sort by colour",
+      "Find obvious pictures",
+      "Pick pieces at random"
+    ],
+    "followUp": "What kind of puzzle keeps your attention?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-017",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "If I woke up before my alarm, what would I do?",
+    "options": [
+      "Get up straight away",
+      "Try to sleep again",
+      "Check the time repeatedly",
+      "Enjoy lying there"
+    ],
+    "followUp": "What do you like about being awake before everyone else?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-018",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which thing would I happily spend a little extra on?",
+    "options": [
+      "Comfortable shoes",
+      "Good headphones",
+      "A reliable bag",
+      "A really good pillow"
+    ],
+    "followUp": "What upgrade turned out to be worth it for you?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-019",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would I do if my tea or coffee went cold?",
+    "options": [
+      "Drink it anyway",
+      "Warm it up",
+      "Make another",
+      "Forget it was there"
+    ],
+    "followUp": "Which drink do you keep making and not finishing?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-020",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "In a new city, what would I use as my landmark?",
+    "options": [
+      "A tall building",
+      "A busy junction",
+      "A colourful shop",
+      "A map on my phone"
+    ],
+    "followUp": "Have you ever been confidently lost?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-021",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would give away that I'd made myself at home somewhere?",
+    "options": [
+      "Taking my shoes off",
+      "Finding a favourite seat",
+      "Making myself a drink",
+      "Leaving my bag unpacked"
+    ],
+    "followUp": "How long does it take you to relax in a new place?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-022",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "How would I deal with a shirt that needs ironing?",
+    "options": [
+      "Iron it properly",
+      "Steam the worst bits",
+      "Wear a layer over it",
+      "Choose another shirt"
+    ],
+    "followUp": "What getting-ready shortcut do you stand by?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-023",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which part of a station would I head for first?",
+    "options": [
+      "The departure board",
+      "A food stall",
+      "The platform",
+      "A quiet seat"
+    ],
+    "followUp": "What do you like to do when you're early for a journey?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-024",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would I do with a funny typo in my message?",
+    "options": [
+      "Correct it immediately",
+      "Make it part of the joke",
+      "Delete the message",
+      "Let it stay"
+    ],
+    "followUp": "What's a typo that changed a message completely?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-025",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which job would I choose at a little community event?",
+    "options": [
+      "Put up signs",
+      "Serve refreshments",
+      "Welcome people",
+      "Pack everything away"
+    ],
+    "followUp": "What behind-the-scenes job have you enjoyed?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-026",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "If I couldn't remember an actor's name, what would I do?",
+    "options": [
+      "Search their other films",
+      "Describe their face badly",
+      "Ask someone",
+      "Let it come back later"
+    ],
+    "followUp": "What's the oddest clue you've used to remember a name?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-027",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would I be most likely to do during a short queue?",
+    "options": [
+      "Watch the other queues",
+      "Read the little displays",
+      "Rearrange what I'm carrying",
+      "Plan what to do next"
+    ],
+    "followUp": "Where do you find yourself people-watching?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-028",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would I do if a joke took me a moment to understand?",
+    "options": [
+      "Laugh late and admit it",
+      "Pretend I got it straight away",
+      "Ask someone to explain",
+      "Think about it long after we've moved on"
+    ],
+    "followUp": "What kind of joke always catches you off guard?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-029",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which weather detail would I check before heading out?",
+    "options": [
+      "Chance of rain",
+      "How hot it feels",
+      "Wind speed",
+      "When the sun sets"
+    ],
+    "followUp": "When has the weather caught you completely unprepared?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-030",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "If I had a harmless catchphrase, what would it probably be about?",
+    "options": [
+      "Needing a snack",
+      "Something being too expensive",
+      "Taking a quick break",
+      "Having a better idea"
+    ],
+    "followUp": "What do you say so often someone could do an impression of you?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-031",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would I do if a board game was missing one piece?",
+    "options": [
+      "Use a coin instead",
+      "Make a replacement",
+      "Change the rules",
+      "Choose another game"
+    ],
+    "followUp": "What's the best improvised fix you've come up with?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-032",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which part of a public garden would hold my attention?",
+    "options": [
+      "The plant labels",
+      "The insects",
+      "The pond",
+      "The old trees"
+    ],
+    "followUp": "What's something outdoors you only recently learned to notice?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-033",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "How would I use the last few minutes before guests arrive?",
+    "options": [
+      "Clear the surfaces",
+      "Check the food",
+      "Change my clothes",
+      "Sit down briefly"
+    ],
+    "followUp": "What do you always think you have time for before someone arrives?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-034",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "Which tiny pleasure would I be most likely to point out?",
+    "options": [
+      "A good breeze",
+      "An unusually comfy seat",
+      "Perfectly crunchy food",
+      "A song coming on at the right moment"
+    ],
+    "followUp": "What little thing improved your day recently?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-035",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would I do when a favourite product changed its packaging?",
+    "options": [
+      "Check it's the same thing",
+      "Try the new version",
+      "Look for the old one",
+      "Use the chance to switch"
+    ],
+    "followUp": "What ordinary product are you unusually loyal to?"
+  },
+  {
+    "id": "connection-expansion-knowme-chill-036",
+    "kind": "knowme",
+    "heat": "chill",
+    "text": "What would I do with five minutes left in a podcast?",
+    "options": [
+      "Finish it before moving",
+      "Save it for next time",
+      "Skip to the ending",
+      "Read the episode notes"
+    ],
+    "followUp": "What makes you want to finish something in one sitting?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-001",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If someone praised work we did together, what would I mention first?",
+    "options": [
+      "Their contribution",
+      "The hardest part",
+      "What we learned",
+      "What I'd improve"
+    ],
+    "followUp": "Which shared achievement do you wish got more credit?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-002",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would bother me most about a favour with strings attached?",
+    "options": [
+      "Not knowing the terms",
+      "Being reminded of it",
+      "Feeling unable to refuse",
+      "Having no way to repay it"
+    ],
+    "followUp": "What makes help feel freely given to you?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-003",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If a friend borrowed something and damaged it, what would I want?",
+    "options": [
+      "An honest explanation",
+      "A repair",
+      "A replacement",
+      "More care next time"
+    ],
+    "followUp": "Which belongings matter to you beyond what they cost?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-004",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would I do if I no longer liked a goal I'd announced?",
+    "options": [
+      "Change it openly",
+      "Finish it anyway",
+      "Quietly switch direction",
+      "Give myself a trial break"
+    ],
+    "followUp": "When have you changed your mind about something you once really wanted?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-005",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would make me reconsider an opinion I'd defended publicly?",
+    "options": [
+      "Trying the other approach myself",
+      "Hearing a first-hand account",
+      "Seeing better evidence",
+      "Being asked a question I can't answer"
+    ],
+    "followUp": "What's harder: changing your mind or letting people see it happen?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-006",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "Which part of being liked would I find hardest to give up?",
+    "options": [
+      "Being included",
+      "Being understood",
+      "Being admired",
+      "Being needed"
+    ],
+    "followUp": "When can wanting to be liked get in your way?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-007",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would I find most tiring about being everyone's organiser?",
+    "options": [
+      "Chasing replies",
+      "Making every decision",
+      "Handling complaints",
+      "Never getting to relax"
+    ],
+    "followUp": "Which job do people give you without asking?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-008",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If someone copied my idea without credit, what would I do?",
+    "options": [
+      "Speak to them privately",
+      "Mention it in the group",
+      "Keep a record",
+      "Save my energy and move on"
+    ],
+    "followUp": "Where does sharing an idea end and taking credit begin for you?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-009",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would make me feel awkward about receiving an expensive gift?",
+    "options": [
+      "The price difference",
+      "The occasion being small",
+      "Not liking the gift",
+      "Wondering what's expected"
+    ],
+    "followUp": "How do you want someone to handle a gift you can't match?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-010",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If I had a free year to start over, what would I keep from my current life?",
+    "options": [
+      "My daily routines",
+      "My close connections",
+      "My work skills",
+      "My home base"
+    ],
+    "followUp": "What's worth keeping even when you want a big change?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-011",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "Which comment would make me stop trusting someone's advice?",
+    "options": [
+      "Everyone knows that",
+      "You're overthinking it",
+      "Just do what I did",
+      "Don't tell anyone I said this"
+    ],
+    "followUp": "What makes advice feel useful rather than dismissive?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-012",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If I noticed a friend exaggerating our story, what would I do?",
+    "options": [
+      "Correct the detail",
+      "Let the fun version stand",
+      "Ask about it later",
+      "Tell my own version"
+    ],
+    "followUp": "When does a better story become too far from the truth for you?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-013",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would I find hardest about dating someone whose life looks more settled than mine?",
+    "options": [
+      "Comparing our progress",
+      "Explaining my uncertainty",
+      "Feeling like I have to catch up",
+      "Trusting that they like my life as it is"
+    ],
+    "followUp": "What makes two different stages of life work well together?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-014",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If someone wanted my answer before I was ready, what would I say?",
+    "options": [
+      "Give me until tomorrow",
+      "Here's what I know so far",
+      "Ask someone else for now",
+      "I can't commit to this"
+    ],
+    "followUp": "What helps you give a real answer instead of a rushed yes?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-015",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would make a reunion with an old friend feel strange to me?",
+    "options": [
+      "Using outdated jokes",
+      "Being treated like my old self",
+      "Comparing achievements",
+      "Avoiding why we drifted"
+    ],
+    "followUp": "What would you want an old friend to learn about who you are now?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-016",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If a friend told me I'd changed, what would I want to know first?",
+    "options": [
+      "Whether they mean it kindly",
+      "What they've noticed",
+      "Whether they miss the old me",
+      "Why they expected me to stay the same"
+    ],
+    "followUp": "Which change in you do people still seem surprised by?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-017",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If I outgrew a group chat, what would I do?",
+    "options": [
+      "Mute it",
+      "Leave with a short note",
+      "Take part less often",
+      "Try changing the conversation"
+    ],
+    "followUp": "How do you know when a familiar space no longer fits you?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-018",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "Which would make me feel most exposed on a first proper date?",
+    "options": [
+      "Explaining what I want",
+      "Being asked why I'm single",
+      "Talking about my family",
+      "Admitting I'm nervous"
+    ],
+    "followUp": "Which question would you prefer someone let you bring up yourself?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-019",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If I felt jealous of someone's success, what would I do first?",
+    "options": [
+      "Work out what I want",
+      "Take a break from updates",
+      "Congratulate them anyway",
+      "Talk to someone I trust"
+    ],
+    "followUp": "What can jealousy tell you that you'd otherwise miss?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-020",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If I liked someone more than they liked me, what would I do?",
+    "options": [
+      "Ask where we stand",
+      "Step back quietly",
+      "Keep it casual and see",
+      "Say how I feel without asking for an answer"
+    ],
+    "followUp": "What would help you keep your dignity without pretending not to care?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-021",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If I had to stop one habit for a month, which would challenge me most?",
+    "options": [
+      "Checking for replies",
+      "Buying little treats",
+      "Taking on extra work",
+      "Filling every quiet moment"
+    ],
+    "followUp": "What does that habit give you on a difficult day?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-022",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would I resent most about a cancelled plan?",
+    "options": [
+      "The wasted preparation",
+      "Finding out too late",
+      "Losing rare time together",
+      "Having no new date"
+    ],
+    "followUp": "What's a considerate way to cancel on you?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-023",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If a friendship became mostly work talk, what would I try?",
+    "options": [
+      "Ask a personal question",
+      "Suggest a different activity",
+      "Name what I miss",
+      "Let it stay casual"
+    ],
+    "followUp": "What keeps a friendship from feeling like another meeting?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-024",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would feel most awkward about asking someone close to me for help?",
+    "options": [
+      "Admitting I can't manage",
+      "Explaining what I need",
+      "Letting them see the mess",
+      "Wondering if they'll bring it up later"
+    ],
+    "followUp": "What makes help feel safe to ask for?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-025",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If I realised I'd repeated a rumour, what would I do first?",
+    "options": [
+      "Correct it with the people I told",
+      "Check the original source",
+      "Tell the person affected",
+      "Stop discussing it"
+    ],
+    "followUp": "What makes it hard to admit a story you believed wasn't true?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-026",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would I protect first during a very busy month?",
+    "options": [
+      "Enough sleep",
+      "Time with my people",
+      "A little time alone",
+      "Time to move my body"
+    ],
+    "followUp": "What do you tend to drop before you notice you need it?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-027",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If I was upset but said I'm fine, what would I secretly hope happened next?",
+    "options": [
+      "They ask one more gentle question",
+      "They give me some time",
+      "They offer practical company",
+      "They take me at my word"
+    ],
+    "followUp": "How much do you expect people to read between your lines?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-028",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "Which part of getting older would I most like to do on my own terms?",
+    "options": [
+      "How I dress",
+      "Where I live",
+      "My career pace",
+      "My relationship choices"
+    ],
+    "followUp": "What age rule have you stopped taking seriously?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-029",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "Which part of being forgiven would I find hardest?",
+    "options": [
+      "Believing they mean it",
+      "Not bringing it up again",
+      "Forgiving myself too",
+      "Accepting that closeness may take longer"
+    ],
+    "followUp": "How do you know when you're allowed to stop apologising?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-030",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would I most want someone to notice when I'm trying to change?",
+    "options": [
+      "The effort before the result",
+      "The times I catch myself",
+      "The habit I've already dropped",
+      "That I'm doing it for myself"
+    ],
+    "followUp": "What kind of attention helps you keep going?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-031",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would I worry about most when turning a hobby into work?",
+    "options": [
+      "Losing the fun",
+      "Charging people I know",
+      "Needing constant ideas",
+      "Depending on the income"
+    ],
+    "followUp": "What would you rather keep doing just because you enjoy it?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-032",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "If I could quietly remove one expectation people have of me, which would I choose?",
+    "options": [
+      "Always being cheerful",
+      "Always knowing the answer",
+      "Always being available",
+      "Always keeping things calm"
+    ],
+    "followUp": "When do you most feel that expectation?"
+  },
+  {
+    "id": "connection-expansion-knowme-bold-033",
+    "kind": "knowme",
+    "heat": "bold",
+    "text": "What would I want to hear after admitting I don't have a plan?",
+    "options": [
+      "You have time",
+      "Let's look at one next step",
+      "You don't need to explain",
+      "I've been there too"
+    ],
+    "followUp": "Which part of not knowing comes hardest to you?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-001",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would make me reread a flirty message?",
+    "options": [
+      "A clever double meaning",
+      "A very direct compliment",
+      "A reference only we'd get",
+      "A hint about our next date"
+    ],
+    "followUp": "What makes a flirty message sound like the person who sent it?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-002",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "Which sign would most clearly show that I was feeling sexual chemistry?",
+    "options": [
+      "Holding eye contact longer",
+      "Teasing more",
+      "Going unusually quiet",
+      "Becoming more direct"
+    ],
+    "followUp": "Which sign might someone completely misread?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-003",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I find most attractive about watching someone cook?",
+    "options": [
+      "Their concentration",
+      "Their confidence",
+      "How they taste as they go",
+      "How they make room for me"
+    ],
+    "followUp": "What ordinary task can suddenly look very attractive?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-004",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would distract me most on a flirty video call?",
+    "options": [
+      "A lingering smile",
+      "A low voice",
+      "Someone leaning closer",
+      "A compliment I wasn't expecting"
+    ],
+    "followUp": "What tiny sign tells you a call has turned flirty?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-005",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "If I tried reading a sexy scene aloud, what would I find hardest?",
+    "options": [
+      "Keeping a straight face",
+      "Saying the unfamiliar words",
+      "Not putting on a dramatic voice",
+      "Remembering what happens next"
+    ],
+    "followUp": "What makes a scene sound sexy on the page but awkward out loud?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-006",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I do if I realised I'd worn awkward underwear on a date that turned intimate?",
+    "options": [
+      "Laugh about it",
+      "Mention it before they notice",
+      "Keep it to myself",
+      "Forget about it once I'm comfortable"
+    ],
+    "followUp": "What tiny thing can feel enormous when you're nervous?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-007",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would make an ordinary dinner feel sexually charged to me?",
+    "options": [
+      "A quiet comment meant only for me",
+      "A look held a little longer",
+      "A conversation getting more honest",
+      "The pauses between sentences"
+    ],
+    "followUp": "When have you noticed the mood change without anyone naming it?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-008",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I find hardest to do while attracted to someone?",
+    "options": [
+      "Hold eye contact",
+      "Remember my point",
+      "Stop smiling",
+      "Judge whether they're flirting back"
+    ],
+    "followUp": "What part of having a crush makes you feel least smooth?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-009",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "Which fictional romantic pairing would interest me most?",
+    "options": [
+      "Two rivals who keep meeting",
+      "Old friends noticing something new",
+      "Strangers with immediate chemistry",
+      "Two shy people taking their time"
+    ],
+    "followUp": "What makes a pairing believable to you?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-010",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would make a compliment about my body land badly?",
+    "options": [
+      "Comparing me with someone",
+      "Sounding rehearsed",
+      "Focusing on a part I dislike",
+      "Saying it in front of others"
+    ],
+    "followUp": "What would make the same attention feel more personal?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-011",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "How would I prefer to hear that someone keeps thinking about our last kiss?",
+    "options": [
+      "In a late-night message",
+      "On a call",
+      "Face to face",
+      "In a short voice note"
+    ],
+    "followUp": "What difference does hearing someone's voice make?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-012",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I ask after hearing someone describe a turn-on I don't share?",
+    "options": [
+      "What appeals to you about it?",
+      "When did you notice that?",
+      "Is it more fun to imagine?",
+      "Do you want me just to listen?"
+    ],
+    "followUp": "How do you show interest without pretending to share someone's taste?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-013",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "Which detail would make it hardest for me to relax during sex?",
+    "options": [
+      "The room being too hot",
+      "Uncomfortable bedding",
+      "Harsh lighting",
+      "Noise outside the door"
+    ],
+    "followUp": "Which small comfort is easy for other people to overlook?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-014",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I do if my stomach rumbled in a quiet romantic moment?",
+    "options": [
+      "Laugh about it",
+      "Suggest getting food",
+      "Make a ridiculous excuse",
+      "Carry on as if nothing happened"
+    ],
+    "followUp": "What ordinary interruption could you never keep a straight face through?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-015",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "When would I bring up a sexual idea I'd been thinking about?",
+    "options": [
+      "During a relaxed daytime chat",
+      "While we're already flirting",
+      "After writing down what I mean",
+      "When they ask what I'm curious about"
+    ],
+    "followUp": "What makes a new idea easier to discuss without turning it into a promise?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-016",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would bother me most about music during sex?",
+    "options": [
+      "A sudden advert",
+      "The volume changing",
+      "A song tied to an awkward memory",
+      "Having music on at all"
+    ],
+    "followUp": "What sound can change the mood for you completely?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-017",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would make me lose my train of thought while talking dirty?",
+    "options": [
+      "A word coming out wrong",
+      "A phone notification",
+      "The television in the background",
+      "Repeating the same phrase"
+    ],
+    "followUp": "What helps flirty words feel playful rather than rehearsed?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-018",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "Which kind of teasing would I find sexiest?",
+    "options": [
+      "A witty challenge",
+      "A suggestive double meaning",
+      "A private joke whispered at the right moment",
+      "I'd rather hear direct interest"
+    ],
+    "followUp": "When does teasing become more confusing than exciting?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-019",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "If I wanted a sexual moment to last longer, what would I be most likely to suggest?",
+    "options": [
+      "Slow down",
+      "Take a kissing break",
+      "Tell me what you're enjoying",
+      "Let's stop watching the clock"
+    ],
+    "followUp": "What makes a moment feel unhurried to you?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-020",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "Which part of my desire would I most want someone to understand?",
+    "options": [
+      "It can take time to show up",
+      "Stress can interrupt it",
+      "It doesn't always mean wanting sex",
+      "It changes even when attraction doesn't"
+    ],
+    "followUp": "What do people tend to oversimplify about desire?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-021",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would help me switch out of everyday mode before sex?",
+    "options": [
+      "Putting unfinished tasks aside",
+      "A shower and fresh clothes",
+      "A playful conversation",
+      "Some quiet time first"
+    ],
+    "followUp": "What follows you into the evening even when you'd like to switch off?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-022",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I rather hear about a sexual moment we'd shared?",
+    "options": [
+      "A detail they remember",
+      "How they felt",
+      "What surprised them",
+      "What they'd enjoy again"
+    ],
+    "followUp": "Why do some small details stay in your mind?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-023",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I prefer if I lost confidence halfway through flirting?",
+    "options": [
+      "A clear sign they like me",
+      "A little humour",
+      "A change of subject",
+      "A moment to find my words"
+    ],
+    "followUp": "What makes you second-guess interest that seemed clear a moment ago?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-024",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would make me feel shyest about a new sexual experience?",
+    "options": [
+      "Not knowing what to expect",
+      "Explaining what I want",
+      "Being the centre of attention",
+      "Worrying I'll overthink it"
+    ],
+    "followUp": "What would help you feel like a beginner without feeling judged?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-025",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I want someone to understand about my sexual experience?",
+    "options": [
+      "Ask rather than assume",
+      "Experience isn't a skill score",
+      "I may be private about it",
+      "My preferences can still change"
+    ],
+    "followUp": "Which assumption about experience would you most like people to drop?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-026",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I notice first if an intimate evening started feeling like a performance?",
+    "options": [
+      "Rehearsed lines",
+      "Checking whether I'm impressed",
+      "Trying to copy a film",
+      "Not laughing at little mistakes"
+    ],
+    "followUp": "What would make the evening feel more like two actual people?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-027",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "Which sign would most reassure me that someone enjoyed sex with me?",
+    "options": [
+      "They say what they liked",
+      "They seem relaxed afterwards",
+      "They ask what I enjoyed",
+      "They mention something they'd like again"
+    ],
+    "followUp": "Why can it be difficult to believe someone enjoyed themselves?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-028",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would make a quiet morning after sex feel good to me?",
+    "options": [
+      "An unhurried breakfast",
+      "Being able to sleep longer",
+      "Easy conversation",
+      "Getting on with my normal routine"
+    ],
+    "followUp": "What would make the morning feel comfortable rather than awkward?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-029",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "If I wanted to say something sexy but felt shy, what would I do?",
+    "options": [
+      "Say one short sentence",
+      "Make it a little playful",
+      "Admit I'm nervous first",
+      "Wait until I find my words"
+    ],
+    "followUp": "What can make a slightly awkward attempt more appealing than a polished line?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-030",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I do if someone I liked admitted they felt nervous about sex?",
+    "options": [
+      "Ask what worries them",
+      "Share a nervous moment of my own",
+      "Suggest leaving sex for another day",
+      "Ask what would help them relax"
+    ],
+    "followUp": "What would make you feel you didn't have to act confident?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-031",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "Which feeling would make me most likely to enjoy being seen naked?",
+    "options": [
+      "Being at ease in my body",
+      "Being clearly wanted",
+      "Being able to laugh",
+      "Knowing I won't be scrutinised"
+    ],
+    "followUp": "What makes looking feel different from judging?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-032",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "Which conversation about fantasies would interest me most?",
+    "options": [
+      "What makes the story appealing",
+      "Which ideas should stay imaginary",
+      "How our tastes have changed",
+      "How fantasy differs from a real wish"
+    ],
+    "followUp": "What can be fun to imagine without wanting it to happen?"
+  },
+  {
+    "id": "connection-expansion-knowme-afterdark-033",
+    "kind": "knowme",
+    "heat": "afterdark",
+    "text": "What would I remember most about being wanted by someone?",
+    "options": [
+      "How they looked at me",
+      "What they said",
+      "The time they made for me",
+      "How relaxed I felt around them"
+    ],
+    "followUp": "What makes desire feel personal rather than generic?"
+  },
+  {
+    "id": "connection-expansion-together-chill-001",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We get to invent a holiday for just the two of us. What are we celebrating?",
+    "options": [
+      "Finishing a difficult week",
+      "Our worst jokes",
+      "Trying things badly",
+      "A tiny everyday win"
+    ],
+    "followUp": "What would be the one tradition everyone had to follow?"
+  },
+  {
+    "id": "connection-expansion-together-chill-002",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We accidentally swap bags for a day. What would you miss first?",
+    "options": [
+      "My headphones",
+      "My notebook",
+      "My emergency snacks",
+      "My charger"
+    ],
+    "followUp": "What would I be most surprised to find in yours?"
+  },
+  {
+    "id": "connection-expansion-together-chill-003",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're designing a cafe that opens only at midnight. What gets a place on the menu?",
+    "options": [
+      "Breakfast food",
+      "Unexpected desserts",
+      "Comforting soup",
+      "Very good toast"
+    ],
+    "followUp": "What would our regular order be called?"
+  },
+  {
+    "id": "connection-expansion-together-chill-004",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We have to make a terrible advert for an ordinary object. What are we selling?",
+    "options": [
+      "A single sock",
+      "An almost-empty pen",
+      "A squeaky chair",
+      "A very serious spoon"
+    ],
+    "followUp": "What promise would make the advert ridiculous?"
+  },
+  {
+    "id": "connection-expansion-together-chill-005",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're given a tiny radio slot. What would you enjoy doing?",
+    "options": [
+      "Taking strange requests",
+      "Telling small local stories",
+      "Playing forgotten songs",
+      "Arguing about harmless opinions"
+    ],
+    "followUp": "What would make you stay listening to us?"
+  },
+  {
+    "id": "connection-expansion-together-chill-006",
+    "kind": "together",
+    "heat": "chill",
+    "text": "One of us has to choose the other person's superhero weakness. What would yours be?",
+    "options": [
+      "A really good snack",
+      "A badly timed compliment",
+      "An irresistible mystery",
+      "One more episode"
+    ],
+    "followUp": "When has that weakness actually defeated you?"
+  },
+  {
+    "id": "connection-expansion-together-chill-007",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We find an unopened letter addressed to our future selves. When do we open it?",
+    "options": [
+      "Straight away",
+      "After guessing what's inside",
+      "At the end of the night",
+      "On a date we agree now"
+    ],
+    "followUp": "What would you hope your future self had remembered?"
+  },
+  {
+    "id": "connection-expansion-together-chill-008",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're opening a very small museum. What are we collecting?",
+    "options": [
+      "Objects with funny stories",
+      "Old gadgets",
+      "Things people nearly threw away",
+      "Terrible holiday souvenirs"
+    ],
+    "followUp": "What would you put in the first display?"
+  },
+  {
+    "id": "connection-expansion-together-chill-009",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We can turn one household chore into a sport. Which one would you watch?",
+    "options": [
+      "Speed folding",
+      "Precision washing-up",
+      "Competitive finding lost things",
+      "Extreme fridge organising"
+    ],
+    "followUp": "What would get someone disqualified?"
+  },
+  {
+    "id": "connection-expansion-together-chill-010",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We have to dress as a famous pair using things already at home. What is our approach?",
+    "options": [
+      "Make the costumes obvious",
+      "Choose an obscure reference",
+      "Use one brilliant prop",
+      "Explain it confidently all night"
+    ],
+    "followUp": "Which pair would actually suit our personalities?"
+  },
+  {
+    "id": "connection-expansion-together-chill-011",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We've found a blank page in an old recipe book. What do we add?",
+    "options": [
+      "Something a relative taught me",
+      "A reliable late-night meal",
+      "An experiment that worked once",
+      "A recipe with no measurements"
+    ],
+    "followUp": "What detail would you warn the next cook about?"
+  },
+  {
+    "id": "connection-expansion-together-chill-012",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We could give a boring waiting room one improvement. What would you choose?",
+    "options": [
+      "A window with a good view",
+      "A shelf of puzzles",
+      "A genuinely comfortable seat",
+      "Music people can choose"
+    ],
+    "followUp": "Where have you enjoyed waiting more than you expected?"
+  },
+  {
+    "id": "connection-expansion-together-chill-013",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're making a map of places that matter to us. What goes on it first?",
+    "options": [
+      "Somewhere I grew up",
+      "A place I found by accident",
+      "Somewhere I go to think",
+      "A place I haven't reached yet"
+    ],
+    "followUp": "What story would the ordinary map miss?"
+  },
+  {
+    "id": "connection-expansion-together-chill-014",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We get to rename one everyday object. What should the new name sound like?",
+    "options": [
+      "Very official",
+      "Completely silly",
+      "More useful than the old name",
+      "Like an inside joke"
+    ],
+    "followUp": "Which object deserves a better name?"
+  },
+  {
+    "id": "connection-expansion-together-chill-015",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're keeping a time capsule for one year. What would you include?",
+    "options": [
+      "A note about today",
+      "A small object from my pocket",
+      "A list of predictions",
+      "A photo of something ordinary"
+    ],
+    "followUp": "What do you think we'd get completely wrong?"
+  },
+  {
+    "id": "connection-expansion-together-chill-016",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We have to describe each other to a sketch artist without mentioning looks. Where do you start?",
+    "options": [
+      "The way you tell a story",
+      "Your usual expression",
+      "Something you always notice",
+      "How you enter a conversation"
+    ],
+    "followUp": "Which detail would make the picture recognisable?"
+  },
+  {
+    "id": "connection-expansion-together-chill-017",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're choosing an imaginary job for a dog we just met. What suits it?",
+    "options": [
+      "Hotel manager",
+      "Food inspector",
+      "Night security",
+      "Head of public relations"
+    ],
+    "followUp": "What did the dog do to earn that position?"
+  },
+  {
+    "id": "connection-expansion-together-chill-018",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We can bring back one small thing from childhood for an afternoon. What do we choose?",
+    "options": [
+      "A playground game",
+      "A favourite snack",
+      "An old cartoon",
+      "A craft project"
+    ],
+    "followUp": "What would feel different doing it now?"
+  },
+  {
+    "id": "connection-expansion-together-chill-019",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're putting together a guide for a visitor who dislikes tourist attractions. What is our first stop?",
+    "options": [
+      "A neighbourhood food spot",
+      "A useful little shop",
+      "Somewhere with a good view",
+      "A place full of local characters"
+    ],
+    "followUp": "What would make the visit feel like your town?"
+  },
+  {
+    "id": "connection-expansion-together-chill-020",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We have to exchange one harmless dare with each other. Which kind sounds fun?",
+    "options": [
+      "Do a ridiculous impression",
+      "Invent a short story",
+      "Draw without looking",
+      "Explain something using only sound"
+    ],
+    "followUp": "What kind of challenge makes you laugh at yourself?"
+  },
+  {
+    "id": "connection-expansion-together-chill-021",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We can make one sound disappear from our day. Which would you choose?",
+    "options": [
+      "An early alarm",
+      "A repetitive notification",
+      "A squeaky door",
+      "Someone else's loud video"
+    ],
+    "followUp": "What sound would you happily hear more often?"
+  },
+  {
+    "id": "connection-expansion-together-chill-022",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We need a secret handshake that works on a video call. What should it involve?",
+    "options": [
+      "Matching gestures",
+      "A badly timed salute",
+      "A short sound effect",
+      "An exaggerated serious face"
+    ],
+    "followUp": "How would we know one of us had forgotten it?"
+  },
+  {
+    "id": "connection-expansion-together-chill-023",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're borrowing an empty shop window for a day. What do we display?",
+    "options": [
+      "A tiny strange scene",
+      "Something we've made",
+      "A question for passers-by",
+      "A collection with a surprising theme"
+    ],
+    "followUp": "What would make someone stop and look?"
+  },
+  {
+    "id": "connection-expansion-together-chill-024",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're each allowed to ban one phrase from a pretend meeting. Which one goes?",
+    "options": [
+      "Let's circle back",
+      "Just a quick question",
+      "Can everyone see my screen?",
+      "We should have a meeting about this"
+    ],
+    "followUp": "What would accidentally slip out first?"
+  },
+  {
+    "id": "connection-expansion-together-chill-025",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We have to find a shared talent in ten minutes. What would you try?",
+    "options": [
+      "Keeping a rhythm",
+      "Inventing a story together",
+      "Remembering unusual facts",
+      "Making each other laugh"
+    ],
+    "followUp": "What would you suspect we're unexpectedly good at?"
+  },
+  {
+    "id": "connection-expansion-together-chill-026",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're choosing the view from an imaginary train that never stops. What is outside?",
+    "options": [
+      "The sea",
+      "A busy city at night",
+      "Mountains",
+      "Small towns and fields"
+    ],
+    "followUp": "What would you hope to glimpse for just a second?"
+  },
+  {
+    "id": "connection-expansion-together-chill-027",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We discover our names in the credits of a film. What job did we probably do?",
+    "options": [
+      "Find the strange props",
+      "Choose the music",
+      "Feed the crew",
+      "Write the funniest line"
+    ],
+    "followUp": "What kind of film would deserve our names on it?"
+  },
+  {
+    "id": "connection-expansion-together-chill-028",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We can rescue one ordinary thing from a terrible redesign. What matters most?",
+    "options": [
+      "It should be easy to open",
+      "It should fit in a pocket",
+      "It should last for years",
+      "It should work without an app"
+    ],
+    "followUp": "What product used to work better for you?"
+  },
+  {
+    "id": "connection-expansion-together-chill-029",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're making a very low-budget game show. What is the final challenge?",
+    "options": [
+      "Guess the mystery noise",
+      "Explain a word without saying it",
+      "Remember five odd objects",
+      "Keep a straight face"
+    ],
+    "followUp": "Which challenge would make you unexpectedly competitive?"
+  },
+  {
+    "id": "connection-expansion-together-chill-030",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're allowed a cupboard that restocks one thing for free. What goes inside?",
+    "options": [
+      "Fresh fruit",
+      "Art supplies",
+      "Clean towels",
+      "Whatever snack we name"
+    ],
+    "followUp": "What would make you visit that cupboard too often?"
+  },
+  {
+    "id": "connection-expansion-together-chill-031",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We have to teach each other something in five minutes. What lesson would you enjoy?",
+    "options": [
+      "A useful trick",
+      "A few words in a language",
+      "A simple rhythm",
+      "A fact with a good story"
+    ],
+    "followUp": "What could you teach without preparing?"
+  },
+  {
+    "id": "connection-expansion-together-chill-032",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're editing a tiny newspaper about our day. What makes the front page?",
+    "options": [
+      "An unlikely success",
+      "A funny misunderstanding",
+      "A surprisingly good meal",
+      "Something we both noticed"
+    ],
+    "followUp": "What would the headline be?"
+  },
+  {
+    "id": "connection-expansion-together-chill-033",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We can make an imaginary lift stop anywhere for one minute. Where would you look out?",
+    "options": [
+      "Backstage at a concert",
+      "A quiet rooftop",
+      "A kitchen during a busy service",
+      "A library after closing"
+    ],
+    "followUp": "What would you want to catch happening?"
+  },
+  {
+    "id": "connection-expansion-together-chill-034",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We need a mascot for our next game night. What would you pick?",
+    "options": [
+      "An overconfident pigeon",
+      "A sleepy fox",
+      "A dramatic frog",
+      "An anxious little robot"
+    ],
+    "followUp": "What would it do whenever we disagreed?"
+  },
+  {
+    "id": "connection-expansion-together-chill-035",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We're trading one recommendation we rarely get to give. What would you most enjoy sharing?",
+    "options": [
+      "A short film",
+      "A forgotten song",
+      "A useful little tool",
+      "A place for an ordinary afternoon"
+    ],
+    "followUp": "Who first put you onto it?"
+  },
+  {
+    "id": "connection-expansion-together-chill-036",
+    "kind": "together",
+    "heat": "chill",
+    "text": "We've been given a giant empty cardboard box. What does it become?",
+    "options": [
+      "A spaceship cockpit",
+      "A pretend shop",
+      "A miniature theatre",
+      "An elaborate cat hotel"
+    ],
+    "followUp": "What would you insist we add before calling it finished?"
+  },
+  {
+    "id": "connection-expansion-together-bold-001",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We get offered the same opportunity, but only one of us can take it. What would be hardest for you?",
+    "options": [
+      "Saying how much I want it",
+      "Being happy if you get it",
+      "Deciding fairly",
+      "Wondering what it changes between us"
+    ],
+    "followUp": "What would help competition stay kind?"
+  },
+  {
+    "id": "connection-expansion-together-bold-002",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We're asked to describe what we're like together. Which answer would feel closest?",
+    "options": [
+      "We make ordinary things funny",
+      "We ask each other difficult questions",
+      "We give each other room",
+      "We keep trying new things"
+    ],
+    "followUp": "Which version of yourself tends to show up with me?"
+  },
+  {
+    "id": "connection-expansion-together-bold-003",
+    "kind": "together",
+    "heat": "bold",
+    "text": "One of us remembers a shared conversation very differently. What do you reach for first?",
+    "options": [
+      "The exact words",
+      "How it felt",
+      "What happened afterwards",
+      "Why it mattered to us"
+    ],
+    "followUp": "When is agreeing on the facts less important than understanding the feeling?"
+  },
+  {
+    "id": "connection-expansion-together-bold-004",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We have a chance to be beginners in public. What would make you hesitate?",
+    "options": [
+      "Looking unprepared",
+      "Being corrected",
+      "Holding the other person back",
+      "Discovering I don't enjoy it"
+    ],
+    "followUp": "What would make it easier to be bad at something with me?"
+  },
+  {
+    "id": "connection-expansion-together-bold-005",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We're spending time together, but one of us keeps checking the clock. What would you assume first?",
+    "options": [
+      "There's another commitment",
+      "They're tired",
+      "They're uncomfortable",
+      "They haven't noticed they're doing it"
+    ],
+    "followUp": "How would you ask without turning the guess into an accusation?"
+  },
+  {
+    "id": "connection-expansion-together-bold-006",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We could ask one honest question that we've been circling around. What makes you wait?",
+    "options": [
+      "Finding the right words",
+      "Not knowing if it's welcome",
+      "Being unsure what I think",
+      "Worrying the answer changes things"
+    ],
+    "followUp": "How can someone make room for the question without demanding it?"
+  },
+  {
+    "id": "connection-expansion-together-bold-007",
+    "kind": "together",
+    "heat": "bold",
+    "text": "One of us gets unexpected praise in front of the other. What reaction comes naturally to you?",
+    "options": [
+      "Join in with a specific example",
+      "Let them enjoy the moment",
+      "Tease them affectionately",
+      "Ask about it afterwards"
+    ],
+    "followUp": "When has someone's reaction to your success stayed with you?"
+  },
+  {
+    "id": "connection-expansion-together-bold-008",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We're planning something together and neither of us wants to lead. What usually happens?",
+    "options": [
+      "I eventually make a choice",
+      "We keep collecting options",
+      "We choose something simple",
+      "We put the plan aside"
+    ],
+    "followUp": "What decision do you secretly wish the other person would make?"
+  },
+  {
+    "id": "connection-expansion-together-bold-009",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We have a running joke that stops feeling funny to one of us. How would you bring it up?",
+    "options": [
+      "Say it plainly in the moment",
+      "Mention it privately later",
+      "Suggest a different joke",
+      "Explain why it changed for me"
+    ],
+    "followUp": "What makes it easier to retire a joke without a big scene?"
+  },
+  {
+    "id": "connection-expansion-together-bold-010",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We could swap one expectation for one evening. Which would feel most freeing?",
+    "options": [
+      "I don't have to be entertaining",
+      "I don't have to solve anything",
+      "I don't have to know what I want",
+      "I don't have to explain every silence"
+    ],
+    "followUp": "Who are you when nobody needs you to perform a role?"
+  },
+  {
+    "id": "connection-expansion-together-bold-011",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We're offered a chance to move somewhere new together. Which question comes first for you?",
+    "options": [
+      "What would we leave behind?",
+      "What would an ordinary week look like?",
+      "How would we each have our own life?",
+      "What happens if one of us hates it?"
+    ],
+    "followUp": "What part of a big change do you tend to underestimate?"
+  },
+  {
+    "id": "connection-expansion-together-bold-012",
+    "kind": "together",
+    "heat": "bold",
+    "text": "One of us gives a very honest answer and then regrets it. What would you want next?",
+    "options": [
+      "A little time",
+      "A gentle question",
+      "Reassurance it won't leave this conversation",
+      "A chance to explain it better"
+    ],
+    "followUp": "What makes openness feel safe the morning after?"
+  },
+  {
+    "id": "connection-expansion-together-bold-013",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We find out we value the same thing for different reasons. Which difference would interest you most?",
+    "options": [
+      "What freedom means to us",
+      "Why we want stability",
+      "What loyalty asks of us",
+      "What counts as ambition"
+    ],
+    "followUp": "Which word do people assume means the same thing to everyone?"
+  },
+  {
+    "id": "connection-expansion-together-bold-014",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We're asked to name a small way we've influenced each other. What would you notice first?",
+    "options": [
+      "A phrase I've picked up",
+      "Something I now pay attention to",
+      "A habit I've questioned",
+      "A new thing I'm willing to try"
+    ],
+    "followUp": "Which influence only became obvious much later?"
+  },
+  {
+    "id": "connection-expansion-together-bold-015",
+    "kind": "together",
+    "heat": "bold",
+    "text": "One of us offers advice while the other wants company. How would you signal the mismatch?",
+    "options": [
+      "Ask for listening first",
+      "Say what would help right now",
+      "Let the advice finish, then explain",
+      "Suggest doing something simple together"
+    ],
+    "followUp": "What tells you the conversation has become a problem to solve?"
+  },
+  {
+    "id": "connection-expansion-together-bold-016",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We can protect one part of our connection from outside opinions. What would you choose?",
+    "options": [
+      "How often we speak",
+      "The pace of getting close",
+      "Our private jokes",
+      "What we choose to share publicly"
+    ],
+    "followUp": "When has an outside opinion made something unnecessarily complicated?"
+  },
+  {
+    "id": "connection-expansion-together-bold-017",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We both want the last word in a disagreement. What are you usually trying to get?",
+    "options": [
+      "To feel understood",
+      "To correct a detail",
+      "To know we're okay",
+      "To stop feeling powerless"
+    ],
+    "followUp": "How can someone show they've heard you without agreeing?"
+  },
+  {
+    "id": "connection-expansion-together-bold-018",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We have a week of very different energy levels. What would you find hardest?",
+    "options": [
+      "Asking for less time together",
+      "Hearing a no without taking it personally",
+      "Keeping plans flexible",
+      "Admitting I need more attention"
+    ],
+    "followUp": "What can a tired version of you still offer comfortably?"
+  },
+  {
+    "id": "connection-expansion-together-bold-019",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We could see how the other person describes us privately. What would you hope to hear?",
+    "options": [
+      "Something specific they appreciate",
+      "A fair account of our differences",
+      "That they feel at ease with me",
+      "A story they still enjoy telling"
+    ],
+    "followUp": "What would make the description feel recognisable?"
+  },
+  {
+    "id": "connection-expansion-together-bold-020",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We're deciding whether to turn a good conversation into a regular habit. What might hold you back?",
+    "options": [
+      "Making it feel like an obligation",
+      "Not being able to keep it up",
+      "Wanting different amounts of contact",
+      "Losing the spontaneity"
+    ],
+    "followUp": "What kind of regular plan feels easy to return to?"
+  },
+  {
+    "id": "connection-expansion-together-bold-021",
+    "kind": "together",
+    "heat": "bold",
+    "text": "One of us seems different with other friends. What would you be most curious about?",
+    "options": [
+      "Which version feels easiest",
+      "What the group brings out",
+      "What they keep private with us",
+      "Whether they've noticed it too"
+    ],
+    "followUp": "Which side of you takes the longest for someone to meet?"
+  },
+  {
+    "id": "connection-expansion-together-bold-022",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We need to say that a plan we made no longer suits us. What would you want to preserve?",
+    "options": [
+      "The time together",
+      "The intention behind it",
+      "A fair division of the cost",
+      "The freedom to change our minds"
+    ],
+    "followUp": "What makes a changed plan feel considerate?"
+  },
+  {
+    "id": "connection-expansion-together-bold-023",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We can give each other one piece of honest feedback. Which area would you be most open to?",
+    "options": [
+      "How I tell stories",
+      "How I handle uncertainty",
+      "How I ask for what I need",
+      "How I react when surprised"
+    ],
+    "followUp": "How would you want the feedback introduced?"
+  },
+  {
+    "id": "connection-expansion-together-bold-024",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We're sharing a meaningful memory, and the other person doesn't remember it. What would sting most?",
+    "options": [
+      "Feeling it mattered less to them",
+      "Losing a shared reference",
+      "Having to explain why it mattered",
+      "Wondering if I've remembered it wrong"
+    ],
+    "followUp": "What small memory would you like someone to keep with you?"
+  },
+  {
+    "id": "connection-expansion-together-bold-025",
+    "kind": "together",
+    "heat": "bold",
+    "text": "One of us wants to celebrate while the other wants to disappear for a while. What would you ask first?",
+    "options": [
+      "What happened today?",
+      "What would feel manageable?",
+      "Would company help or get in the way?",
+      "When should I check in again?"
+    ],
+    "followUp": "What do people often miss about your quieter moods?"
+  },
+  {
+    "id": "connection-expansion-together-bold-026",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We could each reveal a small ambition we've kept to ourselves. What makes yours private?",
+    "options": [
+      "It still feels fragile",
+      "It sounds unlike me",
+      "I haven't started",
+      "I don't want opinions yet"
+    ],
+    "followUp": "What response would make you glad you'd shared it?"
+  },
+  {
+    "id": "connection-expansion-together-bold-027",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We notice we've been agreeing just to keep things easy. What would you want to try?",
+    "options": [
+      "Name a small real preference",
+      "Take turns choosing honestly",
+      "Say where we're uncertain",
+      "Make disagreement less serious"
+    ],
+    "followUp": "Which kind of difference would you actually enjoy exploring?"
+  },
+  {
+    "id": "connection-expansion-together-bold-028",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We have to explain what being reliable means between us. Which example feels most personal?",
+    "options": [
+      "Saying when I can't show up",
+      "Remembering what matters",
+      "Doing the boring practical part",
+      "Following up after a hard day"
+    ],
+    "followUp": "What small action made someone reliable in your eyes?"
+  },
+  {
+    "id": "connection-expansion-together-bold-029",
+    "kind": "together",
+    "heat": "bold",
+    "text": "One of us feels left out of a part of the other's life. What question would you ask?",
+    "options": [
+      "Is this something you'd like to share?",
+      "What do you enjoy keeping separate?",
+      "Have I misunderstood where I fit?",
+      "What would inclusion look like to you?"
+    ],
+    "followUp": "Where is the line between closeness and needing access to everything?"
+  },
+  {
+    "id": "connection-expansion-together-bold-030",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We can choose one thing to stop measuring between us. Which would you pick?",
+    "options": [
+      "Who messages first",
+      "Who spends more",
+      "Who remembers more details",
+      "Who seems more confident"
+    ],
+    "followUp": "What happens when a connection starts feeling like a tally?"
+  },
+  {
+    "id": "connection-expansion-together-bold-031",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We're about to end a difficult conversation. What tells you it's okay to stop for now?",
+    "options": [
+      "We know the next step",
+      "We've said the important part",
+      "We agree when to return to it",
+      "We can be kind without resolving it"
+    ],
+    "followUp": "What does unfinished but okay feel like to you?"
+  },
+  {
+    "id": "connection-expansion-together-bold-032",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We can keep one part of tonight exactly as it was. What kind of moment would you choose?",
+    "options": [
+      "Something that made us laugh",
+      "An unexpectedly honest answer",
+      "A comfortable pause",
+      "A new way of seeing each other"
+    ],
+    "followUp": "Why do you think that moment stayed with you?"
+  },
+  {
+    "id": "connection-expansion-together-bold-033",
+    "kind": "together",
+    "heat": "bold",
+    "text": "We're asked what we should try doing differently next time we talk. What would you choose?",
+    "options": [
+      "Ask one better question",
+      "Leave more time for the answer",
+      "Share something before being asked",
+      "Let the conversation wander"
+    ],
+    "followUp": "What would make our next conversation feel a little more like us?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-001",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We both notice the conversation has become flirty. What would you do first?",
+    "options": [
+      "Make the flirting more obvious",
+      "Keep the playful ambiguity",
+      "Ask if you've noticed it too",
+      "Enjoy it without changing the pace"
+    ],
+    "followUp": "What usually tells you the interest is mutual?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-002",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're choosing how to spend a private evening after a date. What would sound most inviting?",
+    "options": [
+      "Stay up talking",
+      "Put on music and kiss",
+      "Enjoy quiet physical closeness",
+      "Leave while we're still wanting more"
+    ],
+    "followUp": "What makes an invitation feel easy to accept or turn down?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-003",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We could each describe a kind of chemistry we find difficult to explain. Which detail would you start with?",
+    "options": [
+      "The rhythm of the conversation",
+      "How someone looks at me",
+      "Their voice",
+      "How comfortable the pauses feel"
+    ],
+    "followUp": "Which detail do you notice before you admit you're attracted?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-004",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're alone together and the mood turns nervous. What would help you most?",
+    "options": [
+      "A small joke",
+      "Saying we're both nervous",
+      "A clear question about what we want",
+      "Doing something ordinary first"
+    ],
+    "followUp": "What kind of confidence actually puts you at ease?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-005",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We can choose the mood of an imagined first kiss. What do you pick?",
+    "options": [
+      "Unexpected but clearly welcome",
+      "Slow and anticipated",
+      "Playful and a bit clumsy",
+      "Simple and direct"
+    ],
+    "followUp": "What makes a kiss feel like it belongs to those two people?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-006",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We want to tell each other what we find attractive without mentioning appearance. Where would you start?",
+    "options": [
+      "How you pay attention",
+      "Your sense of humour",
+      "The way you take your time",
+      "Your confidence about your own interests"
+    ],
+    "followUp": "When did an ordinary detail suddenly become attractive to you?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-007",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're talking about sexual preferences before doing anything. What setting would make that easiest?",
+    "options": [
+      "A relaxed walk",
+      "A private call",
+      "A daytime conversation at home",
+      "A few messages with time to think"
+    ],
+    "followUp": "What makes the conversation feel curious rather than like a negotiation?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-008",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "One of us wants to slow down during intimacy. Which words would feel most natural to you?",
+    "options": [
+      "Let's take our time",
+      "Can we pause for a moment?",
+      "I'd like to stay with this",
+      "I'm not ready to go further"
+    ],
+    "followUp": "What response would help you keep feeling wanted?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-009",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We can name one small thing that makes flirting feel personal. What would you choose?",
+    "options": [
+      "A reference to something I said",
+      "A compliment with a specific detail",
+      "A private joke",
+      "Someone remembering how I like to be approached"
+    ],
+    "followUp": "What makes a line feel borrowed rather than meant for you?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-010",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're choosing an imagined atmosphere for a romantic evening. What matters most?",
+    "options": [
+      "Privacy",
+      "Comfortable light",
+      "A familiar space",
+      "Room to be spontaneous"
+    ],
+    "followUp": "Which detail could distract you from an otherwise lovely night?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-011",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We both want to make the first move. What would be most fun for you?",
+    "options": [
+      "Say it plainly",
+      "Turn it into playful teasing",
+      "Let the anticipation last",
+      "Ask what the other person is thinking"
+    ],
+    "followUp": "What makes anticipation exciting instead of confusing?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-012",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We have different tastes in romantic films. Which scene would you find most convincing?",
+    "options": [
+      "A conversation that changes the mood",
+      "A quiet look across a room",
+      "Two people laughing at bad timing",
+      "Someone being unexpectedly direct"
+    ],
+    "followUp": "What makes an intimate scene feel believable to you?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-013",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're discussing something sexy we'd enjoy imagining. What would you want clear first?",
+    "options": [
+      "Imagining isn't a promise",
+      "Either of us can change the subject",
+      "We don't have to share every detail",
+      "Different tastes are allowed"
+    ],
+    "followUp": "What makes fantasy feel separate from an expectation?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-014",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "One of us feels shy about being complimented. Which response might help?",
+    "options": [
+      "Keep it simple",
+      "Explain the specific thing I mean",
+      "Make a gentle joke",
+      "Leave room for them to take it in"
+    ],
+    "followUp": "What compliment have you only believed much later?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-015",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're deciding how flirty our messages should be. What suits you best?",
+    "options": [
+      "Occasional hints",
+      "Clear words about attraction",
+      "Playful messages that build gradually",
+      "Keeping that side mostly for calls"
+    ],
+    "followUp": "When does a message feel welcome rather than badly timed?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-016",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We both have a free morning after a romantic night. What would you enjoy most?",
+    "options": [
+      "Stay in bed talking",
+      "Make breakfast together",
+      "Take a slow walk",
+      "Have a little space and meet later"
+    ],
+    "followUp": "What makes the morning feel as comfortable as the night?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-017",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're talking about what makes kissing enjoyable. Which detail would you mention first?",
+    "options": [
+      "The pace",
+      "How relaxed I feel",
+      "Being able to laugh",
+      "Knowing we both want it"
+    ],
+    "followUp": "What do films tend to get wrong about chemistry?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-018",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "One of us makes an awkward noise or says the wrong word during intimacy. What is your instinct?",
+    "options": [
+      "Laugh together",
+      "Make a kind little joke",
+      "Carry on without making it a thing",
+      "Pause and check they're okay"
+    ],
+    "followUp": "What makes a slightly clumsy moment feel safe?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-019",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We could tell each other one thing that helps us feel desired. Which kind of example would you share?",
+    "options": [
+      "A specific compliment",
+      "Someone making time",
+      "A clear invitation",
+      "Their attention when we're already close"
+    ],
+    "followUp": "How is feeling desired different from being expected to respond?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-020",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We want to talk about a sexual experience without comparing anyone. What would you focus on?",
+    "options": [
+      "What I learned about myself",
+      "What helped me relax",
+      "What surprised me",
+      "What I'd choose differently now"
+    ],
+    "followUp": "What part of the story would you prefer to keep private?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-021",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're planning a date with no expectation of sex. What sounds most appealing?",
+    "options": [
+      "An evening that ends early",
+      "A long conversation somewhere quiet",
+      "Making something together",
+      "Going somewhere we can wander"
+    ],
+    "followUp": "What helps attraction grow when nobody is rushing it?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-022",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're trying to describe what a sexy voice means to us. Which quality wins?",
+    "options": [
+      "Warmth",
+      "A playful tone",
+      "Calm confidence",
+      "A very personal way of saying something"
+    ],
+    "followUp": "When has hearing someone's voice changed your impression of them?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-023",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We can admit one harmless thing that makes us lose our flirting skills. What would yours be?",
+    "options": [
+      "An unexpectedly direct compliment",
+      "Being looked at for a little too long",
+      "A laugh I really like",
+      "Realising the flirting is working"
+    ],
+    "followUp": "What do you do when you're trying very hard to seem relaxed?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-024",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're deciding whether to kiss goodbye or let the anticipation continue. What matters most?",
+    "options": [
+      "How comfortable the moment feels",
+      "A clear sign from the other person",
+      "Whether I'd regret waiting",
+      "Having room to ask directly"
+    ],
+    "followUp": "What makes a good ending to a date for you?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-025",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "One of us wants affection but isn't in the mood for sex. What would you most enjoy?",
+    "options": [
+      "Kissing without it going further",
+      "A long cuddle",
+      "A little playful attention",
+      "Quiet company with some space"
+    ],
+    "followUp": "How do you make that distinction easy to say?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-026",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We can share a romantic memory using only one detail. What would you describe?",
+    "options": [
+      "The light",
+      "A sentence someone said",
+      "A small movement",
+      "A sound in the background"
+    ],
+    "followUp": "Why did that detail stay when so much else faded?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-027",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're discussing when sexual confidence comes easiest. Which answer fits you best?",
+    "options": [
+      "When I know someone well",
+      "When I can ask questions",
+      "When I stop trying to impress",
+      "When there is room for humour"
+    ],
+    "followUp": "What kind of confidence have you had to learn for yourself?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-028",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We want to make a private evening feel different from an ordinary one. What small change would you choose?",
+    "options": [
+      "Put our phones away",
+      "Dress in something I feel good in",
+      "Change the lighting",
+      "Make time with no next appointment"
+    ],
+    "followUp": "What helps you arrive mentally as well as physically?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-029",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We could each name a turn-on that has more to do with behaviour than looks. Where would you start?",
+    "options": [
+      "Someone being absorbed in a skill",
+      "A thoughtful act nobody asked for",
+      "Witty disagreement",
+      "Someone who is comfortable saying what they want"
+    ],
+    "followUp": "What makes that behaviour attractive to you?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-030",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "One of us isn't sure whether a flirty joke landed well. What response would you appreciate?",
+    "options": [
+      "Tell me plainly if it missed",
+      "Ask what I meant",
+      "Give me a chance to laugh at myself",
+      "Change the subject without making it awkward"
+    ],
+    "followUp": "How do you recover from a slightly misjudged attempt?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-031",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We want to describe a good intimate experience without rating performance. Which word matters most?",
+    "options": [
+      "Comfortable",
+      "Playful",
+      "Connected",
+      "Unhurried"
+    ],
+    "followUp": "What did the other person do that helped create that feeling?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-032",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We're choosing how to check in after trying something new together. What would feel easiest?",
+    "options": [
+      "A short conversation afterwards",
+      "A message the next day",
+      "One question about what we enjoyed",
+      "A little time before talking about it"
+    ],
+    "followUp": "What would you want to be able to say without hurting anyone's pride?"
+  },
+  {
+    "id": "connection-expansion-together-afterdark-033",
+    "kind": "together",
+    "heat": "afterdark",
+    "text": "We could leave one flirty thought for our next conversation. What form would you choose?",
+    "options": [
+      "A question we haven't answered",
+      "A memory we're both smiling about",
+      "A small compliment",
+      "An idea for a date"
+    ],
+    "followUp": "What would make you look forward to picking the conversation back up?"
+  }
+]

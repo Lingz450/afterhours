@@ -557,13 +557,13 @@ Invent the title of a memoir about your dating life.
 Pitch a perfume inspired by your romantic personality.
 Deliver an absurdly formal invitation to a first date.
 Describe your ideal kiss using three weather words and no body details.
-Give the room your most convincing “I absolutely meant to send that” face.
+Describe your most convincing “I absolutely meant to send that” face.
 Turn the phrase “I brought snacks” into a romantic film trailer line.
 Name three things that make an adult attractive without mentioning appearance.
 Make up a dating bio for the most confident version of you.
 Say “we should do this again” in three different levels of confidence.
 Create a warning label for your texting habits when you have a crush.
-Sell the room on a romantic date at the least romantic place you can imagine.
+Pitch the other player a romantic date at the least romantic place you can imagine.
 Give a ten-second acceptance speech for the award “Most Likely to Overthink a Kiss”.
 Describe your dating type as though you're ordering a takeaway.
 Act out spotting your crush while carrying too many shopping bags.
@@ -573,7 +573,7 @@ Present a business case for asking someone on a second date.
 Give someone advice about sending "you awake?" at midnight. Don't send a real message.
 Name a song that matches your flirting energy and explain the choice.
 Give a weather report for your love life this month.
-Show the room your face when a crush replies immediately.
+Describe your reaction when a crush replies immediately.
 Give your worst dating habit a harmless superhero name.
 Demonstrate how you would politely interrupt a date that won't let you speak.
 Invent an excellent first-date question and ask it to the whole room.
@@ -638,7 +638,7 @@ Invent a flirty opening line for a person who has never used the internet.
 Pretend to introduce your romantic history as a museum exhibition.
 Describe an ideal romantic holiday using only things you would pack.
 Say how you'd tell a partner you want more hugs than they do.
-Give the room your best “I was not waiting for your message” impression.
+Give your best “I was not waiting for your message” line in text or voice.
 Create a romantic dinner menu with three dishes named after relationship green flags.
 Say "take your time" like you really mean it.
 Compliment a made-up crush without saying cute, hot, or beautiful.
@@ -679,7 +679,7 @@ Compliment a made-up partner on something other than their looks.
 Invent a three-item packing list for your romantic personality.
 Say how you'd ask a partner to keep your private photos and stories to themselves.
 Describe a romance built around your favourite boring activity.
-Give the room a twenty-second trailer for the next chapter of your love life.
+Give the other player a twenty-second trailer for the next chapter of your love life.
 End your turn with a kind sentence you would want to hear after admitting a crush.
 `,
   },

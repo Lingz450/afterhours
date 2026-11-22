@@ -27,7 +27,7 @@ async function post(i: number, body: unknown, status = 200) {
     headers: {
       Authorization: `Bearer ${tokens[i]}`,
       Origin: base,
-      "X-Afterhours-Edition": "2",
+      "X-Afterhours-Edition": "3",
       "X-Afterhours-Games": "bothsides",
     },
   });
@@ -59,7 +59,7 @@ async function room(i: number, body: unknown, status = 200) {
     headers: {
       Authorization: `Bearer ${tokens[i]}`,
       Origin: base,
-      "X-Afterhours-Edition": "2",
+      "X-Afterhours-Edition": "3",
       "X-Afterhours-Games": "bothsides",
     },
   });
@@ -156,6 +156,13 @@ test.beforeAll(async ({ playwright }) => {
 });
 test.beforeEach(async () => {
   await clearTestChanges();
+  // An interrupted browser run can leave its reserved fixture table polling.
+  // Close only fixture-owned tables with no non-fixture seats in the guarded
+  // development database, so unrelated users and their history are untouched.
+  await pool.query(
+    "UPDATE afterhours.online_rooms r SET status='closed',revision=revision+1 WHERE host_profile_id=ANY($1::uuid[]) AND status IN('waiting','playing') AND NOT EXISTS(SELECT 1 FROM afterhours.online_members m WHERE m.room_id=r.id AND NOT(m.profile_id=ANY($1::uuid[])))",
+    [ids],
+  );
 });
 test.afterAll(async () => {
   if (pool && ids.length === 3 && saved.play_requests) {
@@ -173,7 +180,7 @@ test.afterAll(async () => {
   await pool?.end();
 });
 
-test("discovery is automatic, lists real offline profiles without emails, and keeps nudges private", async ({
+test("discovery requires consent, lists opted-in offline profiles without emails, and keeps nudges private", async ({
   request,
 }) => {
   expect((await request.get("/api/online/players")).status()).toBe(401);
@@ -185,13 +192,17 @@ test("discovery is automatic, lists real offline profiles without emails, and ke
     ).status(),
   ).toBe(401);
   await post(0, { action: "heartbeat" });
+  expect((await state(0)).discoverable).toBe(false);
+  await visible();
   expect((await state(0)).discoverable).toBe(true);
   expect((await players(1)).some((player) => player.id === ids[0])).toBe(true);
-  // A profile with no discovery/presence row is still listed as offline.
+  // A missing discovery row is private until the player explicitly opts in.
   await pool.query(
     "DELETE FROM afterhours.player_discovery WHERE profile_id=$1",
     [ids[1]],
   );
+  expect((await players(0)).some((p) => p.id === ids[1])).toBe(false);
+  await post(1, { action: "visibility", visible: true });
   await pool.query(
     "UPDATE afterhours.player_discovery SET seen_at=NULL WHERE profile_id=$1",
     [ids[1]],
@@ -203,6 +214,7 @@ test("discovery is automatic, lists real offline profiles without emails, and ke
   );
   for (const player of directory)
     expect(Object.keys(player).sort()).toEqual([
+      "availableUntil",
       "avatar",
       "bio",
       "busy",
@@ -211,6 +223,8 @@ test("discovery is automatic, lists real offline profiles without emails, and ke
       "name",
       "online",
       "photo",
+      "plan",
+      "preferences",
     ]);
   const nudge = await post(0, {
     action: "nudge",
@@ -315,7 +329,7 @@ test("simultaneous accepts create one private two-account table and never expose
   await room(0, { roomId, action: "leave" });
 });
 
-test("blocking ends shared rooms and hides both directions; legacy preferences cannot hide players and rate limits are enforced", async () => {
+test("blocking ends shared rooms, withdrawing consent cancels nudges, and rate limits are enforced", async () => {
   await visible();
   const created = await room(0, { action: "create", input: config });
   roomIds.push(created.room.id);
@@ -351,9 +365,10 @@ test("blocking ends shared rooms and hides both directions; legacy preferences c
     (await state(1)).requests.find(
       (r: { id: string }) => r.id === nudge.requestId,
     )?.status,
-  ).toBe("pending");
-  expect((await players(0)).some((player) => player.id === ids[1])).toBe(true);
-  await post(1, { action: "decline", requestId: nudge.requestId });
+  ).toBe("cancelled");
+  expect((await players(0)).some((player) => player.id === ids[1])).toBe(false);
+  await post(1, { action: "decline", requestId: nudge.requestId }, 409);
+  await post(1, { action: "visibility", visible: true });
   await post(0, { action: "nudge", playerId: ids[1], config }, 429);
   await post(0, { action: "nudge", playerId: ids[0], config }, 400);
   await post(

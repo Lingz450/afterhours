@@ -68,7 +68,7 @@ test("saved system cards use current wording while personal cards keep their own
   });
 });
 
-test("landing preview changes cards and categories, and the hero card works with a keyboard", async ({
+test("landing sample changes questions, keeps the demo honest, and the hero card works with a keyboard", async ({
   page,
 }) => {
   await page.goto("/");
@@ -82,20 +82,21 @@ test("landing preview changes cards and categories, and the hero card works with
     "aria-pressed",
     "true",
   );
-  const preview = page.locator(".question-preview-content");
+  const preview = page.locator(".sample-options");
   const first = await preview.innerText();
-  await page.getByRole("button", { name: "Another card", exact: true }).click();
-  await expect(preview).not.toHaveText(first);
   await page
-    .getByRole("button", { name: "A hard choice", exact: true })
+    .getByRole("button", { name: "Try another example", exact: true })
     .click();
-  await expect(page.locator(".question-preview")).toHaveClass(
-    /question-rather/,
-  );
-  await expect(preview.locator(".preview-or")).toHaveText("or");
-  await page.getByRole("button", { name: "A confession", exact: true }).click();
-  await expect(preview).toContainText("Never have I ever");
-  await page.getByRole("button", { name: "Deal us in", exact: true }).click();
+  await expect(preview).not.toHaveText(first);
+  await expect(
+    page.getByText("This is a solo example.", { exact: false }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: "Invite someone for the real thing →",
+      exact: true,
+    })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Welcome back." }),
   ).toBeVisible();

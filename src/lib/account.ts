@@ -65,9 +65,7 @@ export async function onlineRequest(
       method: body === undefined ? "GET" : "POST",
       headers: {
         Authorization: `Bearer ${token}`,
-        "X-Afterhours-Edition": "2",
-        // Tells the server this tab can render Both Sides. Older tabs omit it
-        // and are asked to reload before entering rooms that include the game.
+        "X-Afterhours-Edition": "3",
         "X-Afterhours-Games": "bothsides",
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
@@ -80,7 +78,10 @@ export async function onlineRequest(
     }
     if (!response.ok) {
       const data = await response.json().catch(() => null);
-      throw new Error(data?.error ?? "The room is taking a moment. Try again.");
+      throw Object.assign(
+        new Error(data?.error ?? "The room is taking a moment. Try again."),
+        { status: response.status },
+      );
     }
     return raw ? response.arrayBuffer() : response.json();
   }

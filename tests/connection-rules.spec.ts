@@ -3,14 +3,14 @@ import { connectionCards } from "../server/connection-cards.mjs";
 import { projectChoices, validateOnlineAnswer } from "../server/online-api.mjs";
 
 test("new question cards have stable unique identities and enough safe choices for a full night", () => {
-  expect(connectionCards).toHaveLength(96);
-  expect(new Set(connectionCards.map((c) => c.id)).size).toBe(96);
-  expect(new Set(connectionCards.map((c) => c.text)).size).toBe(96);
+  expect(connectionCards).toHaveLength(300);
+  expect(new Set(connectionCards.map((c) => c.id)).size).toBe(300);
+  expect(new Set(connectionCards.map((c) => c.text)).size).toBe(300);
   for (const kind of ["knowme", "together"])
     expect(
       connectionCards.filter((c) => c.kind === kind && c.heat === "chill")
         .length,
-    ).toBeGreaterThanOrEqual(24);
+    ).toBeGreaterThanOrEqual(60);
   for (const c of connectionCards) {
     expect(c.text.length).toBeLessThan(240);
     expect(c.options).toHaveLength(4);

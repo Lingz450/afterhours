@@ -3,14 +3,14 @@ import type { Session } from "./game";
 
 export interface PublicTable {
   players: string[];
-  game: GameId;
+  game: GameId | "lastcall";
   heat: Heat;
   round: number;
   rounds: number;
   finished: boolean;
   prompt: {
     id?: string;
-    kind: Kind | GameId;
+    kind: Kind | GameId | "lastcall";
     text: string;
     options?: string[];
   } | null;

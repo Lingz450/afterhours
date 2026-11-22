@@ -143,7 +143,7 @@ export function ProfileSettings({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="A face for the group chat."
+      title="A face for your table."
       description="A name, a little personality, and you’re right at home."
     >
       <form className="profile-form" onSubmit={save}>

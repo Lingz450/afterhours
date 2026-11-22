@@ -87,7 +87,7 @@ export function SiteHeader({
             onPointerEnter={() => setHighlight(3)}
             onFocus={() => setHighlight(3)}
           >
-            Play online{indicator(3)}
+            Find a player{indicator(3)}
           </button>
           <a
             href="#decks-heading"
@@ -123,7 +123,7 @@ export function SiteHeader({
             spring={{ stiffness: 90, damping: 20 }}
           >
             <button className="header-play" onClick={onStart}>
-              Let’s play <ArrowUpRight size={17} />
+              Invite someone <ArrowUpRight size={17} />
             </button>
           </Magnet>
           <ThemeToggle />
@@ -154,7 +154,7 @@ export function SiteHeader({
                   className="header-menu-item menu-play"
                   onSelect={onStart}
                 >
-                  Start a game <ArrowUpRight size={18} />
+                  Invite someone <ArrowUpRight size={18} />
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
                   className="header-menu-item menu-mobile"
@@ -168,7 +168,7 @@ export function SiteHeader({
                   className="header-menu-item menu-mobile"
                   onSelect={onOnline}
                 >
-                  Play online
+                  Find a player
                   <Globe size={17} />
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
