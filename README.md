@@ -33,6 +33,17 @@ The shared-phone nickname setup and resume entry are retired. Legacy `/api/room`
 
 Rooms take two to eight verified accounts (`src/data/room-limits.json`). Two is the minimum to start, and anyone with the room's invitation link can join, in the lounge or while a game is running, up to the cap of eight (the room says when it is full). See **Rooms of two to eight** below. The host can start once at least two accounts have joined, even if a mobile browser briefly pauses its presence heartbeat; the Away indicator remains truthful and answers still require the correct accounts. Choose Chill, Bold, or After dark; deeper questions; and 8, 16, or 24 rounds. The catalogue contains 1,900 adult cards and 1,415 reflection/intimacy cards (overlapping groups). After dark prioritizes the 200 direct adult cards adapted from the user's supplied lists. These cover explicit sexual topics; they stay out of Chill and Bold. The priority pack works with either Go deeper setting. Existing IDs and history are preserved, and normalized text is unique.
 
+## Four party games
+
+Hot Takes, Mind Meld, Who Said It? and Rank It bring the collection to twelve games. They are written to suit friends, family and workmates as well as couples: every game has Chill cards that are safe at a family dinner or with colleagues, Bold cards for friends, and After dark cards for adults (34, 22 and 20 cards per game, 304 in all, in `server/cards/`).
+
+- **Hot Takes** (2 to 8): a statement; everyone picks Strongly agree, Lean agree, Lean disagree or Strongly disagree. The reveal shows who is on each step and whether the room split.
+- **Mind Meld** (2 to 8): one typed word, up to 24 characters. Words match whatever the capitals, plurals or "the"/"a"; the reveal marks the melds. The night recap counts them.
+- **Who Said It?** (3 to 8): everyone writes a line, up to 140 characters. The lines come back shuffled with no writers (ordered by a hash of the room, round and writer, so seat order gives nothing away), and everyone matches each other line to its writer. The reveal shows the writers, who spotted whom and each player's score. Guesses use the same second step as We Belong Together's reflections and are stored in `online_answers.reflection`.
+- **Rank It** (2 to 8): four items ranked in secret. The reveal shows the room's order (a Borda count), the player closest to it and the pair who ranked most alike.
+
+Older open tabs send `X-Afterhours-Games: bothsides` and are asked to reload before entering a room that uses these games; new clients send `bothsides,party`. Migration 017 lets the database store the new mode names (`takes`, `meld`, `whosaid`, `rank`). Until it is applied the games are left out of mixes and refused with a plain message. Rules are in `server/party-games.mjs` and tested in `tests/party-rules.spec.ts`; the screens in `tests/party-ui.spec.ts`.
+
 ## Rooms of two to eight
 
 Two players is the minimum and eight the cap. The limits live in one place, `src/data/room-limits.json`, used by the server (`server/room-rules.mjs`) and the app. Everything below is checked without a database in `tests/group-rules.spec.ts`, and the screens with mocked rooms in `tests/group-ui.spec.ts`.

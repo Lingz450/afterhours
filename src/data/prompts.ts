@@ -1,7 +1,17 @@
 export type ClassicGameId = "truth" | "never" | "likely" | "rather";
-export type ConnectionGameId = "lies" | "knowme" | "together" | "bothsides";
+export type ConnectionGameId =
+  | "lies"
+  | "knowme"
+  | "together"
+  | "bothsides"
+  | "takes"
+  | "meld"
+  | "whosaid"
+  | "rank";
 export type GameId = ClassicGameId | ConnectionGameId;
 export type Mode = GameId | "mix";
+/** The party games, which share one round screen. */
+export const partyGameIds: GameId[] = ["takes", "meld", "whosaid", "rank"];
 export type Heat = "chill" | "bold" | "afterdark";
 export type Kind = "truth" | "dare" | "never" | "likely" | "rather";
 import limits from "./room-limits.json" with { type: "json" };
@@ -31,6 +41,8 @@ const groupPlayers = {
   max: limits.max,
 };
 const twoPlayers = { players: "2", min: 2, max: 2 };
+// Who Said It? needs two other lines to guess between, so it starts at three.
+const threeUp = { players: `3–${limits.max}`, min: 3, max: limits.max };
 
 export const games = [
   {
@@ -122,6 +134,54 @@ export const games = [
     ...twoPlayers,
     tag: "THE VIEW FROM HERE",
     group: "two",
+  },
+  {
+    id: "takes" as const,
+    name: "Hot Takes",
+    short: "Hot\ntakes.",
+    tagline: "Agree? Disagree? Say it.",
+    description:
+      "A bold opinion. Everyone picks how far they agree, then the room sees the split.",
+    color: "#ff7a5c",
+    ...groupPlayers,
+    tag: "TAKE A SIDE",
+    group: "all",
+  },
+  {
+    id: "meld" as const,
+    name: "Mind Meld",
+    short: "Mind\nmeld.",
+    tagline: "One word. Same wavelength?",
+    description:
+      "Everyone secretly types one word. Matching words score. Near misses are half the fun.",
+    color: "#9aa8ff",
+    ...groupPlayers,
+    tag: "THINK ALIKE",
+    group: "all",
+  },
+  {
+    id: "whosaid" as const,
+    name: "Who Said It?",
+    short: "Who\nsaid it?",
+    tagline: "Guess the writer.",
+    description:
+      "Everyone writes a line. The lines are shuffled, and you guess who wrote which.",
+    color: "#dc9be4",
+    ...threeUp,
+    tag: "KNOW YOUR PEOPLE",
+    group: "all",
+  },
+  {
+    id: "rank" as const,
+    name: "Rank It",
+    short: "Rank\nit.",
+    tagline: "Put them in order.",
+    description:
+      "Four things to rank in secret. See the room's order and who ranked most like you.",
+    color: "#8fd9bd",
+    ...groupPlayers,
+    tag: "SETTLE IT",
+    group: "all",
   },
 ];
 

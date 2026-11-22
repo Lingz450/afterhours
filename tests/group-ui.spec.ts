@@ -290,7 +290,7 @@ test("room setup says how many can play each game, and Both Sides is for two", a
   await expect(page.getByRole("button", { name: "Two Truths and a Lie 2–8 players" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Both Sides 2 players", exact: true })).toBeVisible();
   await expect(page.getByText(/up to 8 can join with the invite link/)).toBeVisible();
-  await expect(page.getByText("Both Sides sits out when three or more play.")).toBeVisible();
+  await expect(page.getByText(/Both Sides sits out when three or more play/)).toBeVisible();
   await page.getByRole("button", { name: "Both Sides 2 players", exact: true }).click();
   await expect(page.getByText("Both Sides is a two-player game, so this room stays at two.")).toBeVisible();
 });
@@ -319,7 +319,7 @@ test("an invitation shows the mood and who is already at the table before sign-i
 test("the landing page says two to eight can play", async ({ page }) => {
   await signedOut(page);
   await page.goto("/");
-  await expect(page.getByText("Eight card games for adults, two to eight at a table.")).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText("Twelve card games for adults, two to eight at a table.")).toBeVisible({ timeout: 30000 });
   await expect(page.getByText("2–8 players · Verified accounts")).toBeVisible();
 });
 

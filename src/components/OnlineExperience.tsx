@@ -11,7 +11,7 @@ import {
   Users,
   Hand,
 } from "lucide-react";
-import { games } from "../data/prompts";
+import { games, partyGameIds } from "../data/prompts";
 import { onlineRequest } from "../lib/account";
 import {
   useOnlineRoom,
@@ -24,6 +24,7 @@ import { ProfileAvatar, ProfileSettings } from "./ProfileSettings";
 import { ChatDock } from "./ChatDock";
 import { ConnectionRound } from "./ConnectionRound";
 import { BothSidesRound } from "./BothSidesRound";
+import { PartyRound } from "./PartyRound";
 import { ShareCard } from "./ShareCard";
 import { ThemeToggle } from "./ThemeToggle";
 import { NextGame } from "./NextGame";
@@ -43,6 +44,7 @@ import { ReportPicker, SafetyReport } from "./SafetyReport";
 import "../online.css";
 import "../auth-design.css";
 import "../room-studio.css";
+import "../room-spacing.css";
 
 export default function OnlineExperience({ onHome }: { onHome: () => void }) {
   return (
@@ -406,7 +408,10 @@ function OnlineTable({
           // Once every seat is taken there is nobody left to invite.
           canInvite={
             Boolean(invite) &&
-            state.members.length < (state.mode === "bothsides" ? 2 : (state.capacity ?? 8))
+            state.members.length <
+              (games.find((g) => g.id === state.mode)?.max ??
+                state.capacity ??
+                8)
           }
         />
       ) : state.phase === "finished" &&
@@ -487,6 +492,15 @@ function OnlineTable({
                 action={action}
                 pending={Boolean(pending)}
                 connected={connection.status === "connected"}
+              />
+            ) : (partyGameIds as string[]).includes(state.game) ? (
+              <PartyRound
+                key={`${state.id}-${state.round}`}
+                state={state}
+                action={action}
+                pending={Boolean(pending)}
+                connected={connection.status === "connected"}
+                onChat={(mode) => setChatIntent({ mode, key: Date.now() })}
               />
             ) : ["lies", "knowme", "together"].includes(state.game) ? (
               <ConnectionRound

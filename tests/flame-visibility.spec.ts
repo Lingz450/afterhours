@@ -16,6 +16,10 @@ const prompts: Record<string, { text: string; options?: string[] }> = {
   knowme: { text: "What would I pick for an unexpected free afternoon?", options: four },
   together: { text: "We get one free evening. Where are we going?", options: four },
   bothsides: { text: "In your case, affection usually shows up…", options: four },
+  takes: { text: "Cereal is a perfectly good dinner.", options: ["Strongly agree", "Lean agree", "Lean disagree", "Strongly disagree"] },
+  meld: { text: "A word for a perfect Sunday.", options: [] },
+  whosaid: { text: "My most useless talent is…", options: [] },
+  rank: { text: "Rank these weekend plans from best to worst.", options: four },
 };
 
 async function room(page: Page, game: string) {

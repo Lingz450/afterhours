@@ -7,16 +7,29 @@ export function ThemedSelect({
   value,
   options,
   onChange,
+  disabled = false,
+  placeholder,
 }: {
   label: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
+  disabled?: boolean;
+  /** Shown while nothing is chosen (only when no option has an empty value). */
+  placeholder?: string;
 }) {
+  // The menu cannot hold an empty value, so "nothing chosen" travels as a
+  // placeholder and comes back out as an empty string.
+  const NONE = "__none__";
+  const hasNone = options.some((option) => option.value === "");
   return (
-    <Select.Root value={value} onValueChange={onChange}>
+    <Select.Root
+      value={hasNone && value === "" ? NONE : value}
+      onValueChange={(next) => onChange(next === NONE ? "" : next)}
+      disabled={disabled}
+    >
       <Select.Trigger className="themed-select-trigger" aria-label={label}>
-        <Select.Value />
+        <Select.Value placeholder={placeholder} />
         <Select.Icon>
           <ChevronDown size={16} />
         </Select.Icon>
@@ -35,7 +48,7 @@ export function ThemedSelect({
             {options.map((option) => (
               <Select.Item
                 className="themed-select-option"
-                value={option.value}
+                value={option.value === "" ? NONE : option.value}
                 key={option.value}
               >
                 <Select.ItemText>{option.label}</Select.ItemText>

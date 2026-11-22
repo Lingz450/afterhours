@@ -173,7 +173,7 @@ export function validatePreferences(input) {
     !["everyone", "played"].includes(input.photoVisibility) ||
     typeof input.emailAlerts !== "boolean" ||
     !Array.isArray(input.games) ||
-    input.games.length > 8 ||
+    input.games.length > 12 ||
     !input.games.every((g) =>
       [
         "truth",
@@ -184,6 +184,10 @@ export function validatePreferences(input) {
         "knowme",
         "together",
         "bothsides",
+        "takes",
+        "meld",
+        "whosaid",
+        "rank",
       ].includes(g),
     ) ||
     !Array.isArray(input.languages) ||

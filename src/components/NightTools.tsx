@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { OnlineState } from "../lib/use-online-room";
 import { readLocal, writeLocal } from "../lib/storage";
 import type { Heat } from "../data/prompts";
+import { ThemedSelect } from "./ThemedSelect";
 export type ChatIntent = { mode: "text" | "voice"; key: number };
 export function NightTools({
   state,
@@ -147,17 +148,19 @@ export function NightTools({
       </div>
       {mood && (
         <div className="mood-controls">
-          <label>
-            Mood
-            <select
+          <div className="themed-field">
+            <span>Mood</span>
+            <ThemedSelect
+              label="Mood"
               value={heat}
-              onChange={(e) => setHeat(e.target.value as Heat)}
-            >
-              <option value="chill">Chill</option>
-              <option value="bold">Bold</option>
-              <option value="afterdark">After dark</option>
-            </select>
-          </label>
+              onChange={(next) => setHeat(next as Heat)}
+              options={[
+                { value: "chill", label: "Chill" },
+                { value: "bold", label: "Bold" },
+                { value: "afterdark", label: "After dark" },
+              ]}
+            />
+          </div>
           <label>
             <input
               type="checkbox"

@@ -4,6 +4,7 @@ import { onlineRequest } from "../lib/account";
 import { ProfileAvatar } from "./ProfileSettings";
 import { games, type Mode } from "../data/prompts";
 import { NextGame } from "./NextGame";
+import { ThemedSelect } from "./ThemedSelect";
 export function NightEnd({
   state,
   action,
@@ -111,6 +112,12 @@ export function NightEnd({
               Together rounds
             </li>
           )}
+          {(x.recap.melds ?? 0) > 0 && (
+            <li>
+              {x.recap.meldMatches ?? 0} matches in {x.recap.melds} Mind Meld
+              rounds
+            </li>
+          )}
           {x.recap.guesses > 0 && (
             <li>
               {x.recap.correct} correct guesses in {x.recap.guesses} guessing
@@ -164,24 +171,22 @@ export function NightEnd({
             stays private. Choose the same deck to meet at the next table; the
             mood stays the same.
           </p>
-          <label>
-            Next deck
-            <select
+          <div className="themed-field">
+            <span>Next deck</span>
+            <ThemedSelect
+              label="Next deck"
               value={nextMode}
               disabled={pending}
-              onChange={(e) => {
-                setNextMode(e.target.value as Mode);
+              onChange={(mode) => {
+                setNextMode(mode as Mode);
                 if (x?.rematchYours) void action("rematch", { yes: false });
               }}
-            >
-              <option value="mix">A little of everything</option>
-              {games.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={[
+                { value: "mix", label: "A little of everything" },
+                ...games.map((g) => ({ value: g.id, label: g.name })),
+              ]}
+            />
+          </div>
           <button
             className="online-primary"
             disabled={pending || x?.rematchYours}

@@ -12,7 +12,9 @@ import {
 } from "./voice-transfer";
 
 export interface OnlineAnswer {
-  type: "choice" | "pass" | "done" | "voice";
+  type: "choice" | "pass" | "done" | "voice" | "guess";
+  /** Who Said It?: which writer a player picked for each line. */
+  map?: Record<string, string>;
   audio?: string;
   mime?: string;
   duration?: number;
@@ -40,6 +42,7 @@ export interface OnlineState {
     | "choose"
     | "compose"
     | "reflect"
+    | "guess"
     | "answer"
     | "reveal"
     | "finished"
@@ -76,11 +79,31 @@ export interface OnlineState {
     /** We belong together: players grouped by the answer they chose, biggest group first. */
     groups?: { value: string | number; ids: string[] }[];
     everyone?: boolean;
+    /** Hot Takes: who chose each of the four steps, and how the room split. */
+    steps?: { value: number; ids: string[] }[];
+    agree?: number;
+    disagree?: number;
+    split?: boolean;
+    unanimous?: boolean;
+    /** Mind Meld: words more than one player typed. */
+    melds?: { word: string; ids: string[] }[];
+    /** Rank It: the room's order, points per item, and who ranked alike. */
+    consensus?: number[];
+    totals?: number[];
+    closest?: { id: string; match: number }[];
+    twins?: { a: string; b: string; match: number } | null;
+    /** Who Said It?: the writers, each player's score, and how often each line was spotted. */
+    reveal?: { index: number; authorId: string; text: string }[];
+    scores?: { id: string; right: number; of: number }[];
+    caught?: { id: string; caught: number; of: number }[];
     /** Both Sides: for each player, their own pick and their partner's pick about them. */
     views?: { id: string; self: number; seen: number; same: boolean }[];
     matches?: number;
   } | null;
   choicesComplete?: boolean;
+  /** Who Said It?: the shuffled lines, with no writers, and which one is yours. */
+  lines?: { index: number; text: string }[];
+  yourLine?: number | null;
   yourReflection?: OnlineAnswer | null;
   reflectionResponded?: string[];
   reflections?: { id: string; answer: OnlineAnswer }[];

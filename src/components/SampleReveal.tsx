@@ -30,7 +30,7 @@ export function SampleReveal({ onStart }: { onStart: () => void }) {
         </button>
       </div>
       <div className="question-preview question-rather sample-card">
-        <FlameFrame game="rather" />
+        <FlameFrame game="rather" palette={["#5b8f3c", "#c6e58c"]} />
         <span className="eyebrow">Would You Rather · Chill</span>
         <h3>Would you rather…</h3>
         {!revealed ? (

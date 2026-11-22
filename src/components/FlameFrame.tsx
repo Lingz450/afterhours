@@ -4,7 +4,14 @@ import { flamePalettes, flameWisps } from "../data/flame-art";
 import "../flames.css";
 
 /** Decorative SVG light, with a different line language for each deck. */
-export function FlameFrame({ game = "truth" }: { game?: GameId }) {
+export function FlameFrame({
+  game = "truth",
+  palette,
+}: {
+  game?: GameId;
+  /** Overrides the deck's colours, for a card whose own colour fights them. */
+  palette?: readonly [string, string];
+}) {
   const id = useId();
   const frame = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(false);
@@ -18,7 +25,7 @@ export function FlameFrame({ game = "truth" }: { game?: GameId }) {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  const [primary, secondary] = flamePalettes[game];
+  const [primary, secondary] = palette ?? flamePalettes[game];
   return (
     <span
       ref={frame}

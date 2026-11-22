@@ -438,11 +438,14 @@ export function FindPlayers({
                     label="Game"
                     value={config.mode}
                     options={[
-                      { value: "mix", label: "Mix all eight" },
-                      ...games.map((game) => ({
-                        value: game.id,
-                        label: game.name,
-                      })),
+                      { value: "mix", label: "Mix all twelve" },
+                      // A nudge makes a table of two, so Who Said It? (three or more) is left out.
+                      ...games
+                        .filter((game) => game.min <= 2)
+                        .map((game) => ({
+                          value: game.id,
+                          label: game.name,
+                        })),
                     ]}
                     onChange={(mode) =>
                       setConfig((old) => ({
@@ -512,22 +515,22 @@ export function FindPlayers({
                 </p>
               )}
             </details>
-            <label className="nudge-opener">
-              Optional opener
-              <select
+            <div className="nudge-opener themed-field">
+              <span>Optional opener</span>
+              <ThemedSelect
+                label="Optional opener"
                 value={opener}
-                onChange={(e) => setOpener(e.target.value)}
-              >
-                <option value="">No opener</option>
-                {[
-                  "Fancy a quick game?",
-                  "Up for Two Truths?",
-                  "Your bio made me laugh.",
-                ].map((line) => (
-                  <option key={line}>{line}</option>
-                ))}
-              </select>
-            </label>
+                onChange={setOpener}
+                options={[
+                  { value: "", label: "No opener" },
+                  ...[
+                    "Fancy a quick game?",
+                    "Up for Two Truths?",
+                    "Your bio made me laugh.",
+                  ].map((line) => ({ value: line, label: line })),
+                ]}
+              />
+            </div>
             {!players.some((p) => p.availableUntil) && (
               <p className="discovery-help">
                 No lights on right now. Turn yours on, or invite your own

@@ -165,15 +165,15 @@ async function app(
   await page.goto(screen === "setup" ? "/?online" : `/?online=${roomId}`);
   return actions;
 }
-test("the landing offers two destinations, meaningful filters, nine tiles and an honestly labelled sample reveal", async ({
+test("the landing offers two destinations, meaningful filters, thirteen tiles and an honestly labelled sample reveal", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".collection-item")).toHaveCount(9);
+  await expect(page.locator(".collection-item")).toHaveCount(13);
   await page
     .getByRole("button", { name: "Guess each other", exact: true })
     .click();
-  await expect(page.locator(".collection-item")).toHaveCount(2);
+  await expect(page.locator(".collection-item")).toHaveCount(3);
   await page.getByRole("button", { name: "Take turns", exact: true }).click();
   await expect(page.locator(".collection-item")).toHaveCount(1);
   await page.getByRole("button", { name: "All games", exact: true }).click();

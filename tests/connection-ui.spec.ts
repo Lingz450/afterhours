@@ -279,16 +279,20 @@ test("guessing hides the peer answer and together separates choices from written
     fullPage: true,
   });
 });
-test("all eight games appear in the landing collection and preserve account-only entry", async ({
+test("all twelve games appear in the landing collection and preserve account-only entry", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".collection-item")).toHaveCount(9);
+  await expect(page.locator(".collection-item")).toHaveCount(13);
   for (const name of [
     "Two Truths and a Lie",
     "How Well Do You Know Me?",
     "We Belong Together",
     "Both Sides",
+    "Hot Takes",
+    "Mind Meld",
+    "Who Said It?",
+    "Rank It",
   ])
     await expect(
       page.getByRole("button", { name: `Play ${name}`, exact: true }),

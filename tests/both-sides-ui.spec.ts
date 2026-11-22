@@ -158,7 +158,7 @@ for (const width of [320, 390, 768, 1440])
     ).toBeVisible();
     expect(mock.actions[0]).toMatchObject({
       action: "answer",
-      games: "bothsides",
+      games: "bothsides,party",
       input: { round: 1, answer: { type: "choice", value: "0:2" } },
     });
     // The partner's pick is not on screen before the reveal.

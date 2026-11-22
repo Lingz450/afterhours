@@ -131,7 +131,7 @@ test.afterAll(async () => {
   await Promise.all(contexts.map((c) => c.dispose()));
   await pool?.end();
 });
-test("existing clients keep four-game mixes while new rooms can rotate all eight", async () => {
+test("existing clients keep four-game mixes while new rooms can rotate every game", async () => {
   const legacy = await create("mix");
   const current = await create("mix", 2);
   const oldClientPoll = (roomId: string) =>

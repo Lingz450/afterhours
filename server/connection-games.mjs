@@ -4,10 +4,27 @@ import { bothSidesCards } from "./both-sides-cards.mjs";
 import { onlineError as fail } from "./account-auth.mjs";
 import { pairHistory, freshChoice, rememberPair } from "./pair-draw.mjs";
 import { actorOf, roundPlayers } from "./room-rules.mjs";
+import { moreCards } from "./more-games-cards.mjs";
+import {
+  guessLines,
+  meldOutcome,
+  rankOutcome,
+  takesOutcome,
+  whoSaidOutcome,
+} from "./party-games.mjs";
 import drop from "../src/data/fresh-drop.json" with { type: "json" };
 
-const connectionCards = [...baseCards, ...bothSidesCards];
-export const connectionGames = ["lies", "knowme", "together", "bothsides"];
+const connectionCards = [...baseCards, ...bothSidesCards, ...moreCards];
+export const connectionGames = [
+  "lies",
+  "knowme",
+  "together",
+  "bothsides",
+  "takes",
+  "meld",
+  "whosaid",
+  "rank",
+];
 
 // Both Sides: each player answers twice on one card, as "self:other". The
 // first digit is how they see themselves, the second is how they see their
@@ -22,8 +39,21 @@ const bothSidesPair = (answer) => {
 export const hasBothSides = (room) =>
   room.mode === "bothsides" ||
   (room.mode === "mix" && room.game_roster?.includes("bothsides"));
+// New clients list the newer games they know, e.g. "bothsides,party".
+const knownGames = (headers) =>
+  String(headers["x-afterhours-games"] ?? "")
+    .split(",")
+    .map((g) => g.trim());
 export const clientKnowsBothSides = (headers) =>
-  headers["x-afterhours-games"] === "bothsides";
+  knownGames(headers).includes("bothsides");
+// Hot Takes, Mind Meld, Who Said It? and Rank It. Older open tabs know nothing
+// about them and are asked to reload before entering a room that uses them.
+export const hasPartyGames = (room) =>
+  ["takes", "meld", "whosaid", "rank"].includes(room.mode) ||
+  (room.mode === "mix" &&
+    room.game_roster?.some((g) => ["takes", "meld", "whosaid", "rank"].includes(g)));
+export const clientKnowsPartyGames = (headers) =>
+  knownGames(headers).includes("party");
 export const allGames = [
   "truth",
   "never",
@@ -57,7 +87,11 @@ export function connectionProjection(room, everyone, allAnswers, you) {
   const passed =
     Boolean(room.current_card?.skipped) ||
     (choicesComplete &&
-      (game === "lies"
+      (["takes", "meld", "rank"].includes(game)
+        ? real.length < 2
+        : game === "whosaid"
+          ? real.length < 3
+          : game === "lies"
         ? realGuesses.length === 0
         : game === "knowme"
           ? answers.some((a) => a.profile_id === actor && a.answer.type === "pass") ||
@@ -67,8 +101,10 @@ export function connectionProjection(room, everyone, allAnswers, you) {
             : answers.some((a) => a.answer.type === "pass")));
   // Only people who made a real choice reflect on a shared answer.
   const reflected = real.every((a) => a.reflection);
+  // Who Said It? has a second step like We Belong Together: everyone guesses.
   const complete =
-    choicesComplete && (game !== "together" || passed || reflected);
+    choicesComplete &&
+    (!["together", "whosaid"].includes(game) || passed || reflected);
   const mine = answers.find((a) => a.profile_id === you);
   let outcome = null;
   if (choicesComplete) {
@@ -118,6 +154,15 @@ export function connectionProjection(room, everyone, allAnswers, you) {
         everyone: groups.length === 1 && real.length === members.length,
       };
     }
+    if (!passed && game === "takes")
+      outcome = { ...outcome, ...takesOutcome(real) };
+    if (!passed && game === "meld")
+      outcome = { ...outcome, ...meldOutcome(real, members.length) };
+    if (!passed && game === "rank")
+      outcome = { ...outcome, ...rankOutcome(real) };
+    // Who wrote what stays secret until everyone has guessed.
+    if (!passed && game === "whosaid" && complete)
+      outcome = { ...outcome, ...whoSaidOutcome(room, answers) };
     if (!passed && game === "bothsides" && members.length === 2) {
       const pick = (id) =>
         bothSidesPair(answers.find((a) => a.profile_id === id)?.answer);
@@ -140,9 +185,14 @@ export function connectionProjection(room, everyone, allAnswers, you) {
     choicesComplete,
     responded: answers.map((a) => a.profile_id),
     yourAnswer: mine?.answer ?? null,
-    choices: choicesComplete
-      ? answers.map((a) => ({ id: a.profile_id, answer: a.answer }))
-      : [],
+    // Who Said It? shows the lines without their writers until the reveal.
+    choices:
+      choicesComplete && (game !== "whosaid" || complete)
+        ? answers.map((a) => ({ id: a.profile_id, answer: a.answer }))
+        : [],
+    ...(game === "whosaid" && choicesComplete && !passed
+      ? guessLines(room, answers, you)
+      : {}),
     outcome,
     yourReflection: mine?.reflection ?? null,
     reflectionResponded: answers
@@ -154,8 +204,16 @@ export function connectionProjection(room, everyone, allAnswers, you) {
             .filter((a) => a.reflection)
             .map((a) => ({ id: a.profile_id, answer: a.reflection }))
         : [],
+    // The guess a player made stays theirs until the reveal.
   };
 }
+// The "Go deeper" line for the party games.
+const deeper = {
+  takes: " Go deeper: when did you last change your mind about something like this?",
+  meld: " Go deeper: what made you think of that word?",
+  whosaid: " Go deeper: which line says the most about the person who wrote it?",
+  rank: " Go deeper: which one would you move up, and what would that say about you?",
+};
 export async function drawConnection(c, room, members) {
   room.round_secret = null;
   if (room.current_game === "lies") {
@@ -236,7 +294,8 @@ export async function drawConnection(c, room, members) {
       (room.deep
         ? card.kind === "bothsides"
           ? " Go deeper: what would you like your partner to understand about how you see yourself?"
-          : " What experience shaped that answer, and what would you like the other person to understand?"
+          : deeper[card.kind] ??
+            " What experience shaped that answer, and what would you like the other person to understand?"
         : ""),
   };
   room.used_cards.push(card.id);

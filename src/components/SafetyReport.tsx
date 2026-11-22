@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Modal } from "./Modal";
+import { ThemedSelect } from "./ThemedSelect";
 import { onlineRequest } from "../lib/account";
 export function SafetyReport({
   player,
@@ -59,16 +60,21 @@ export function SafetyReport({
               .finally(() => setPending(false));
           }}
         >
-          <label>
-            What happened?
-            <select value={reason} onChange={(e) => setReason(e.target.value)}>
-              <option value="harassment">Harassment or pressure</option>
-              <option value="photo">Explicit or inappropriate photo</option>
-              <option value="underage">May be under 18</option>
-              <option value="spam">Spam</option>
-              <option value="other">Something else</option>
-            </select>
-          </label>
+          <div className="themed-field">
+            <span>What happened?</span>
+            <ThemedSelect
+              label="What happened?"
+              value={reason}
+              onChange={setReason}
+              options={[
+                { value: "harassment", label: "Harassment or pressure" },
+                { value: "photo", label: "Explicit or inappropriate photo" },
+                { value: "underage", label: "May be under 18" },
+                { value: "spam", label: "Spam" },
+                { value: "other", label: "Something else" },
+              ]}
+            />
+          </div>
           <label>
             Anything the reviewer should know? Optional
             <textarea

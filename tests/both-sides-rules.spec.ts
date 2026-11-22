@@ -198,7 +198,7 @@ test("a pass ends the round without revealing anyone's picks", () => {
 test("both sides joins the roster, the room rules and the stale-tab guard", () => {
   expect(connectionGames).toContain("bothsides");
   expect(allGames).toContain("bothsides");
-  expect(allGames).toHaveLength(8);
+  expect(allGames).toHaveLength(12);
   expect(
     validateRoomConfig({
       mode: "bothsides",
