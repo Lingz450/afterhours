@@ -24,6 +24,7 @@ import { ChatDock } from "./ChatDock";
 import { ConnectionRound } from "./ConnectionRound";
 import { BothSidesRound } from "./BothSidesRound";
 import { ShareCard } from "./ShareCard";
+import { NextGame } from "./NextGame";
 import { shareSpecFromRoom } from "../lib/share-card";
 import { RoomSetup } from "./RoomSetup";
 import { RoomWaiting } from "./RoomWaiting";
@@ -318,7 +319,8 @@ function OnlineTable({
           onStart={() => void action("start")}
           pending={Boolean(pending)}
           minimum={minimum}
-          canInvite={Boolean(invite)}
+          // Once both players are seated there is nobody left to invite.
+          canInvite={Boolean(invite) && state.members.length < 2}
         />
       ) : state.phase === "finished" ? (
         <section className="online-finished">
@@ -336,9 +338,26 @@ function OnlineTable({
           <p>
             {state.round} rounds · {state.members.length} registered players
           </p>
-          <button className="online-primary" onClick={onLeave}>
-            Start a new night
-            <ArrowRight size={17} />
+          {state.you === state.hostId ? (
+            <NextGame
+              state={state}
+              action={action}
+              pending={Boolean(pending)}
+            />
+          ) : (
+            <p className="online-finished-wait" role="status">
+              Waiting for{" "}
+              {state.members.find((m) => m.id === state.hostId)?.name ??
+                "your host"}{" "}
+              to pick what’s next. You’re still in the room, and the chat is
+              right here.
+            </p>
+          )}
+          <button
+            className="account-text-button online-finished-leave"
+            onClick={onLeave}
+          >
+            Leave the room
           </button>
         </section>
       ) : (

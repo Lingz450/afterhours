@@ -2,6 +2,10 @@ import { allGames } from "./connection-games.mjs";
 import { randomBytes, createHash } from "node:crypto";
 import { onlineError as fail } from "./account-auth.mjs";
 
+// Which games a "mix" rotates through. Older clients keep the four classics.
+export const gameRoster = (edition) =>
+  edition === 2 ? allGames : ["truth", "never", "likely", "rather"];
+
 export function validateRoomConfig(config) {
   if (
     !config ||
@@ -49,9 +53,7 @@ export async function createAccountRoom(c, hostId, input, guestId) {
         config.heat,
         config.deep,
         config.rounds,
-        config.edition === 2
-          ? allGames
-          : ["truth", "never", "likely", "rather"],
+        gameRoster(config.edition),
       ],
     )
   ).rows[0];
