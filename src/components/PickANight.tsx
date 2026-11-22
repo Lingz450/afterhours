@@ -6,10 +6,12 @@ export function PickANight({
   player,
   plan,
   onDone,
+  emailAvailable = false,
 }: {
   player: { id: string; name: string };
   plan: NightPlan;
   onDone: () => void;
+  emailAvailable?: boolean;
 }) {
   const [date, setDate] = useState(""),
     [title, setTitle] = useState(`Game night with ${player.name}`),
@@ -76,11 +78,13 @@ export function PickANight({
         <input
           type="checkbox"
           checked={reminder}
+          disabled={!emailAvailable}
           onChange={(e) => setReminder(e.target.checked)}
         />
         <span>
-          Email me a generic reminder an hour before. Off by default; manage
-          alerts in preferences.
+          {emailAvailable
+            ? "Email me a generic reminder an hour before. Off by default."
+            : "Email reminders are off. Calendar downloads work independently; email alerts must be available and enabled in Play preferences first."}
         </span>
       </label>
       {error && <p role="alert">{error}</p>}

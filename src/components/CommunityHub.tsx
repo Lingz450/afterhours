@@ -185,6 +185,9 @@ export function CommunityHub({
                 <PickANight
                   player={schedule.player}
                   plan={schedule.plan}
+                  emailAvailable={
+                    data.mailConfigured && data.preferences.emailAlerts
+                  }
                   onDone={() => {
                     setSchedule(null);
                     void refresh();
@@ -414,7 +417,11 @@ export function CommunityHub({
                       <input
                         type="checkbox"
                         checked={n.reminder}
-                        disabled={pending || !data.mailConfigured}
+                        disabled={
+                          pending ||
+                          !data.mailConfigured ||
+                          !data.preferences.emailAlerts
+                        }
                         onChange={(e) =>
                           void act({
                             action: "schedule-reminder",
