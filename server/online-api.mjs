@@ -11,6 +11,7 @@ import {
   reflectionAnswer,
 } from "./connection-games.mjs";
 import { createAccountRoom } from "./create-account-room.mjs";
+import { nextGameRoom } from "./next-game.mjs";
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
 import {
   normalizeAudioMime,
@@ -545,6 +546,44 @@ export function attachOnlineApi(
             "INSERT INTO afterhours.online_answers(room_id,round_number,profile_id,answer) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
             [room.id, room.round_number, me.id, answer],
           );
+      } else if (b.action === "continue") {
+        // Carry on in this room with a new game instead of sharing a new link.
+        if (!host)
+          throw fail("Only the host can set up the next game.", 403);
+        if (room.status !== "finished")
+          throw fail("Finish this game before starting another.", 409);
+        if (members.length !== 2)
+          throw fail("Both players need to be at the table.", 409);
+        const next = nextGameRoom(input);
+        if (hasBothSides(next) && !clientKnowsBothSides(req.headers))
+          throw fail("Reload Afterhours to play this newer game.", 409);
+        // Answers are keyed by round number, which starts again at 1. The chat
+        // and each account's played-card history stay as they are.
+        await c.query("DELETE FROM afterhours.online_answers WHERE room_id=$1", [
+          room.id,
+        ]);
+        await c.query(
+          `UPDATE afterhours.online_rooms SET mode=$2,intensity=$3,deep=$4,max_rounds=$5,game_roster=$6,
+          status=$7,round_number=$8,turn_index=$9,current_game=$10,current_card=$11,used_cards=$12,
+          exhausted=$13,round_secret=$14,expires_at=now()+interval '4 hours',touched_at=now() WHERE id=$1`,
+          [
+            room.id,
+            next.mode,
+            next.intensity,
+            next.deep,
+            next.max_rounds,
+            next.game_roster,
+            next.status,
+            next.round_number,
+            next.turn_index,
+            next.current_game,
+            next.current_card,
+            next.used_cards,
+            next.exhausted,
+            next.round_secret,
+          ],
+        );
+        Object.assign(room, next);
       } else if (["next", "skip"].includes(b.action)) {
         if (!host) throw fail("Only the host can deal the next card.", 403);
         if (room.status !== "playing" || input.round !== room.round_number)
