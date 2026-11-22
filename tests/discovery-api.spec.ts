@@ -154,6 +154,13 @@ test.beforeAll(async ({ playwright }) => {
 });
 test.beforeEach(async () => {
   await clearTestChanges();
+  // An interrupted browser run can leave its reserved fixture table polling.
+  // Close only fixture-owned tables with no non-fixture seats in the guarded
+  // development database, so unrelated users and their history are untouched.
+  await pool.query(
+    "UPDATE afterhours.online_rooms r SET status='closed',revision=revision+1 WHERE host_profile_id=ANY($1::uuid[]) AND status IN('waiting','playing') AND NOT EXISTS(SELECT 1 FROM afterhours.online_members m WHERE m.room_id=r.id AND NOT(m.profile_id=ANY($1::uuid[])))",
+    [ids],
+  );
 });
 test.afterAll(async () => {
   if (pool && ids.length === 3 && saved.play_requests) {
@@ -358,7 +365,7 @@ test("blocking ends shared rooms, withdrawing consent cancels nudges, and rate l
     )?.status,
   ).toBe("cancelled");
   expect((await players(0)).some((player) => player.id === ids[1])).toBe(false);
-  await post(1, { action: "decline", requestId: nudge.requestId },409);
+  await post(1, { action: "decline", requestId: nudge.requestId }, 409);
   await post(1, { action: "visibility", visible: true });
   await post(0, { action: "nudge", playerId: ids[1], config }, 429);
   await post(0, { action: "nudge", playerId: ids[0], config }, 400);

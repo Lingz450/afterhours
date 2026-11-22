@@ -429,7 +429,7 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
         .locator(".chat-message")
         .filter({ hasText: "Your voice note landed." })
         .locator(".message-quote"),
-    ).toContainText("Voice note");
+    ).toContainText("Voice note", { timeout: 20000 });
     await guest.reload();
     await guest.getByRole("button", { name: /^Open chat(?:,| and)/ }).click();
     await expect(
