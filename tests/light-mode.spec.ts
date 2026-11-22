@@ -119,5 +119,16 @@ for (const width of widths)
       await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
       await picture(page, c.name, width);
       expect(await problems(page)).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      // If the page scrolls sideways, say which elements stick out.
+      const sideways = await page.evaluate(() => {
+        if (document.documentElement.scrollWidth <= innerWidth) return "";
+        const rows: string[] = [`scrollWidth ${document.documentElement.scrollWidth} > ${innerWidth}`];
+        for (const el of document.querySelectorAll("body *")) {
+          const box = el.getBoundingClientRect();
+          if (box.width > 0 && box.right > innerWidth + 0.5)
+            rows.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)} right=${Math.round(box.right)}`);
+        }
+        return rows.slice(0, 8).join(" | ");
+      });
+      expect(sideways).toBe("");
     });
