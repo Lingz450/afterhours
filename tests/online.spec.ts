@@ -247,7 +247,9 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
     const host = await a.newPage(),
       guest = await b.newPage();
     await host.goto("/?online");
-    await host.getByRole("button", { name: "After dark", exact: true }).click();
+    await host
+      .getByRole("button", { name: "Make it your own", exact: true })
+      .click();
     await host.getByRole("switch", { name: "Go deeper", exact: true }).click();
     await host
       .getByRole("button", {
@@ -429,7 +431,7 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
         .locator(".chat-message")
         .filter({ hasText: "Your voice note landed." })
         .locator(".message-quote"),
-    ).toContainText("Voice note");
+    ).toContainText("Voice note", { timeout: 20000 });
     await guest.reload();
     await guest.getByRole("button", { name: /^Open chat(?:,| and)/ }).click();
     await expect(
@@ -456,15 +458,14 @@ test("two signed-in browsers share answers, reconnect, text, and a playable voic
 test("verified account profile edits persist without creating another player", async ({
   browser,
 }) => {
+  test.setTimeout(90000);
   test.skip(users.length < 3, "Private account fixtures not configured");
   const context = await browser.newContext({ baseURL: base });
   const token = await signIn(context, 2);
   try {
     const page = await context.newPage();
     await page.goto("/?online");
-    await page
-      .getByRole("button", { name: "Your online profile", exact: true })
-      .click();
+    await page.getByRole("button", { name: /^Your online profile/ }).click();
     await page
       .getByRole("textbox", { name: /What should we call you/ })
       .fill("QA Night Owl");
@@ -495,9 +496,7 @@ test("verified account profile edits persist without creating another player", a
     await page.getByRole("button", { name: "That’s me", exact: true }).click();
     expect((await saved).ok()).toBe(true);
     await page.reload();
-    await page
-      .getByRole("button", { name: "Your online profile", exact: true })
-      .click();
+    await page.getByRole("button", { name: /^Your online profile/ }).click();
     await expect(
       page.getByRole("textbox", { name: /What should we call you/ }),
     ).toHaveValue("QA Night Owl");

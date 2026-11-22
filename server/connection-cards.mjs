@@ -1,4 +1,5 @@
 // Original Afterhours questions. Stable IDs preserve each account's history.
+import expansion from "./connection-expansion.json" with { type: "json" };
 const packs = {
   knowme: {
     chill: `
@@ -107,7 +108,7 @@ We are spending private time together. What sets the tone?|A clear conversation~
 We want chemistry without pressure. What could we try?|A playful conversation~A shared activity~A small compliment~Simply getting to know each other|What kind of connection would you enjoy exploring today?`,
   },
 };
-export const connectionCards = Object.entries(packs).flatMap(([kind, heats]) =>
+const originalCards = Object.entries(packs).flatMap(([kind, heats]) =>
   Object.entries(heats).flatMap(([heat, text]) =>
     text
       .trim()
@@ -125,3 +126,4 @@ export const connectionCards = Object.entries(packs).flatMap(([kind, heats]) =>
       }),
   ),
 );
+export const connectionCards = [...originalCards, ...expansion];

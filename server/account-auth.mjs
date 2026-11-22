@@ -4,7 +4,11 @@ export const onlineError = (message, status = 400) =>
   Object.assign(new Error(message), { status });
 let keyUrl;
 let keySet;
-export async function verifiedIdentity(req, pool) {
+export async function verifiedIdentity(
+  req,
+  pool,
+  { allowRestricted = false } = {},
+) {
   const base = process.env.NEON_AUTH_BASE_URL;
   if (!base || !pool)
     throw onlineError("Online sign-in is not configured yet.", 503);
@@ -43,5 +47,16 @@ export async function verifiedIdentity(req, pool) {
     (!user.banExpires || new Date(user.banExpires) > new Date())
   )
     throw onlineError("This account cannot join rooms.", 403);
+  const profile = (
+    await pool.query(
+      "SELECT disabled_at,review_hold FROM afterhours.profiles WHERE auth_user_id=$1",
+      [user.id],
+    )
+  ).rows[0];
+  if (!allowRestricted && (profile?.disabled_at || profile?.review_hold))
+    throw onlineError(
+      "Your profile is unavailable while a safety review is in progress.",
+      403,
+    );
   return user;
 }

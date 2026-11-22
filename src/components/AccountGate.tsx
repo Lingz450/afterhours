@@ -18,6 +18,8 @@ import { Logo } from "./Lobby";
 import { PrintedCard } from "./LandingCards";
 import { VerificationCode } from "./VerificationCode";
 import { TableLoader } from "./TableLoading";
+import { InviteWelcome } from "./InviteWelcome";
+import { EmailEntry } from "./EmailEntry";
 import type { CodeSlotsStatus } from "./reactbits/CodeSlots";
 
 export interface OnlineProfile extends PlayerProfile {
@@ -47,11 +49,19 @@ export function AccountGate({
   const [user, setUser] = useState<AccountUser | null>(null);
   const [profile, setProfile] = useState<OnlineProfile | null>(null);
   const [error, setError] = useState("");
+  const [restricted, setRestricted] = useState(false);
+  const [canReview, setCanReview] = useState(false);
   const [name, setName] = useState("");
   const [adult, setAdult] = useState(false);
+  const [findable, setFindable] = useState(false);
+  const [passwordless, setPasswordless] = useState(() =>
+    new URLSearchParams(location.search).has("invite"),
+  );
   const [saving, setSaving] = useState(false);
   const refresh = async () => {
     setError("");
+    setRestricted(false);
+    setCanReview(false);
     setLoading(true);
     setProfile(null);
     try {
@@ -69,6 +79,15 @@ export function AccountGate({
       } else setProfile(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not reach sign-in.");
+      if ((e as { status?: number })?.status === 403) {
+        setRestricted(true);
+        try {
+          const access = await onlineRequest("/api/online/review-access");
+          setCanReview(access.allowed === true);
+        } catch {
+          /* Review access remains denied. */
+        }
+      }
     } finally {
       setLoading(false);
     }
@@ -81,6 +100,14 @@ export function AccountGate({
     const data = await onlineRequest("/api/online/account", {
       ...next,
       adultConfirmed: adult || Boolean(profile),
+      ...(!profile
+        ? {
+            discoverable: findable,
+            via: new URLSearchParams(location.search).has("invite")
+              ? "invite"
+              : "direct",
+          }
+        : {}),
     });
     setProfile(data.profile);
   };
@@ -91,6 +118,7 @@ export function AccountGate({
     clearAccountToken();
     setUser(null);
     setProfile(null);
+    setRestricted(false);
   };
   const onboard = async (e: FormEvent) => {
     e.preventDefault();
@@ -158,12 +186,33 @@ export function AccountGate({
           aria-label="Your account"
           aria-busy={loading}
         >
+          <InviteWelcome />
           {loading ? (
             <TableLoader
               compact
               title="Checking your sign-in…"
               description="Getting your account ready."
             />
+          ) : restricted ? (
+            <>
+              <h1>Your table is paused.</h1>
+              <p role="alert">{error}</p>
+              <p>
+                <a href="/?page=contact">Contact Afterhours</a> if you need help
+                with your account.
+              </p>
+              {canReview && (
+                <a className="online-primary" href="/?page=review">
+                  Open safety review
+                </a>
+              )}
+              <button
+                className="account-text-button"
+                onClick={() => void signOut().catch((e) => setError(e.message))}
+              >
+                Sign out
+              </button>
+            </>
           ) : user?.emailVerified ? (
             <>
               <h1>Make yourself at home.</h1>
@@ -195,14 +244,38 @@ export function AccountGate({
                     {error}
                   </p>
                 )}
+                <label className="account-check">
+                  <input
+                    type="checkbox"
+                    checked={findable}
+                    onChange={(e) => setFindable(e.target.checked)}
+                  />
+                  <span>
+                    Let other verified players find me and send a nudge.
+                    Optional; change it later in Your people.
+                  </span>
+                </label>
                 <button className="online-primary" disabled={saving || !adult}>
                   {saving ? "Saving…" : "Come on in"}
                   <ArrowRight size={17} />
                 </button>
               </form>
             </>
+          ) : passwordless ? (
+            <EmailEntry
+              onSignedIn={refresh}
+              onPassword={() => setPasswordless(false)}
+            />
           ) : (
-            <SignInPanel onSignedIn={refresh} initialError={error} />
+            <>
+              <SignInPanel onSignedIn={refresh} initialError={error} />
+              <button
+                className="account-text-button"
+                onClick={() => setPasswordless(true)}
+              >
+                Sign in with an email code
+              </button>
+            </>
           )}
         </section>
       </main>

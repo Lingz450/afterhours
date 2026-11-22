@@ -15,7 +15,7 @@ test("mobile lobby fits, filters decks, and has no serious accessibility violati
     ),
   ).toBe(true);
   await page
-    .getByRole("button", { name: "Just the two of us", exact: true })
+    .getByRole("button", { name: "Answer together", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: "Play Most Likely To", exact: true }),

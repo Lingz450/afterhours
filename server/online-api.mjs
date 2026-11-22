@@ -11,6 +11,24 @@ import {
   reflectionAnswer,
 } from "./connection-games.mjs";
 import { createAccountRoom } from "./create-account-room.mjs";
+import {
+  closingCard,
+  closingProjection,
+  productProjection,
+  nightAction,
+  recordRound,
+  finishNight,
+} from "./night-rounds.mjs";
+import {
+  requireProfile,
+  publicPerson,
+  heatRank,
+  pairAllowed,
+  enforceCeilings,
+  knownPair,
+} from "./product-common.mjs";
+import { event } from "./product-metrics.mjs";
+import { drawClassicPair } from "./pair-draw.mjs";
 import { nextGameRoom } from "./next-game.mjs";
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
 import {
@@ -33,6 +51,8 @@ const present = (p) => ({
   color: p.color,
   bio: p.bio,
   photo: p.photo ?? null,
+  preferences: p.preferences,
+  discoveryChosen: Boolean(p.discovery_consent_at),
 });
 const validProfile = (p) =>
   p &&
@@ -50,6 +70,8 @@ const validProfile = (p) =>
   validProfilePhoto(p.photo);
 
 export function projectChoices(room, members, answers, you) {
+  if (room.current_game === "lastcall")
+    return closingProjection(members, answers, you);
   if (connectionGames.includes(room.current_game))
     return connectionProjection(room, members, answers, you);
   const expected =
@@ -105,7 +127,8 @@ export function validateOnlineAnswer(game, value, members) {
 async function membersFor(c, id) {
   return (
     await c.query(
-      `SELECT p.id,p.display_name AS name,p.avatar,p.color,p.bio,p.photo,m.seat,
+      `SELECT p.id,p.display_name AS name,p.avatar,p.color,p.bio,
+    CASE WHEN p.preferences->>'photoVisibility'='played' AND NOT EXISTS(SELECT 1 FROM afterhours.pair_cards k JOIN afterhours.online_members peer ON peer.room_id=m.room_id AND peer.profile_id<>p.id AND peer.active WHERE k.first_id=least(p.id,peer.profile_id) AND k.second_id=greatest(p.id,peer.profile_id)) THEN NULL ELSE p.photo END AS photo,m.seat,
     m.seen_at>now()-interval '25 seconds' AS online,
     m.typing_at>now()-interval '3 seconds' AS typing
     FROM afterhours.online_members m JOIN afterhours.profiles p ON p.id=m.profile_id
@@ -115,6 +138,8 @@ async function membersFor(c, id) {
   ).rows;
 }
 async function draw(c, room, members, kind) {
+  if (room.experience_version >= 3)
+    return drawClassicPair(c, room, members, kind);
   // Serialize history reads across rooms that share an account. Sorting keeps
   // overlapping groups from taking these locks in different orders.
   await c.query(
@@ -155,6 +180,23 @@ async function draw(c, room, members, kind) {
 async function beginRound(c, room, members) {
   room.current_card = null;
   room.round_secret = null;
+  if (closingCard(room)) return;
+  if (
+    room.experience_version >= 3 &&
+    room.extras?.warmup &&
+    room.round_number === 4 &&
+    room.intensity === "chill" &&
+    !room.extras.moodProposal
+  ) {
+    const profiles = await pairAllowed(c, ...members.map((m) => m.id));
+    if (profiles.every((p) => heatRank[p.preferences?.ceiling ?? "bold"] >= 1))
+      room.extras.moodProposal = {
+        id: randomUUID(),
+        heat: "bold",
+        deep: false,
+        votes: [],
+      };
+  }
   const available = room.game_roster ?? ["truth", "never", "likely", "rather"];
   const attempts = room.mode === "mix" ? available.length : 1;
   for (let offset = 0; offset < attempts; offset++) {
@@ -174,7 +216,7 @@ async function beginRound(c, room, members) {
 async function saveRoom(c, r) {
   await c.query(
     `UPDATE afterhours.online_rooms SET status=$2,round_number=$3,turn_index=$4,current_game=$5,
-    current_card=$6,used_cards=$7,exhausted=$8,round_secret=$9,touched_at=now() WHERE id=$1`,
+    current_card=$6,used_cards=$7,exhausted=$8,round_secret=$9,extras=$10,intensity=$11,deep=$12,touched_at=now() WHERE id=$1`,
     [
       r.id,
       r.status,
@@ -185,6 +227,9 @@ async function saveRoom(c, r) {
       r.used_cards,
       r.exhausted,
       r.round_secret ?? null,
+      r.extras ?? {},
+      r.intensity,
+      r.deep,
     ],
   );
 }
@@ -205,6 +250,7 @@ async function snapshot(c, room, you) {
   ).rows.map((r) => r.metadata);
   return {
     id: room.id,
+    serverTime: Date.now(),
     revision: Number(room.revision ?? 0),
     hostId: room.host_profile_id,
     you,
@@ -238,6 +284,7 @@ async function snapshot(c, room, you) {
     turnId: members[room.turn_index % members.length]?.id ?? null,
     prompt: room.current_card,
     exhausted: room.exhausted,
+    product: productProjection(room, you),
     ...result,
     messages,
     typing: members.filter((m) => m.typing && m.id !== you),
@@ -249,6 +296,50 @@ export function attachOnlineApi(
   pool,
   { authenticate = verifiedIdentity } = {},
 ) {
+  router.post("/api/invitation", async (req, res) => {
+    try {
+      if (
+        !pool ||
+        !uuid(req.body?.roomId) ||
+        typeof req.body?.invite !== "string" ||
+        req.body.invite.length > 100
+      )
+        return res.status(404).json({
+          error: "This seat is unavailable. Ask your person for a new link.",
+        });
+      const r = (
+        await pool.query(
+          `SELECT r.*,p.id AS host_id,p.display_name,p.avatar,p.color,p.photo,p.preferences FROM afterhours.online_rooms r JOIN afterhours.profiles p ON p.id=r.host_profile_id WHERE r.id=$1 AND r.invite_hash=$2 AND r.status='waiting' AND r.expires_at>now() AND r.touched_at>now()-interval '30 minutes' AND p.disabled_at IS NULL AND NOT p.review_hold AND (SELECT count(*) FROM afterhours.online_members m WHERE m.room_id=r.id AND m.active)<2`,
+          [req.body.roomId, hash(req.body.invite)],
+        )
+      ).rows[0];
+      if (!r)
+        return res.status(404).json({
+          error: "This seat is unavailable. Ask your person for a new link.",
+        });
+      await event(
+        pool,
+        "invite_opened",
+        `${r.night_id}:invitation-opened`,
+        null,
+        r.night_id,
+      );
+      res.json({
+        host: publicPerson({ ...r, id: r.host_id }),
+        plan: {
+          mode: r.mode,
+          heat: r.intensity,
+          deep: r.deep,
+          rounds: r.max_rounds,
+          preset: r.extras?.preset,
+        },
+      });
+    } catch {
+      res
+        .status(503)
+        .json({ error: "Your invitation is taking a moment. Try again." });
+    }
+  });
   const handle = (fn) => async (req, res) => {
     let c;
     try {
@@ -316,6 +407,23 @@ export function attachOnlineApi(
           ],
         )
       ).rows[0];
+      if (input.discoverable !== undefined) {
+        if (typeof input.discoverable !== "boolean")
+          throw fail("Choose whether other players can find you.");
+        await c.query(
+          "UPDATE afterhours.profiles SET discovery_consent_at=now() WHERE id=$1",
+          [p.id],
+        );
+        await c.query(
+          "INSERT INTO afterhours.player_discovery(profile_id,discoverable) VALUES($1,$2) ON CONFLICT(profile_id) DO UPDATE SET discoverable=$2",
+          [p.id, input.discoverable],
+        );
+        p.discovery_consent_at = new Date();
+      }
+      if (!previous?.adult_confirmed_at)
+        await event(c, "profile_ready", `profile:${randomUUID()}`, p.id, null, {
+          via: input.via === "invite" ? "invite" : "direct",
+        });
       return { profile: present(p), adultConfirmed: true };
     }),
   );
@@ -329,6 +437,7 @@ export function attachOnlineApi(
           [user.id],
         )
       ).rows[0];
+      requireProfile(me);
       if (!me?.adult_confirmed_at)
         throw fail("Finish setting up your verified profile first.", 403);
       if (b.action === "create") {
@@ -367,6 +476,10 @@ export function attachOnlineApi(
         )
       ).rows[0];
       if (b.action === "join" && !membership?.active) {
+        if (room.experience_version >= 3)
+          await enforceCeilings(c, me.id, room.host_profile_id, {
+            heat: room.intensity,
+          });
         if (room.status !== "waiting")
           throw fail(
             "This game has started. Join your friend’s next room.",
@@ -390,16 +503,25 @@ export function attachOnlineApi(
           [room.id, me.id, (seats[0]?.seat ?? -1) + 1],
         );
         membership = { active: true };
+        await c.query(
+          "UPDATE afterhours.player_discovery SET available_until=NULL WHERE profile_id IN(SELECT profile_id FROM afterhours.online_members WHERE room_id=$1 AND active)",
+          [room.id],
+        );
       }
       if (!membership?.active)
         throw fail("You are not a member of this room.", 403);
+      if (
+        room.experience_version >= 3 &&
+        req.headers["x-afterhours-edition"] !== "3"
+      )
+        throw fail("Reload Afterhours to join this newer table.", 409);
       if (
         (connectionGames.includes(room.mode) ||
           (room.mode === "mix" &&
             room.game_roster?.some((game) =>
               connectionGames.includes(game),
             ))) &&
-        req.headers["x-afterhours-edition"] !== "2"
+        !["2", "3"].includes(req.headers["x-afterhours-edition"])
       )
         throw fail("Reload Afterhours to play this newer game.", 409);
       if (hasBothSides(room) && !clientKnowsBothSides(req.headers))
@@ -411,9 +533,47 @@ export function attachOnlineApi(
       const members = await membersFor(c, room.id);
       const host = room.host_profile_id === me.id;
       const input = b.input ?? {};
+      const roundAnswers = (
+        await c.query(
+          "SELECT profile_id,answer,reflection FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
+          [room.id, room.round_number],
+        )
+      ).rows;
+      const projection = projectChoices(room, members, roundAnswers, me.id);
+      const handled = await nightAction(
+        c,
+        room,
+        members,
+        me,
+        b.action,
+        input,
+        projection,
+      );
       if (["upload-start", "upload-chunk", "upload-cancel"].includes(b.action))
         return voiceUploadAction(c, room, me.id, b.action, input);
-      if (b.action === "start") {
+      if (handled) {
+        const nowAnswers = (
+          await c.query(
+            "SELECT profile_id,answer,reflection FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
+            [room.id, room.round_number],
+          )
+        ).rows;
+        const nowProjection = projectChoices(room, members, nowAnswers, me.id);
+        if (b.action === "ready" && room.extras.ready?.length === 2) {
+          await recordRound(c, room, members, nowProjection, nowAnswers);
+          if (room.round_number >= room.max_rounds) {
+            room.status = "finished";
+            await finishNight(c, room, members);
+          } else {
+            room.round_number++;
+            room.turn_index++;
+            room.extras.ready = [];
+            room.extras.followUp = false;
+            await beginRound(c, room, members);
+          }
+        }
+        await saveRoom(c, room);
+      } else if (b.action === "start") {
         if (!host) throw fail("Only the host can start the game.", 403);
         if (room.status !== "waiting")
           throw fail("This game has already started.", 409);
@@ -426,7 +586,22 @@ export function attachOnlineApi(
         room.status = "playing";
         room.round_number = 1;
         room.turn_index = 0;
+        if (room.experience_version >= 3)
+          room.extras.familiar = await knownPair(
+            c,
+            ...members.map((m) => m.id),
+          );
         await beginRound(c, room, members);
+        if (room.experience_version >= 3)
+          for (const [i, m] of members.entries())
+            await event(
+              c,
+              "table_ready",
+              `${room.night_id}:ready:${i}`,
+              m.id,
+              room.night_id,
+              { via: room.extras?.via ?? "invite" },
+            );
         await saveRoom(c, room);
       } else if (b.action === "choose") {
         if (
@@ -548,24 +723,30 @@ export function attachOnlineApi(
           );
       } else if (b.action === "continue") {
         // Carry on in this room with a new game instead of sharing a new link.
-        if (!host)
-          throw fail("Only the host can set up the next game.", 403);
+        if (!host) throw fail("Only the host can set up the next game.", 403);
         if (room.status !== "finished")
           throw fail("Finish this game before starting another.", 409);
         if (members.length !== 2)
           throw fail("Both players need to be at the table.", 409);
         const next = nextGameRoom(input);
+        await enforceCeilings(c, ...members.map((m) => m.id), {
+          heat: next.intensity,
+        });
+        if (room.extras?.rematch?.roomId)
+          throw fail("Your next table is already open.", 409);
         if (hasBothSides(next) && !clientKnowsBothSides(req.headers))
           throw fail("Reload Afterhours to play this newer game.", 409);
         // Answers are keyed by round number, which starts again at 1. The chat
         // and each account's played-card history stay as they are.
-        await c.query("DELETE FROM afterhours.online_answers WHERE room_id=$1", [
-          room.id,
-        ]);
         await c.query(
+          "DELETE FROM afterhours.online_answers WHERE room_id=$1",
+          [room.id],
+        );
+        const reset = await c.query(
           `UPDATE afterhours.online_rooms SET mode=$2,intensity=$3,deep=$4,max_rounds=$5,game_roster=$6,
           status=$7,round_number=$8,turn_index=$9,current_game=$10,current_card=$11,used_cards=$12,
-          exhausted=$13,round_secret=$14,expires_at=now()+interval '4 hours',touched_at=now() WHERE id=$1`,
+          exhausted=$13,round_secret=$14,night_id=gen_random_uuid(),extras=$15,
+          expires_at=now()+interval '4 hours',touched_at=now() WHERE id=$1 RETURNING night_id,extras`,
           [
             room.id,
             next.mode,
@@ -581,9 +762,21 @@ export function attachOnlineApi(
             next.used_cards,
             next.exhausted,
             next.round_secret,
+            {
+              preset: "custom",
+              via: "continue",
+              recap: {
+                rounds: 0,
+                games: [],
+                matches: 0,
+                together: 0,
+                correct: 0,
+                guesses: 0,
+              },
+            },
           ],
         );
-        Object.assign(room, next);
+        Object.assign(room, next, reset.rows[0]);
       } else if (["next", "skip"].includes(b.action)) {
         if (!host) throw fail("Only the host can deal the next card.", 403);
         if (room.status !== "playing" || input.round !== room.round_number)
@@ -599,10 +792,24 @@ export function attachOnlineApi(
           !projectChoices(room, members, answers, me.id).complete
         )
           throw fail("Wait for everyone to answer, or pass this round.", 409);
-        if (room.round_number >= room.max_rounds) room.status = "finished";
-        else {
+        await recordRound(
+          c,
+          room,
+          members,
+          projectChoices(room, members, answers, me.id),
+          answers,
+          b.action === "skip",
+        );
+        if (room.round_number >= room.max_rounds) {
+          room.status = "finished";
+          await finishNight(c, room, members);
+        } else {
           room.round_number++;
           room.turn_index++;
+          if (room.experience_version >= 3) {
+            room.extras.ready = [];
+            room.extras.followUp = false;
+          }
           await beginRound(c, room, members);
         }
         await saveRoom(c, room);
@@ -774,6 +981,44 @@ export function attachOnlineApi(
         return { left: true };
       } else if (!["join", "poll"].includes(b.action))
         throw fail("Unknown room action.");
+      if (room.experience_version >= 3) {
+        const finalAnswers = (
+          await c.query(
+            "SELECT profile_id,answer,reflection FROM afterhours.online_answers WHERE room_id=$1 AND round_number=$2",
+            [room.id, room.round_number],
+          )
+        ).rows;
+        const finalProjection = projectChoices(
+          room,
+          members,
+          finalAnswers,
+          me.id,
+        );
+        const kind =
+          room.current_game === "together"
+            ? finalProjection.complete
+              ? "reflections"
+              : finalProjection.choicesComplete
+                ? "choices"
+                : null
+            : finalProjection.complete
+              ? "choices"
+              : null;
+        if (
+          kind &&
+          (room.extras.reveal?.round !== room.round_number ||
+            room.extras.reveal?.kind !== kind)
+        )
+          room.extras.reveal = {
+            round: room.round_number,
+            kind,
+            at: Date.now() + 1800,
+          };
+        if (finalProjection.complete)
+          await recordRound(c, room, members, finalProjection, finalAnswers);
+        if (room.status === "finished") await finishNight(c, room, members);
+        await saveRoom(c, room);
+      }
       const revision = (
         await c.query(
           "UPDATE afterhours.online_rooms SET touched_at=now(),revision=revision+1 WHERE id=$1 RETURNING revision",

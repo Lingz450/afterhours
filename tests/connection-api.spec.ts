@@ -112,6 +112,7 @@ test.beforeAll(async ({ playwright }) => {
   );
 });
 test.afterAll(async () => {
+  test.setTimeout(180000);
   if (pool && saved) {
     await pool.query(
       "DELETE FROM afterhours.online_rooms WHERE id=ANY($1::uuid[]) AND host_profile_id=$2",
@@ -121,16 +122,16 @@ test.afterAll(async () => {
       "DELETE FROM afterhours.played_connection_cards WHERE profile_id=ANY($1::uuid[])",
       [ids],
     );
-    for (const row of saved)
+    if (saved.length)
       await pool.query(
-        "INSERT INTO afterhours.played_connection_cards(profile_id,card_id,played_at) VALUES($1,$2,$3)",
-        [row.profile_id, row.card_id, row.played_at],
+        "INSERT INTO afterhours.played_connection_cards SELECT * FROM jsonb_populate_recordset(NULL::afterhours.played_connection_cards,$1::jsonb)",
+        [JSON.stringify(saved)],
       );
   }
   await Promise.all(contexts.map((c) => c.dispose()));
   await pool?.end();
 });
-test("existing clients keep four-game mixes while new rooms can rotate all seven", async () => {
+test("existing clients keep four-game mixes while new rooms can rotate all eight", async () => {
   const legacy = await create("mix");
   const current = await create("mix", 2);
   const oldClientPoll = (roomId: string) =>
@@ -155,6 +156,7 @@ test("existing clients keep four-game mixes while new rooms can rotate all seven
     "lies",
     "knowme",
     "together",
+    "bothsides",
   ]);
   let state = (await act(0, current, "start")).room;
   for (const game of [
@@ -165,6 +167,7 @@ test("existing clients keep four-game mixes while new rooms can rotate all seven
     "lies",
     "knowme",
     "together",
+    "bothsides",
   ]) {
     expect(state.game).toBe(game);
     state = (await act(0, current, "skip", { round: state.round })).room;

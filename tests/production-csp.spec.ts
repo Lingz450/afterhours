@@ -98,7 +98,8 @@ for (const width of [320, 1440]) {
       await page.goto(origin + path, { waitUntil: "networkidle" });
       await expect(
         page.getByRole("heading", {
-          name: path === "/" ? "Stay a little longer." : "Welcome back.",
+          name:
+            path === "/" ? "Stay a little longer." : "Your seat starts here.",
           exact: true,
         }),
       ).toBeVisible();

@@ -5,6 +5,9 @@ import { createHash, randomBytes } from "node:crypto";
 import { attachOnlineApi } from "./online-api.mjs";
 import { attachAuthProxy } from "./auth-proxy.mjs";
 import { attachDiscoveryApi } from "./discovery-api.mjs";
+import { attachCommunityApi } from "./community-api.mjs";
+import { attachUnsubscribe } from "./product-mail.mjs";
+import { attachAccountLifecycle } from "./account-lifecycle.mjs";
 
 const connectionString = process.env.DATABASE_URL?.replace(
   /sslmode=require\b/,
@@ -241,6 +244,9 @@ export function createApiRouter() {
   );
   attachOnlineApi(router, pool);
   attachDiscoveryApi(router, pool);
+  attachCommunityApi(router, pool);
+  attachUnsubscribe(router, pool);
+  attachAccountLifecycle(router, pool);
   router.use((error, _req, res, _next) => {
     const status =
       error.type === "entity.too.large"

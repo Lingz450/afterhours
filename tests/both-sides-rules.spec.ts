@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { bothSidesCards } from "../server/both-sides-cards.mjs";
@@ -15,7 +16,8 @@ import { fillStem, parseBothSides } from "../src/lib/both-sides";
 
 const PRONOUNS =
   /\b(i|me|my|mine|you|your|yours|they|their|them|theirs|he|she|we|us|our|ours|him|her|his|hers)\b/i;
-const GENDERED = /\b(boyfriend|girlfriend|husband|wife|he|she|him|her|his|hers)\b/i;
+const GENDERED =
+  /\b(boyfriend|girlfriend|husband|wife|he|she|him|her|his|hers)\b/i;
 // {who} is "you" or a name, so it can never be the subject of agreeing verbs.
 const BAD_SUBJECT = /\b(does|do|is|are|was|were|has|have)\s+\{who\}/i;
 
@@ -28,7 +30,11 @@ test("both sides has a large, varied, original catalogue with stable unique iden
   expect(byHeat("afterdark").length).toBeGreaterThanOrEqual(340);
   const ids = bothSidesCards.map((c: { id: string }) => c.id);
   expect(new Set(ids).size).toBe(ids.length);
-  expect(ids.every((id: string) => /^bothsides-(chill|bold|afterdark)-\d{3}$/.test(id))).toBe(true);
+  expect(
+    ids.every((id: string) =>
+      /^bothsides-(chill|bold|afterdark)-\d{3}$/.test(id),
+    ),
+  ).toBe(true);
   const stems = bothSidesCards.map((c: { text: string }) =>
     c.text.toLowerCase().normalize("NFKC"),
   );
@@ -44,26 +50,42 @@ test("both sides has a large, varied, original catalogue with stable unique iden
 });
 
 test("every both sides card reads naturally for 'you' and for a partner's name", () => {
+  // Native assertions keep the full 1,100-card audit without creating tens of
+  // thousands of browser-test reporting steps for synchronous catalogue data.
   for (const card of bothSidesCards) {
-    expect(card.kind).toBe("bothsides");
-    expect(card.text.length).toBeLessThanOrEqual(110);
-    expect(card.text).toMatch(/\{(who|whose|Whose)\}/);
-    expect(card.text.replace(/\{(who|whose|Whose)\}/g, "")).not.toMatch(/[{}]/);
-    expect(card.text, card.id).not.toMatch(BAD_SUBJECT);
-    expect(GENDERED.test(card.text) || GENDERED.test(card.followUp), card.id).toBe(false);
-    expect(card.options, card.id).toHaveLength(4);
-    expect(new Set(card.options.map((o: string) => o.toLowerCase())).size).toBe(4);
+    assert.equal(card.kind, "bothsides", card.id);
+    assert.ok(card.text.length <= 110, card.id);
+    assert.match(card.text, /\{(who|whose|Whose)\}/, card.id);
+    assert.doesNotMatch(
+      card.text.replace(/\{(who|whose|Whose)\}/g, ""),
+      /[{}]/,
+      card.id,
+    );
+    assert.doesNotMatch(card.text, BAD_SUBJECT, card.id);
+    assert.equal(
+      GENDERED.test(card.text) || GENDERED.test(card.followUp),
+      false,
+      card.id,
+    );
+    assert.equal(card.options.length, 4, card.id);
+    assert.equal(
+      new Set(card.options.map((o: string) => o.toLowerCase())).size,
+      4,
+      card.id,
+    );
     for (const option of card.options) {
-      expect(PRONOUNS.test(option), `${card.id}: ${option}`).toBe(false);
-      expect(option.length).toBeLessThanOrEqual(60);
+      assert.equal(PRONOUNS.test(option), false, `${card.id}: ${option}`);
+      assert.ok(option.length <= 60, card.id);
     }
-    expect(card.followUp.length).toBeGreaterThan(10);
-    expect(card.followUp.length).toBeLessThanOrEqual(110);
-    expect(card.followUp).not.toMatch(/[{}]/);
+    assert.ok(
+      card.followUp.length > 10 && card.followUp.length <= 110,
+      card.id,
+    );
+    assert.doesNotMatch(card.followUp, /[{}]/, card.id);
     for (const name of ["you", "Jules"]) {
       const text = fillStem(card.text, name);
-      expect(text).not.toMatch(/[{}]/);
-      expect(text).not.toMatch(/\byou's\b/i);
+      assert.doesNotMatch(text, /[{}]/, card.id);
+      assert.doesNotMatch(text, /\byou's\b/i, card.id);
     }
   }
   expect(fillStem("What’s {whose} style?", "you")).toBe("What’s your style?");
@@ -74,12 +96,26 @@ test("every both sides card reads naturally for 'you' and for a partner's name",
 test("answers are two picks in one string and anything else is rejected", () => {
   const members = [{ id: "a" }, { id: "b" }];
   expect(
-    validateOnlineAnswer("bothsides", { type: "choice", value: "2:3" }, members),
+    validateOnlineAnswer(
+      "bothsides",
+      { type: "choice", value: "2:3" },
+      members,
+    ),
   ).toEqual({ type: "choice", value: "2:3" });
   expect(validateOnlineAnswer("bothsides", { type: "pass" }, members)).toEqual({
     type: "pass",
   });
-  for (const value of ["4:0", "0:4", "2", "2:3 ", " 2:3", "-1:0", 2, null, { self: 1, other: 2 }])
+  for (const value of [
+    "4:0",
+    "0:4",
+    "2",
+    "2:3 ",
+    " 2:3",
+    "-1:0",
+    2,
+    null,
+    { self: 1, other: 2 },
+  ])
     expect(() =>
       validateOnlineAnswer("bothsides", { type: "choice", value }, members),
     ).toThrow();
@@ -164,7 +200,13 @@ test("both sides joins the roster, the room rules and the stale-tab guard", () =
   expect(allGames).toContain("bothsides");
   expect(allGames).toHaveLength(8);
   expect(
-    validateRoomConfig({ mode: "bothsides", heat: "bold", rounds: 8, deep: true, edition: 2 }),
+    validateRoomConfig({
+      mode: "bothsides",
+      heat: "bold",
+      rounds: 8,
+      deep: true,
+      edition: 2,
+    }),
   ).toMatchObject({ mode: "bothsides" });
   expect(() =>
     validateRoomConfig({ mode: "nope", heat: "bold", rounds: 8, deep: true }),
@@ -173,10 +215,23 @@ test("both sides joins the roster, the room rules and the stale-tab guard", () =
   expect(hasBothSides({ mode: "mix", game_roster: allGames })).toBe(true);
   // Rooms made before this game keep their stored seven-game roster.
   expect(
-    hasBothSides({ mode: "mix", game_roster: ["truth", "never", "likely", "rather", "lies", "knowme", "together"] }),
+    hasBothSides({
+      mode: "mix",
+      game_roster: [
+        "truth",
+        "never",
+        "likely",
+        "rather",
+        "lies",
+        "knowme",
+        "together",
+      ],
+    }),
   ).toBe(false);
   expect(hasBothSides({ mode: "truth" })).toBe(false);
-  expect(clientKnowsBothSides({ "x-afterhours-games": "bothsides" })).toBe(true);
+  expect(clientKnowsBothSides({ "x-afterhours-games": "bothsides" })).toBe(
+    true,
+  );
   expect(clientKnowsBothSides({ "x-afterhours-edition": "2" })).toBe(false);
 });
 
@@ -199,7 +254,12 @@ const pair = [{ id: "a" }, { id: "b" }];
 
 test("drawing a both sides card respects mood, depth and each account's history", async () => {
   for (const heat of ["chill", "bold", "afterdark"]) {
-    const room: any = { current_game: "bothsides", intensity: heat, deep: false, used_cards: [] };
+    const room: any = {
+      current_game: "bothsides",
+      intensity: heat,
+      deep: false,
+      used_cards: [],
+    };
     const client = fakeClient();
     expect(await drawConnection(client, room, pair)).toBe(true);
     expect(room.current_card.kind).toBe("bothsides");
@@ -208,22 +268,43 @@ test("drawing a both sides card respects mood, depth and each account's history"
     expect(room.current_card.followUp).not.toContain("Go deeper");
     expect(client.inserted[0]).toEqual([["a", "b"], room.current_card.id]);
   }
-  const deep: any = { current_game: "bothsides", intensity: "bold", deep: true, used_cards: [] };
+  const deep: any = {
+    current_game: "bothsides",
+    intensity: "bold",
+    deep: true,
+    used_cards: [],
+  };
   await drawConnection(fakeClient(), deep, pair);
   expect(deep.current_card.followUp).toContain("Go deeper");
 
   // If an account has seen every card but one, that one is drawn.
-  const chill = bothSidesCards.filter((c: { heat: string }) => c.heat === "chill");
+  const chill = bothSidesCards.filter(
+    (c: { heat: string }) => c.heat === "chill",
+  );
   const left = chill[7].id;
-  const room: any = { current_game: "bothsides", intensity: "chill", deep: false, used_cards: [] };
+  const room: any = {
+    current_game: "bothsides",
+    intensity: "chill",
+    deep: false,
+    used_cards: [],
+  };
   await drawConnection(
-    fakeClient(chill.map((c: { id: string }) => c.id).filter((id: string) => id !== left)),
+    fakeClient(
+      chill
+        .map((c: { id: string }) => c.id)
+        .filter((id: string) => id !== left),
+    ),
     room,
     pair,
   );
   expect(room.current_card.id).toBe(left);
   // Once everything is seen the deck is exhausted rather than repeating.
-  const spent: any = { current_game: "bothsides", intensity: "chill", deep: false, used_cards: [] };
+  const spent: any = {
+    current_game: "bothsides",
+    intensity: "chill",
+    deep: false,
+    used_cards: [],
+  };
   expect(
     await drawConnection(
       fakeClient(bothSidesCards.map((c: { id: string }) => c.id)),
@@ -240,16 +321,25 @@ test("the original 600 cards never change or move, so every account's played-car
   const fingerprints = {
     chill: "cff1556bbe5e4baacff0a9f022734135757f46db0f23b706d7209d67cea7e801",
     bold: "2e6238bf98aef521b72258213c132757e580aa3cb07702ccaaadfdde5bc90397",
-    afterdark: "7830a0324d7eb066929d04277962d94c715cce005dd43be8c4eedaf4a4e771d2",
+    afterdark:
+      "7830a0324d7eb066929d04277962d94c715cce005dd43be8c4eedaf4a4e771d2",
   };
   for (const [heat, count] of Object.entries(original)) {
     const first = bothSidesCards
       .filter((c: { heat: string }) => c.heat === heat)
       .slice(0, count)
-      .map((c: { id: string; text: string; options: string[]; followUp: string }) => [c.id, c.text, c.options, c.followUp]);
+      .map(
+        (c: {
+          id: string;
+          text: string;
+          options: string[];
+          followUp: string;
+        }) => [c.id, c.text, c.options, c.followUp],
+      );
     expect(first).toHaveLength(count);
-    expect(createHash("sha256").update(JSON.stringify(first)).digest("hex"), heat).toBe(
-      fingerprints[heat as keyof typeof fingerprints],
-    );
+    expect(
+      createHash("sha256").update(JSON.stringify(first)).digest("hex"),
+      heat,
+    ).toBe(fingerprints[heat as keyof typeof fingerprints]);
   }
 });

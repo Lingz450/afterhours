@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createVoiceRecorder } from "./voice-recorder";
 
-export function useVoiceNote() {
+export function useVoiceNote(maxSeconds = 60) {
   const [status, setStatus] = useState<
     "idle" | "requesting" | "recording" | "preview"
   >("idle");
@@ -30,7 +30,7 @@ export function useVoiceNote() {
   const stop = () => {
     clearTimers();
     duration.current = Math.min(
-      60,
+      maxSeconds,
       (performance.now() - started.current) / 1000,
     );
     if (recording.current?.state === "recording") recording.current.stop();
@@ -92,7 +92,7 @@ export function useVoiceNote() {
         // Mobile interruptions can stop the recorder without the Stop button.
         const seconds =
           duration.current ||
-          Math.min(60, (performance.now() - started.current) / 1000);
+          Math.min(maxSeconds, (performance.now() - started.current) / 1000);
         const audio = new Blob(chunks, {
           type:
             chunks.find((chunk) => chunk.type)?.type ||
@@ -125,11 +125,11 @@ export function useVoiceNote() {
       interval.current = setInterval(
         () =>
           setElapsed(
-            Math.min(60, (performance.now() - started.current) / 1000),
+            Math.min(maxSeconds, (performance.now() - started.current) / 1000),
           ),
         150,
       );
-      timeout.current = setTimeout(stop, 60000);
+      timeout.current = setTimeout(stop, maxSeconds * 1000);
     } catch (err) {
       clearTimers();
       recording.current = null;

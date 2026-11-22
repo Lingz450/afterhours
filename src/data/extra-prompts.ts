@@ -11,7 +11,7 @@ const packs: { kind: Kind; heat: Heat; deep: boolean; text: string }[] = [
 What's a tiny tradition you would like to keep for the rest of your life?
 Which ordinary day would you like to experience one more time?
 What did someone once notice about you that made you feel understood?
-Which place holds a version of you that nobody in this room has met?
+Which place holds a version of you that the other player hasn't met?
 What part of your personality comes from someone you admire?
 What's a small promise to yourself you have actually kept?
 Who taught you something useful without realising they were teaching you?
@@ -150,13 +150,13 @@ What would a love story built around your actual life look like?
     deep: true,
     text: `
 Give one person here a compliment about something they chose, rather than how they look.
-Tell the room about a small win you nearly forgot to celebrate.
+Tell the other player about a small win you nearly forgot to celebrate.
 Name one thing a person here has made easier for you.
 Choose a song that says something about your week and explain the choice.
 Describe a place you miss using just three sensory details.
 Finish this sentence without making a joke: “Lately, I have been proud of myself for…”
 Tell someone here about a good first impression they made.
-Thank someone in the room for a small thing they probably don't remember doing.
+If you know each other already, thank the other player for a small thing they may not remember. Otherwise, share a small kindness you still remember.
 Share one personal rule that has made your days kinder.
 Pick an object nearby and explain what memory you would attach to it tonight.
 `,
@@ -166,7 +166,7 @@ Pick an object nearby and explain what memory you would attach to it tonight.
     heat: "bold",
     deep: true,
     text: `
-Say one thing you would like more support with. The room only listens.
+Say one thing you would like more support with. The other player only listens.
 Give yourself the advice you would give your closest friend in your current situation.
 Share a belief you changed and name what changed it.
 Say a kind sentence about yourself without adding a disclaimer.
@@ -174,7 +174,7 @@ Describe a decision you're proud of that didn't look impressive from the outside
 Tell a willing player one thing they're good at but don't give themselves credit for.
 Finish “I have been acting like I don't care about…” with something you can comfortably share.
 Name a habit you're trying to leave behind and one thing you want in its place.
-Tell the room one way your life is better than it was a year ago.
+Tell the other player one way your life is better than it was a year ago.
 Say one thing you'd like to get better at saying no to. No names needed.
 `,
   },
@@ -192,7 +192,7 @@ Name something you used to pretend you wanted in a relationship.
 Say a sentence you wish you could have told your younger self after a breakup.
 Explain what a healthy second chance would need to look like for you.
 Name one promise you can comfortably make in a relationship and one you can't.
-Tell the room about a quiet, everyday gesture you think is romantic.
+Tell the other player about a quiet, everyday gesture you think is romantic.
 `,
   },
   {
@@ -424,7 +424,7 @@ Be brave enough to ask someone to stay|Be brave enough to let them choose to lea
     deep: true,
     text: `
 Describe a version of a perfect afternoon that costs almost nothing.
-Tell the room about a time you were glad you changed your plans.
+Tell the other player about a time you were glad you changed your plans.
 Name a small kindness you want to get better at offering.
 Share a favourite memory of learning something slowly.
 Describe a person you admire without mentioning their job or achievements.
@@ -433,10 +433,10 @@ Tell a willing player something they do that makes people feel welcome.
 Choose a word you want your next month to feel like and explain why.
 Describe a moment this year when you felt properly present.
 Share a line from your own life that would make a good chapter title.
-Name an activity you would like to try with someone in the room.
+Name an activity you would enjoy trying with the other player, if you both wanted to.
 Say one thing you've grown to like about getting older.
 Describe the feeling of arriving somewhere you're always welcome.
-Tell the room about a time a simple invitation mattered to you.
+Tell the other player about a time a simple invitation mattered to you.
 Share one thing that can make a bad morning recoverable.
 Describe a small part of your routine you hope never becomes automatic.
 Tell someone here what you think they would be a patient teacher of.
@@ -498,7 +498,7 @@ Which recurring expense is really a tax on your personality?
     deep: false,
     text: `
 Introduce yourself like the host has just announced you on a late-night talk show.
-Give a weather report for the current mood of the room.
+Give a weather report for the mood of this conversation.
 Invent a fake cocktail named after your most annoying habit. It can be alcohol-free.
 Do a silent advert for a chair with absolutely revolutionary features.
 Pitch a documentary about the last time you lost your keys.
@@ -506,11 +506,11 @@ Explain an everyday household rule as if you're a royal spokesperson.
 Give a tourist guide to the room you're sitting in.
 Rename three things nearby as if they were expensive art pieces.
 Speak like a very serious robot explaining why it wants a weekend off.
-Create a sports-team chant for this group.
+Create a sports-team chant for the two of you.
 Invent a completely unnecessary app and explain its subscription tiers.
 Act out someone trying to leave a video call before it has actually ended.
 Give a five-star review of the floor.
-Create a detective theory about who would steal the last biscuit in this room.
+Create a detective theory about which of you would steal the last biscuit.
 Pretend to be an interviewer asking a lamp about its career.
 Give tonight a reality-show name and say the opening line.
 Perform a victory celebration for successfully opening a stubborn jar.
@@ -536,7 +536,7 @@ Do a silent reenactment of an extremely polite argument.
 Give the nearest cushion a performance review.
 Introduce a willing player as a contestant on a bizarre talent show.
 Invent a confusing new greeting and demonstrate it from a comfortable distance.
-Present an award to someone for a very specific habit the group loves.
+Present the other player with an award for a very specific habit you appreciate.
 `,
   },
   {
@@ -650,7 +650,7 @@ Who is most likely to keep the original packaging for every device they own?
 Who is most likely to become friends with the wedding photographer?
 Who is most likely to set three alarms and trust none of them?
 Who is most likely to be suspiciously prepared for a power cut?
-Who is most likely to convince the group to stay for one more game?
+Who is most likely to persuade the other person to stay for one more game?
 `,
   },
   {

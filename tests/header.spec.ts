@@ -43,7 +43,10 @@ test("both header play actions require an account instead of a typed guest list"
     route.fulfill({ json: null }),
   );
   await page.goto("/");
-  await page.getByRole("button", { name: "Let’s play", exact: true }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Invite someone", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Welcome back." }),
   ).toBeVisible();
@@ -56,7 +59,7 @@ test("both header play actions require an account instead of a typed guest list"
   await page.setViewportSize({ width: 320, height: 568 });
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
   await page
-    .getByRole("menuitem", { name: "Start a game", exact: true })
+    .getByRole("menuitem", { name: "Invite someone", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Welcome back." }),

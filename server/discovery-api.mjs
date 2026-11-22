@@ -5,18 +5,22 @@ import {
   validateRoomConfig,
 } from "./create-account-room.mjs";
 
+import {
+  publicPerson,
+  blockPair,
+  mutual,
+  enforceCeilings,
+  setFindable,
+} from "./product-common.mjs";
+import { event } from "./product-metrics.mjs";
+import { flushMail } from "./product-mail.mjs";
+
 const uuid = (value) =>
   typeof value === "string" &&
   /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value);
-const publicProfile = (row) => ({
-  id: row.id,
-  name: row.display_name,
-  bio: row.bio,
-  avatar: row.avatar,
-  color: row.color,
-  photo: row.photo ?? null,
-});
-const eligible = `p.adult_confirmed_at IS NOT NULL AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`;
+const publicProfile = (row) => publicPerson(row, { known: Boolean(row.known) });
+const eligible = `p.adult_confirmed_at IS NOT NULL AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`;
+const known = `EXISTS(SELECT 1 FROM afterhours.pair_cards k WHERE k.first_id=least($1::uuid,p.id) AND k.second_id=greatest($1::uuid,p.id))`;
 const blocked = `(b.blocker_id=$1 AND b.blocked_id=p.id) OR (b.blocked_id=$1 AND b.blocker_id=p.id)`;
 const activeRoom = (
   id,
@@ -58,7 +62,7 @@ async function assertAvailable(c, ids) {
 async function stateFor(c, me) {
   const preference = (
     await c.query(
-      `SELECT true AS discoverable,${busy("$1")} AS busy,${activeRoom("$1")} AS active_room_id`,
+      `SELECT coalesce((SELECT discoverable FROM afterhours.player_discovery WHERE profile_id=$1),false) AS discoverable,(SELECT available_until FROM afterhours.player_discovery WHERE profile_id=$1) AS available_until,(SELECT preferences->>'ceiling' FROM afterhours.profiles WHERE id=$1) AS ceiling,(SELECT discovery_consent_at IS NOT NULL FROM afterhours.profiles WHERE id=$1) AS discovery_chosen,${busy("$1")} AS busy,${activeRoom("$1")} AS active_room_id`,
       [me],
     )
   ).rows[0];
@@ -68,7 +72,7 @@ async function stateFor(c, me) {
     CASE WHEN q.status='pending' AND q.expires_at<=now() THEN 'expired' ELSE q.status END AS status,
     CASE WHEN r.status IN ('waiting','playing','finished') AND r.expires_at>now() AND r.touched_at>now()-interval '30 minutes'
       AND EXISTS(SELECT 1 FROM afterhours.online_members m WHERE m.room_id=r.id AND m.profile_id=$1 AND m.active)
-      THEN r.id ELSE NULL END AS room_id,p.id AS peer_id,p.display_name,p.bio,p.avatar,p.color,p.photo
+      THEN r.id ELSE NULL END AS room_id,p.id AS peer_id,p.display_name,p.bio,p.avatar,p.color,p.photo,p.preferences,${known} AS known,q.plan
     FROM afterhours.play_requests q JOIN afterhours.profiles p ON p.id=CASE WHEN q.sender_id=$1 THEN q.recipient_id ELSE q.sender_id END
     JOIN neon_auth."user" u ON u.id::text=p.auth_user_id
     LEFT JOIN afterhours.online_rooms r ON r.id=q.room_id
@@ -80,13 +84,16 @@ async function stateFor(c, me) {
   ).rows;
   const blocks = (
     await c.query(
-      `SELECT p.id,p.display_name,p.bio,p.avatar,p.color,p.photo FROM afterhours.player_blocks b
+      `SELECT p.id,p.display_name,p.bio,p.avatar,p.color,p.photo,p.preferences,${known} AS known FROM afterhours.player_blocks b
     JOIN afterhours.profiles p ON p.id=b.blocked_id WHERE b.blocker_id=$1 ORDER BY b.created_at DESC LIMIT 200`,
       [me],
     )
   ).rows;
   return {
-    discoverable: true,
+    discoverable: preference?.discoverable ?? false,
+    discoveryChosen: preference?.discovery_chosen ?? false,
+    availableUntil: preference?.available_until ?? null,
+    ceiling: preference?.ceiling ?? "bold",
     busy: preference?.busy ?? false,
     activeRoomId: preference?.active_room_id ?? null,
     requests: requests.map((row) => ({
@@ -100,6 +107,7 @@ async function stateFor(c, me) {
         deep: row.deep,
         rounds: row.max_rounds,
         ...(row.edition === 2 ? { edition: 2 } : {}),
+        ...(row.edition === 3 ? { edition: 3, ...row.plan } : {}),
       },
       createdAt: row.created_at,
       expiresAt: row.expires_at,
@@ -131,6 +139,19 @@ export function attachDiscoveryApi(
         throw fail("Finish setting up your verified profile first.", 403);
       const result = await fn(req, c, me.id);
       await c.query("COMMIT");
+      c.release();
+      c = null;
+      if (
+        [
+          "nudge",
+          "block",
+          "visibility",
+          "accept",
+          "decline",
+          "cancel",
+        ].includes(req.body?.action)
+      )
+        await flushMail(pool);
       res.json({ ok: true, ...result });
     } catch (error) {
       if (c) await c.query("ROLLBACK").catch(() => {});
@@ -165,14 +186,15 @@ export function attachDiscoveryApi(
         throw fail("Check your player search.");
       const rows = (
         await c.query(
-          `SELECT p.id,p.display_name,p.bio,p.avatar,p.color,p.photo,
+          `SELECT p.id,p.display_name,p.bio,p.avatar,p.color,p.photo,p.preferences,${known} AS known,
+      CASE WHEN d.available_until>now() AND d.seen_at>now()-interval '55 seconds' AND NOT(${busy("p.id")}) THEN d.available_until ELSE NULL END AS available_until,d.plan,
       d.seen_at>now()-interval '55 seconds' AS online,${busy("p.id")} AS busy
       FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id
       LEFT JOIN afterhours.player_discovery d ON d.profile_id=p.id
-      WHERE p.id<>$1 AND ${eligible} AND position(lower($2) in lower(p.display_name))>0
+      WHERE p.id<>$1 AND ${eligible} AND p.discovery_consent_at IS NOT NULL AND d.discoverable AND position(lower($2) in lower(p.display_name))>0
       AND ($3::boolean=false OR d.seen_at>now()-interval '55 seconds')
       AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks b WHERE ${blocked})
-      ORDER BY online DESC NULLS LAST,lower(p.display_name),p.id LIMIT 25 OFFSET $4`,
+      ORDER BY available_until DESC NULLS LAST,online DESC NULLS LAST,lower(p.display_name),p.id LIMIT 25 OFFSET $4`,
           [me, search.trim(), onlyOnline === "true", offset],
         )
       ).rows;
@@ -181,6 +203,8 @@ export function attachDiscoveryApi(
           ...publicProfile(row),
           online: Boolean(row.online),
           busy: row.busy,
+          availableUntil: row.available_until,
+          plan: row.available_until ? row.plan : null,
         })),
         hasMore: offset < 984 && rows.length > 24,
       };
@@ -202,16 +226,39 @@ export function attachDiscoveryApi(
           [me],
         );
       } else if (input.action === "visibility") {
-        // Older clients may still send this preference. Visibility is now
-        // automatic; never hide players or cancel requests from a stale toggle.
-        if (typeof input.visible !== "boolean")
-          throw fail("Invalid visibility preference.");
+        await setFindable(c, me, input.visible);
+      } else if (input.action === "availability") {
+        if (![0, 30, 60].includes(input.minutes))
+          throw fail("Choose 30 or 60 minutes, or switch your light off.");
+        if (input.minutes === 0)
+          await c.query(
+            "UPDATE afterhours.player_discovery SET available_until=NULL WHERE profile_id=$1",
+            [me],
+          );
+        else {
+          const config = validateRoomConfig(input.config);
+          if (
+            !(
+              await c.query(
+                "SELECT 1 FROM afterhours.profiles p JOIN afterhours.player_discovery d ON d.profile_id=p.id WHERE p.id=$1 AND p.discovery_consent_at IS NOT NULL AND d.discoverable",
+                [me],
+              )
+            ).rows.length
+          )
+            throw fail("Choose to appear in Find players first.", 409);
+          await assertAvailable(c, [me]);
+          await c.query(
+            "UPDATE afterhours.player_discovery SET available_until=now()+($2::int * interval '1 minute'),seen_at=now(),plan=$3 WHERE profile_id=$1",
+            [me, input.minutes, config],
+          );
+        }
       } else if (["block", "unblock", "nudge"].includes(input.action)) {
         if (!uuid(input.playerId) || input.playerId === me)
           throw fail("Choose another player.");
         const target = input.playerId;
         await lockPlayers(c, [me, target]);
         if (input.action === "block") {
+          await blockPair(c, me, target);
           const exists = (
             await c.query(
               "SELECT id FROM afterhours.profiles WHERE id=$1 AND auth_user_id IS NOT NULL",
@@ -250,6 +297,18 @@ export function attachDiscoveryApi(
         } else {
           const config = validateRoomConfig(input.config);
           await canMeet(c, me, target);
+          const regular = await mutual(c, me, target);
+          if (
+            !regular &&
+            !(
+              await c.query(
+                "SELECT 1 FROM afterhours.profiles p JOIN afterhours.player_discovery d ON d.profile_id=p.id WHERE p.id=$1 AND p.discovery_consent_at IS NOT NULL AND d.discoverable",
+                [target],
+              )
+            ).rows.length
+          )
+            throw fail("This player is not accepting new nudges.", 404);
+          await enforceCeilings(c, me, target, config);
           await assertAvailable(c, [me, target]);
           await c.query(
             "UPDATE afterhours.play_requests SET status='expired',responded_at=now() WHERE status='pending' AND expires_at<=now() AND ((sender_id=$1 AND recipient_id=$2) OR (sender_id=$2 AND recipient_id=$1))",
@@ -269,7 +328,7 @@ export function attachDiscoveryApi(
               [me, target],
             )
           ).rows.length;
-          if (cooldown)
+          if (cooldown && !regular)
             throw fail("You can nudge this person again tomorrow.", 429);
           const counts = (
             await c.query(
@@ -295,7 +354,7 @@ export function attachDiscoveryApi(
             );
           const request = (
             await c.query(
-              "INSERT INTO afterhours.play_requests(sender_id,recipient_id,mode,intensity,deep,max_rounds,edition) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
+              "INSERT INTO afterhours.play_requests(sender_id,recipient_id,mode,intensity,deep,max_rounds,edition,plan) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id",
               [
                 me,
                 target,
@@ -304,9 +363,26 @@ export function attachDiscoveryApi(
                 config.deep,
                 config.rounds,
                 config.edition,
+                {
+                  preset: config.preset ?? "custom",
+                  warmup: config.warmup ?? false,
+                  opener: [
+                    "Fancy a quick game?",
+                    "Up for Two Truths?",
+                    "Your bio made me laugh.",
+                  ].includes(input.opener)
+                    ? input.opener
+                    : null,
+                },
               ],
             )
           ).rows[0];
+          await event(c, "nudge_sent", `nudge:${request.id}`, null);
+          if (regular)
+            await c.query(
+              "INSERT INTO afterhours.mail_outbox(recipient_id,peer_id,kind,source_key) VALUES($1,$2,'nudge',$3) ON CONFLICT DO NOTHING",
+              [target, me, `nudge:${request.id}`],
+            );
           return { ...(await stateFor(c, me)), requestId: request.id };
         }
       } else if (["accept", "decline", "cancel"].includes(input.action)) {
@@ -341,9 +417,17 @@ export function attachDiscoveryApi(
           throw fail("This nudge has ended. Ask for a new one.", 409);
         if (input.action === "accept") {
           if (
+            request.edition === 3 &&
+            req.headers["x-afterhours-edition"] !== "3"
+          )
+            throw fail(
+              "Reload Afterhours before accepting this newer table.",
+              409,
+            );
+          if (
             (["lies", "knowme", "together"].includes(request.mode) ||
-              (request.mode === "mix" && request.edition === 2)) &&
-            req.headers["x-afterhours-edition"] !== "2"
+              (request.mode === "mix" && request.edition >= 2)) &&
+            !["2", "3"].includes(req.headers["x-afterhours-edition"])
           )
             throw fail("Reload Afterhours to play this newer game.", 409);
           if (
@@ -353,6 +437,9 @@ export function attachDiscoveryApi(
           )
             throw fail("Reload Afterhours to play this newer game.", 409);
           await canMeet(c, me, request.sender_id);
+          await enforceCeilings(c, me, request.sender_id, {
+            heat: request.intensity,
+          });
           await assertAvailable(c, [me, request.sender_id]);
           const { room } = await createAccountRoom(
             c,
@@ -363,6 +450,7 @@ export function attachDiscoveryApi(
               rounds: request.max_rounds,
               deep: request.deep,
               edition: request.edition,
+              ...(request.edition === 3 ? request.plan : {}),
             },
             me,
           );
@@ -370,11 +458,30 @@ export function attachDiscoveryApi(
             "UPDATE afterhours.play_requests SET status='accepted',room_id=$2,responded_at=now() WHERE id=$1",
             [request.id, room.id],
           );
+          await c.query(
+            "UPDATE afterhours.player_discovery SET available_until=NULL WHERE profile_id=ANY($1::uuid[])",
+            [[me, request.sender_id]],
+          );
         } else
           await c.query(
             "UPDATE afterhours.play_requests SET status=$2,responded_at=now() WHERE id=$1",
             [request.id, input.action === "decline" ? "declined" : "cancelled"],
           );
+        await event(
+          c,
+          "nudge_resolved",
+          `nudge-resolved:${request.id}`,
+          null,
+          null,
+          {
+            result:
+              input.action === "accept"
+                ? "accepted"
+                : input.action === "decline"
+                  ? "declined"
+                  : "cancelled",
+          },
+        );
       } else throw fail("Unknown nudge action.");
       return stateFor(c, me);
     }),
