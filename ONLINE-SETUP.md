@@ -40,7 +40,7 @@ Run `npm run db:migrate` and `npm run db:seed`. Migrations 003–006 add account
 
 ## Verification completed
 
-Rooms now require exactly two joined accounts to start and reject a third active member under the room's transaction lock. Mobile presence expiration only changes the Connected/Away label; it no longer disables Start together. Most Likely To also supports two accounts and appears in the mixed rotation. The private integration regression expires only its development guest's heartbeat, checks that a solo host cannot start, checks third-account rejection, and starts with two members.
+Rooms now take two to eight joined accounts: at least two are needed to start, and a ninth active member is rejected under the room's transaction lock. Migration 016 (`online_members.joined_round`) lets people join a running game and play from the next card; apply it before relying on mid-game joining. Mobile presence expiration only changes the Connected/Away label; it no longer disables Start together. Most Likely To also supports two accounts and appears in the mixed rotation. The private integration regression expires only its development guest's heartbeat, checks that a solo host cannot start, checks that a third account can join with the invitation (and hand its seat back), and starts with two members.
 
 After the Code Slots and room-screen update, all 41 local tests passed with the private fixtures enabled. This includes rejecting invented player data and the retired guest endpoint, authenticated profile persistence, two-browser answers, text, voice playback, account/settings layouts at phone and tablet sizes, and isolated verification/recovery UI flows with mocked auth responses.
 

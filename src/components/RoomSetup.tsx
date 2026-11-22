@@ -111,7 +111,8 @@ export function RoomSetup({
           <h2 id="first-deal-heading">First Deal</h2>
           <p>
             Eight easy rounds from eight games. Your first reveal starts with
-            Would You Rather.
+            Would You Rather. Two can play, and more can join with the invite
+            link.
           </p>
           <p>
             <strong>Chill · 8 rounds · Go deeper off</strong>
@@ -166,7 +167,7 @@ export function RoomSetup({
                     type="button"
                     key={game.id}
                     className={`studio-deck studio-deck-${game.id}`}
-                    aria-label={`${game.name} 2 players`}
+                    aria-label={`${game.name} ${game.players} players`}
                     aria-pressed={mode === game.id}
                     onClick={() => setMode(game.id)}
                     style={{ "--deck-tint": game.color } as CSSProperties}
@@ -179,7 +180,9 @@ export function RoomSetup({
                       </span>
                     </span>
                     <span className="studio-deck-name">{game.name}</span>
-                    <span className="studio-deck-players">2 players</span>
+                    <span className="studio-deck-players">
+                      {game.players} players
+                    </span>
                     <span className="studio-selection" aria-hidden="true">
                       {mode === game.id && <Check size={13} />}
                     </span>
@@ -198,6 +201,11 @@ export function RoomSetup({
                   </span>
                 </p>
               </div>
+              <p className="studio-deck-help">
+                {selected?.id === "bothsides"
+                  ? "Both Sides is a two-player game, so this room stays at two."
+                  : `Two players to start; up to ${selected?.max ?? 8} can join with the invite link. ${mode === "mix" ? "Both Sides sits out when three or more play." : ""}`}
+              </p>
             </fieldset>
             <section
               className="studio-controls"
@@ -254,7 +262,7 @@ export function RoomSetup({
                     onChange={(e) => setWarmup(e.target.checked)}
                   />
                   <span>
-                    Warm up · start Chill and ask both of you before going
+                    Warm up · start Chill and ask everyone before going
                     further.
                   </span>
                 </label>

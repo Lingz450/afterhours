@@ -205,29 +205,18 @@
 }
 .assurance-circles {
   display: flex;
-  padding-left: 4px;
+  flex-shrink: 0;
+  padding-left: 8px;
 }
-.assurance-circles i {
-  font-style: normal;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--night);
+/* Three small faces: two is the minimum, more can join. The ring matches the
+   page, so the faces overlap cleanly in both themes. */
+.assurance-circles .profile-avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  margin-left: -8px;
   border-radius: 50%;
-  background: #cdbfae;
-  color: #3f3125;
-  margin-left: -4px;
-  font-family: var(--editorial);
-  font-size: 17px;
-}
-.assurance-circles i:nth-child(2) {
-  background: #b0b2a5;
-}
-.assurance-circles i:nth-child(3) {
-  background: #3d302b;
-  color: #e9c5a7;
-  font: 8px var(--heading);
+  box-shadow: 0 0 0 2px var(--bg, #181616);
 }
 
 /* Original vector printwork, paper edges and light make a tactile card scene. */

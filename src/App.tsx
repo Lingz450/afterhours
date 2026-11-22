@@ -4,11 +4,12 @@ import { ArrowRight, Check, UserRound, Volume2 } from "lucide-react";
 import { prompts, type Mode, type Prompt } from "./data/prompts";
 import { isPromptList, readLocal, writeLocal } from "./lib/storage";
 import { useSound } from "./lib/sound";
-import { emptyProfile } from "./lib/profile";
+import { useLandingAccount } from "./lib/landing-account";
 import { SiteHeader } from "./components/SiteHeader";
 import { Modal } from "./components/Modal";
 import { Lobby } from "./components/Lobby";
 import { Shelf } from "./components/Shelf";
+import { ProfileSettings } from "./components/ProfileSettings";
 import { Switch } from "./components/ui/switch";
 import SwipeToast from "./components/reactbits/SwipeToast";
 import { TableLoading } from "./components/TableLoading";
@@ -42,6 +43,9 @@ export default function App() {
   const [help, setHelp] = useState(false);
   const [settings, setSettings] = useState(false);
   const [shelf, setShelf] = useState(false);
+  const { account, save: saveAccountProfile } = useLandingAccount();
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileKey, setProfileKey] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
   const playSound = useSound(sound);
   useEffect(() => {
@@ -63,6 +67,14 @@ export default function App() {
   const start = (mode: Mode) => {
     playSound();
     showOnline(mode);
+  };
+  // Signed in: the profile opens in the same editor as inside a room.
+  // Signed out: it leads to sign-in, as before.
+  const openProfile = () => {
+    if (account.phase === "signed-in") {
+      setProfileKey((key) => key + 1);
+      setEditingProfile(true);
+    } else showOnline();
   };
   const home = () => window.scrollTo({ top: 0, behavior: "smooth" });
   const toggleSound = () => {
@@ -110,7 +122,7 @@ export default function App() {
           Skip to the game
         </a>
         <SiteHeader
-          profile={emptyProfile}
+          account={account}
           count={favorites.length}
           sound={sound}
           onHome={home}
@@ -118,7 +130,7 @@ export default function App() {
           onOnline={() => showOnline("mix", "find")}
           onHelp={() => setHelp(true)}
           onShelf={() => setShelf(true)}
-          onProfile={() => showOnline()}
+          onProfile={openProfile}
           onSound={toggleSound}
           onSettings={() => setSettings(true)}
         />
@@ -155,8 +167,10 @@ export default function App() {
               <div>
                 <h3>Find your people.</h3>
                 <p>
-                  Sign in, verify your email, and invite one friend. Two people,
-                  two accounts. All eight games work with just the two of you.
+                  Sign in, verify your email, and send your invite link. Two
+                  people is the minimum; up to eight can play, each with their
+                  own account. Seven games work for any group, and Both Sides is
+                  for exactly two.
                 </p>
               </div>
             </li>
@@ -216,7 +230,7 @@ export default function App() {
             className="setting-action"
             onClick={() => {
               setSettings(false);
-              showOnline();
+              openProfile();
             }}
           >
             <UserRound size={20} />
@@ -244,6 +258,15 @@ export default function App() {
             cannot add someone to a room.
           </p>
         </Modal>
+        {account.profile && (
+          <ProfileSettings
+            key={profileKey}
+            open={editingProfile}
+            onOpenChange={setEditingProfile}
+            initial={account.profile}
+            onSave={(next) => saveAccountProfile(next).then(() => setEditingProfile(false))}
+          />
+        )}
         <Shelf
           open={shelf}
           onOpenChange={setShelf}

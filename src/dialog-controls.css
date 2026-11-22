@@ -1,0 +1,191 @@
+/* Shared controls for dialogs and forms: checkboxes, fields, and every close or
+   cancel button. Dark is the base; light mode is generated from it, with a few
+   hand-set exceptions in light-theme.css. */
+
+/* ---- Checkboxes ------------------------------------------------------------
+   A real box in both themes: a clear outline when empty, a copper fill with a
+   dark tick when checked. (Left to the browser, an empty box in a dark page can
+   render as a solid black square.) The consent box on the sign-in screen draws
+   its own box next to a hidden input, so it is left out. */
+input[type="checkbox"]:not(.consent > input) {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  margin: 0;
+  border: 1.5px solid #9a8e82;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #30231b;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+input[type="checkbox"]:not(.consent > input)::after {
+  content: "";
+  width: 5px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 2.4px 2.4px 0;
+  transform: translateY(-1px) rotate(45deg) scale(0);
+  transition: transform 0.15s;
+}
+input[type="checkbox"]:not(.consent > input):checked {
+  background-color: #e6b99a;
+  border-color: #e6b99a;
+}
+input[type="checkbox"]:not(.consent > input):checked::after {
+  transform: translateY(-1px) rotate(45deg) scale(1);
+}
+input[type="checkbox"]:not(.consent > input):hover:not(:disabled) {
+  border-color: #e6b99a;
+}
+input[type="checkbox"]:not(.consent > input):focus-visible {
+  outline: 2px solid #e6b99a !important;
+  outline-offset: 3px;
+}
+input[type="checkbox"]:not(.consent > input):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.account-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  line-height: 1.55;
+}
+.account-check > input[type="checkbox"] {
+  margin-top: 1px;
+}
+.discovery-online-filter,
+.night-utility label,
+.sample-options label,
+.mood-controls label,
+.discovery-config .discovery-deep {
+  gap: 10px;
+}
+
+/* ---- Fields inside forms ------------------------------------------------ */
+.account-form textarea,
+.account-form select {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 16px;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #ffffff26;
+  border-radius: 12px;
+  background: #171514;
+  color: #f1eee7;
+}
+.account-form textarea {
+  min-height: 96px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.account-form select:focus-visible,
+.account-form textarea:focus-visible {
+  outline: 2px solid #e6b99a !important;
+  outline-offset: 2px;
+}
+
+/* ---- Close and cancel buttons ----------------------------------------------
+   One look everywhere: a clear outlined circle with a bold X, 44px to tap,
+   a visible ring for keyboard users. */
+body .app-dialog .modal-close,
+body .app-dialog [data-slot="dialog-close"] {
+  position: absolute;
+  top: 14px !important;
+  right: 14px !important;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ffffff33;
+  border-radius: 50%;
+  background: #ffffff10;
+  color: #f1eee7;
+  opacity: 1 !important;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+body .app-dialog .modal-close svg,
+body .app-dialog [data-slot="dialog-close"] svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.25;
+}
+body .app-dialog .modal-close:hover,
+body .app-dialog [data-slot="dialog-close"]:hover {
+  background: #ffffff22;
+  border-color: #ffffff55;
+  color: #ffffff;
+}
+body .app-dialog .modal-close:focus-visible,
+body .app-dialog [data-slot="dialog-close"]:focus-visible {
+  outline: 2px solid #e6b99a !important;
+  outline-offset: 2px;
+}
+/* The title must never run underneath the button. */
+body .app-dialog .modal-scroll > [data-slot="dialog-header"] {
+  padding-right: 0;
+}
+body .app-dialog .modal-title {
+  padding-right: 58px;
+}
+
+/* The chat panel's own close button, and the small dismiss and cancel buttons
+   inside the chat: a bigger tap area, the same ring. The small ones keep their
+   look and grow an invisible 44px target around themselves. */
+.chat-panel-header > .icon-button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff33;
+  background: #ffffff10;
+  color: #f1eee7;
+}
+.chat-panel-header > .icon-button:hover {
+  background: #ffffff22;
+}
+.chat-error > button,
+.reply-preview .icon-button,
+.recording-composer > .icon-button,
+.recording-request > .quiet-button,
+.voice-preview .quiet-button {
+  position: relative;
+}
+.chat-error > button::after,
+.reply-preview .icon-button::after,
+.recording-composer > .icon-button::after,
+.recording-request > .quiet-button::after,
+.voice-preview .quiet-button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+.chat-error > button:focus-visible,
+.reply-preview .icon-button:focus-visible,
+.recording-composer > .icon-button:focus-visible,
+.recording-request > .quiet-button:focus-visible,
+.voice-preview .quiet-button:focus-visible {
+  outline: 2px solid #e6b99a !important;
+  outline-offset: 2px;
+}

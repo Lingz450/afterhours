@@ -11,14 +11,15 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import type { PlayerProfile } from "../lib/profile";
+import type { LandingAccount } from "../lib/landing-account";
+import { emptyProfile } from "../lib/profile";
 import { Logo } from "./Lobby";
 import { ProfileAvatar } from "./ProfileSettings";
 import Magnet from "./reactbits/Magnet";
 import { ThemeToggle } from "./ThemeToggle";
 
 export function SiteHeader({
-  profile,
+  account,
   count,
   sound,
   onHome,
@@ -30,7 +31,7 @@ export function SiteHeader({
   onSound,
   onSettings,
 }: {
-  profile: PlayerProfile;
+  account: LandingAccount;
   count: number;
   sound: boolean;
   onHome: () => void;
@@ -128,12 +129,27 @@ export function SiteHeader({
           </Magnet>
           <ThemeToggle />
           <button
-            className="header-profile"
-            aria-label="Your profile"
-            title="Your profile"
+            className={`header-profile${account.profile ? " has-name" : ""}`}
+            aria-label={
+              account.profile
+                ? `Your online profile: ${account.profile.name}`
+                : "Your profile"
+            }
+            title={account.profile ? account.profile.name : "Your profile"}
+            aria-busy={account.phase === "loading"}
             onClick={onProfile}
           >
-            <ProfileAvatar profile={profile} size={32} />
+            {account.phase === "loading" ? (
+              <span className="header-profile-pending" aria-hidden="true" />
+            ) : (
+              <ProfileAvatar
+                profile={account.profile ?? emptyProfile}
+                size={32}
+              />
+            )}
+            {account.profile && (
+              <span className="header-profile-name">{account.profile.name}</span>
+            )}
           </button>
           <DropdownMenu.Root open={open} onOpenChange={setOpen} modal={false}>
             <DropdownMenu.Trigger

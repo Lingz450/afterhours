@@ -23,10 +23,19 @@ import {
   requireProfile,
   publicPerson,
   heatRank,
-  pairAllowed,
-  enforceCeilings,
-  knownPair,
+  groupAllowed,
+  enforceGroupCeilings,
+  knownGroup,
 } from "./product-common.mjs";
+import {
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+  actorOf,
+  gamesFor,
+  hasJoinRound,
+  roundPlayers,
+  sizeProblem,
+} from "./room-rules.mjs";
 import { event } from "./product-metrics.mjs";
 import { drawClassicPair } from "./pair-draw.mjs";
 import { nextGameRoom } from "./next-game.mjs";
@@ -69,14 +78,18 @@ const validProfile = (p) =>
   p.color <= 5 &&
   validProfilePhoto(p.photo);
 
-export function projectChoices(room, members, answers, you) {
+export function projectChoices(room, everyone, allAnswers, you) {
   if (room.current_game === "lastcall")
-    return closingProjection(members, answers, you);
+    return closingProjection(everyone, allAnswers, you, room);
   if (connectionGames.includes(room.current_game))
-    return connectionProjection(room, members, answers, you);
+    return connectionProjection(room, everyone, allAnswers, you);
+  // Only the people playing this round answer it; a newcomer watches.
+  const members = roundPlayers(room, everyone);
+  const playing = new Set(members.map((m) => m.id));
+  const answers = allAnswers.filter((a) => playing.has(a.profile_id));
   const expected =
     room.current_game === "truth"
-      ? [members[room.turn_index % members.length]?.id]
+      ? [actorOf(room, everyone)?.id]
       : members.map((m) => m.id);
   const complete =
     Boolean(room.current_card) &&
@@ -125,9 +138,12 @@ export function validateOnlineAnswer(game, value, members) {
 }
 
 async function membersFor(c, id) {
+  const joinRound = (await hasJoinRound(c))
+    ? "m.joined_round"
+    : "0";
   return (
     await c.query(
-      `SELECT p.id,p.display_name AS name,p.avatar,p.color,p.bio,
+      `SELECT ${joinRound} AS joined_round,p.id,p.display_name AS name,p.avatar,p.color,p.bio,
     CASE WHEN p.preferences->>'photoVisibility'='played' AND NOT EXISTS(SELECT 1 FROM afterhours.pair_cards k JOIN afterhours.online_members peer ON peer.room_id=m.room_id AND peer.profile_id<>p.id AND peer.active WHERE k.first_id=least(p.id,peer.profile_id) AND k.second_id=greatest(p.id,peer.profile_id)) THEN NULL ELSE p.photo END AS photo,m.seat,
     m.seen_at>now()-interval '25 seconds' AS online,
     m.typing_at>now()-interval '3 seconds' AS typing
@@ -177,10 +193,12 @@ async function draw(c, room, members, kind) {
   );
   return room.current_card;
 }
-async function beginRound(c, room, members) {
+async function beginRound(c, room, everyone) {
   room.current_card = null;
   room.round_secret = null;
   if (closingCard(room)) return;
+  // Cards are dealt to the people playing this round.
+  const members = roundPlayers(room, everyone);
   if (
     room.experience_version >= 3 &&
     room.extras?.warmup &&
@@ -188,7 +206,7 @@ async function beginRound(c, room, members) {
     room.intensity === "chill" &&
     !room.extras.moodProposal
   ) {
-    const profiles = await pairAllowed(c, ...members.map((m) => m.id));
+    const profiles = await groupAllowed(c, members.map((m) => m.id));
     if (profiles.every((p) => heatRank[p.preferences?.ceiling ?? "bold"] >= 1))
       room.extras.moodProposal = {
         id: randomUUID(),
@@ -197,7 +215,11 @@ async function beginRound(c, room, members) {
         votes: [],
       };
   }
-  const available = room.game_roster ?? ["truth", "never", "likely", "rather"];
+  // Both Sides is for exactly two, so a mix leaves it out of a bigger table.
+  const available = gamesFor(
+    room.game_roster ?? ["truth", "never", "likely", "rather"],
+    members.length,
+  );
   const attempts = room.mode === "mix" ? available.length : 1;
   for (let offset = 0; offset < attempts; offset++) {
     room.current_game =
@@ -254,7 +276,10 @@ async function snapshot(c, room, you) {
     revision: Number(room.revision ?? 0),
     hostId: room.host_profile_id,
     you,
-    members,
+    members: members.map(({ joined_round: joined, ...person }) => ({
+      ...person,
+      joinedRound: joined,
+    })),
     mode: room.mode,
     heat: room.intensity,
     deep: room.deep,
@@ -281,7 +306,12 @@ async function snapshot(c, room, you) {
                   : result.complete
                     ? "reveal"
                     : "answer",
-    turnId: members[room.turn_index % members.length]?.id ?? null,
+    turnId: actorOf(room, members)?.id ?? null,
+    // Who is playing this round, and the table's size limits. Anyone else is
+    // watching and plays from the next card.
+    players: roundPlayers(room, members).map((m) => m.id),
+    minPlayers: MIN_PLAYERS,
+    capacity: MAX_PLAYERS,
     prompt: room.current_card,
     exhausted: room.exhausted,
     product: productProjection(room, you),
@@ -309,10 +339,26 @@ export function attachOnlineApi(
         });
       const r = (
         await pool.query(
-          `SELECT r.*,p.id AS host_id,p.display_name,p.avatar,p.color,p.photo,p.preferences FROM afterhours.online_rooms r JOIN afterhours.profiles p ON p.id=r.host_profile_id WHERE r.id=$1 AND r.invite_hash=$2 AND r.status='waiting' AND r.expires_at>now() AND r.touched_at>now()-interval '30 minutes' AND p.disabled_at IS NULL AND NOT p.review_hold AND (SELECT count(*) FROM afterhours.online_members m WHERE m.room_id=r.id AND m.active)<2`,
-          [req.body.roomId, hash(req.body.invite)],
+          `SELECT r.*,p.id AS host_id,p.display_name,p.avatar,p.color,p.photo,p.preferences FROM afterhours.online_rooms r JOIN afterhours.profiles p ON p.id=r.host_profile_id WHERE r.id=$1 AND r.invite_hash=$2 AND r.status IN ('waiting','playing','finished') AND r.expires_at>now() AND r.touched_at>now()-interval '30 minutes' AND p.disabled_at IS NULL AND NOT p.review_hold AND (SELECT count(*) FROM afterhours.online_members m WHERE m.room_id=r.id AND m.active)<(CASE WHEN r.mode='bothsides' THEN 2 ELSE $3::int END)`,
+          [req.body.roomId, hash(req.body.invite), MAX_PLAYERS],
         )
       ).rows[0];
+      // A game that is already running can only be joined once the database has
+      // the join-round column; until then the invitation is for a fresh lounge.
+      if (r && r.status !== "waiting" && !(await hasJoinRound(pool)))
+        return res.status(404).json({
+          error: "This seat is unavailable. Ask your person for a new link.",
+        });
+      const here = r
+        ? Number(
+            (
+              await pool.query(
+                "SELECT count(*) AS n FROM afterhours.online_members WHERE room_id=$1 AND active",
+                [r.id],
+              )
+            ).rows[0].n,
+          )
+        : 0;
       if (!r)
         return res.status(404).json({
           error: "This seat is unavailable. Ask your person for a new link.",
@@ -332,6 +378,13 @@ export function attachOnlineApi(
           deep: r.deep,
           rounds: r.max_rounds,
           preset: r.extras?.preset,
+        },
+        // Who is already here, and whether the game is under way, so a new
+        // arrival knows what they are joining.
+        table: {
+          players: here,
+          capacity: r.mode === "bothsides" ? 2 : MAX_PLAYERS,
+          started: r.status !== "waiting",
         },
       });
     } catch {
@@ -476,11 +529,20 @@ export function attachOnlineApi(
         )
       ).rows[0];
       if (b.action === "join" && !membership?.active) {
+        // The block check above covers everyone already at the table, so a
+        // block between the newcomer and any one player stops the join.
+        const live = (
+          await c.query(
+            "SELECT profile_id FROM afterhours.online_members WHERE room_id=$1 AND active",
+            [room.id],
+          )
+        ).rows.map((row) => row.profile_id);
         if (room.experience_version >= 3)
-          await enforceCeilings(c, me.id, room.host_profile_id, {
+          await enforceGroupCeilings(c, [me.id, ...live], {
             heat: room.intensity,
           });
-        if (room.status !== "waiting")
+        const midGame = room.status !== "waiting";
+        if (midGame && !(await hasJoinRound(c)))
           throw fail(
             "This game has started. Join your friend’s next room.",
             409,
@@ -493,15 +555,29 @@ export function attachOnlineApi(
             [room.id],
           )
         ).rows;
-        if (seats.filter((seat) => seat.active).length >= 2)
+        const seated = seats.filter((seat) => seat.active).length;
+        if (seated >= MAX_PLAYERS)
           throw fail(
-            "This room is for two people and both seats are taken.",
+            `This room is full. A room holds up to ${MAX_PLAYERS} players.`,
             409,
           );
-        await c.query(
-          `INSERT INTO afterhours.online_members(room_id,profile_id,seat) VALUES($1,$2,$3) ON CONFLICT(room_id,profile_id) DO UPDATE SET active=true,seen_at=now()`,
-          [room.id, me.id, (seats[0]?.seat ?? -1) + 1],
-        );
+        if (room.mode === "bothsides" && seated >= 2)
+          throw fail(
+            "Both Sides is a two-player game, and this table already has its two.",
+            409,
+          );
+        // Joining a running game: watch the round on the table, play from the next.
+        const joinedRound = room.status === "playing" ? room.round_number : 0;
+        if (await hasJoinRound(c))
+          await c.query(
+            `INSERT INTO afterhours.online_members(room_id,profile_id,seat,joined_round) VALUES($1,$2,$3,$4) ON CONFLICT(room_id,profile_id) DO UPDATE SET active=true,seen_at=now(),joined_round=$4`,
+            [room.id, me.id, (seats[0]?.seat ?? -1) + 1, joinedRound],
+          );
+        else
+          await c.query(
+            `INSERT INTO afterhours.online_members(room_id,profile_id,seat) VALUES($1,$2,$3) ON CONFLICT(room_id,profile_id) DO UPDATE SET active=true,seen_at=now()`,
+            [room.id, me.id, (seats[0]?.seat ?? -1) + 1],
+          );
         membership = { active: true };
         await c.query(
           "UPDATE afterhours.player_discovery SET available_until=NULL WHERE profile_id IN(SELECT profile_id FROM afterhours.online_members WHERE room_id=$1 AND active)",
@@ -531,6 +607,11 @@ export function attachOnlineApi(
         [room.id, me.id],
       );
       const members = await membersFor(c, room.id);
+      // Rules for a round look at the people playing it. `members` is everyone
+      // seated, which includes anyone who joined during the round.
+      const players = roundPlayers(room, members);
+      const joinsNextCard =
+        "You’ll join in from the next card. For now, watch this one.";
       const host = room.host_profile_id === me.id;
       const input = b.input ?? {};
       const roundAnswers = (
@@ -543,7 +624,7 @@ export function attachOnlineApi(
       const handled = await nightAction(
         c,
         room,
-        members,
+        players,
         me,
         b.action,
         input,
@@ -559,11 +640,14 @@ export function attachOnlineApi(
           )
         ).rows;
         const nowProjection = projectChoices(room, members, nowAnswers, me.id);
-        if (b.action === "ready" && room.extras.ready?.length === 2) {
-          await recordRound(c, room, members, nowProjection, nowAnswers);
+        if (
+          b.action === "ready" &&
+          players.every((p) => room.extras.ready?.includes(p.id))
+        ) {
+          await recordRound(c, room, players, nowProjection, nowAnswers);
           if (room.round_number >= room.max_rounds) {
             room.status = "finished";
-            await finishNight(c, room, members);
+            await finishNight(c, room, roundPlayers(room, members));
           } else {
             room.round_number++;
             room.turn_index++;
@@ -579,17 +663,15 @@ export function attachOnlineApi(
           throw fail("This game has already started.", 409);
         // Mobile browsers suspend polling in the background. Presence is a
         // status hint; it must not remove an authenticated member's seat.
-        if (members.length !== 2)
-          throw fail(
-            "Exactly two signed-in players must join before starting.",
-          );
+        const tooFew = sizeProblem(room.mode, members.length);
+        if (tooFew) throw fail(tooFew);
         room.status = "playing";
         room.round_number = 1;
         room.turn_index = 0;
         if (room.experience_version >= 3)
-          room.extras.familiar = await knownPair(
+          room.extras.familiar = await knownGroup(
             c,
-            ...members.map((m) => m.id),
+            members.map((m) => m.id),
           );
         await beginRound(c, room, members);
         if (room.experience_version >= 3)
@@ -611,11 +693,11 @@ export function attachOnlineApi(
           input.round !== room.round_number
         )
           throw fail("This card has already changed.", 409);
-        if (members[room.turn_index % members.length]?.id !== me.id)
-          throw fail("It is your friend’s turn to choose.", 403);
+        if (actorOf(room, members)?.id !== me.id)
+          throw fail("It is another player’s turn to choose.", 403);
         if (!["truth", "dare"].includes(input.kind))
           throw fail("Choose truth or dare.");
-        if (!(await draw(c, room, members, input.kind)))
+        if (!(await draw(c, room, players, input.kind)))
           throw fail("That deck is all told. Try the other choice.");
         await saveRoom(c, room);
       } else if (b.action === "compose") {
@@ -625,8 +707,8 @@ export function attachOnlineApi(
           input.round !== room.round_number
         )
           throw fail("This round has changed.", 409);
-        if (members[room.turn_index % members.length]?.id !== me.id)
-          throw fail("It is your friend's turn to write.", 403);
+        if (actorOf(room, members)?.id !== me.id)
+          throw fail("It is another player's turn to write.", 403);
         composeLie(room, input);
         await saveRoom(c, room);
       } else if (b.action === "reflect") {
@@ -642,9 +724,16 @@ export function attachOnlineApi(
             [room.id, room.round_number],
           )
         ).rows;
+        if (!players.some((p) => p.id === me.id)) throw fail(joinsNextCard, 403);
         const projection = projectChoices(room, members, answers, me.id);
         if (!projection.choicesComplete || projection.outcome?.passed)
           throw fail("Choose together before sharing a reflection.", 409);
+        if (
+          !projection.choices.some(
+            (a) => a.id === me.id && a.answer.type !== "pass",
+          )
+        )
+          throw fail("Only players who chose can share a reflection.", 403);
         const reflection = reflectionAnswer(input.answer);
         const previous = answers.find(
           (a) => a.profile_id === me.id,
@@ -666,11 +755,12 @@ export function attachOnlineApi(
           input.round !== room.round_number
         )
           throw fail("This card has changed. Read the current card.", 409);
+        if (!players.some((p) => p.id === me.id)) throw fail(joinsNextCard, 403);
         if (
           room.current_game === "truth" &&
-          members[room.turn_index % members.length]?.id !== me.id
+          actorOf(room, members)?.id !== me.id
         )
-          throw fail("It is your friend’s turn to answer.", 403);
+          throw fail("It is another player’s turn to answer.", 403);
         if (
           room.current_game === "lies" &&
           (!room.current_card.options || room.current_card.skipped)
@@ -678,13 +768,13 @@ export function attachOnlineApi(
           throw fail("Wait for the three statements.", 409);
         if (
           room.current_game === "lies" &&
-          members[room.turn_index % members.length]?.id === me.id
+          actorOf(room, members)?.id === me.id
         )
-          throw fail("Your friend gets to guess this time.", 403);
+          throw fail("The others get to guess this time.", 403);
         const answer = validateOnlineAnswer(
           room.current_game,
           input.answer,
-          members,
+          players,
         );
         const previous = (
           await c.query(
@@ -726,12 +816,16 @@ export function attachOnlineApi(
         if (!host) throw fail("Only the host can set up the next game.", 403);
         if (room.status !== "finished")
           throw fail("Finish this game before starting another.", 409);
-        if (members.length !== 2)
-          throw fail("Both players need to be at the table.", 409);
+        if (members.length < MIN_PLAYERS)
+          throw fail("You need at least two players at the table.", 409);
         const next = nextGameRoom(input);
-        await enforceCeilings(c, ...members.map((m) => m.id), {
-          heat: next.intensity,
-        });
+        const tooMany = sizeProblem(next.mode, members.length);
+        if (tooMany) throw fail(tooMany, 409);
+        await enforceGroupCeilings(
+          c,
+          members.map((m) => m.id),
+          { heat: next.intensity },
+        );
         if (room.extras?.rematch?.roomId)
           throw fail("Your next table is already open.", 409);
         if (hasBothSides(next) && !clientKnowsBothSides(req.headers))
@@ -742,6 +836,12 @@ export function attachOnlineApi(
           "DELETE FROM afterhours.online_answers WHERE room_id=$1",
           [room.id],
         );
+        // A fresh game starts from the lounge, so everyone is in from round one.
+        if (await hasJoinRound(c))
+          await c.query(
+            "UPDATE afterhours.online_members SET joined_round=0 WHERE room_id=$1",
+            [room.id],
+          );
         const reset = await c.query(
           `UPDATE afterhours.online_rooms SET mode=$2,intensity=$3,deep=$4,max_rounds=$5,game_roster=$6,
           status=$7,round_number=$8,turn_index=$9,current_game=$10,current_card=$11,used_cards=$12,
@@ -795,7 +895,7 @@ export function attachOnlineApi(
         await recordRound(
           c,
           room,
-          members,
+          players,
           projectChoices(room, members, answers, me.id),
           answers,
           b.action === "skip",
@@ -965,10 +1065,25 @@ export function attachOnlineApi(
         if (offset >= note.bytes) throw fail("Invalid voice note offset.", 416);
         return { audio: note.audio, mime: note.metadata.mime };
       } else if (b.action === "leave") {
-        if (host) {
+        if (host && members.length > 2) {
+          // The table carries on: the next person in seat order becomes host and
+          // can share the same invitation link.
+          const next = members.find((m) => m.id !== me.id);
+          await c.query(
+            "UPDATE afterhours.online_members SET active=false WHERE room_id=$1 AND profile_id=$2",
+            [room.id, me.id],
+          );
+          await c.query(
+            "UPDATE afterhours.online_rooms SET host_profile_id=$2,revision=revision+1,touched_at=now() WHERE id=$1",
+            [room.id, next.id],
+          );
+        } else if (host) {
           room.status = "closed";
           await saveRoom(c, room);
-        } else if (room.status === "waiting")
+        } else if (room.status === "waiting" || members.length > 2)
+          // In the lounge, or at a bigger table, leaving gives up the seat so the
+          // others are not left waiting for an answer. With two players the seat
+          // is kept, so a dropped connection can come straight back.
           await c.query(
             "UPDATE afterhours.online_members SET active=false WHERE room_id=$1 AND profile_id=$2",
             [room.id, me.id],
@@ -1015,7 +1130,13 @@ export function attachOnlineApi(
             at: Date.now() + 1800,
           };
         if (finalProjection.complete)
-          await recordRound(c, room, members, finalProjection, finalAnswers);
+          await recordRound(
+            c,
+            room,
+            roundPlayers(room, members),
+            finalProjection,
+            finalAnswers,
+          );
         if (room.status === "finished") await finishNight(c, room, members);
         await saveRoom(c, room);
       }

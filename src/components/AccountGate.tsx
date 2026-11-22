@@ -21,6 +21,7 @@ import { VerificationCode } from "./VerificationCode";
 import { TableLoader } from "./TableLoading";
 import { InviteWelcome } from "./InviteWelcome";
 import { EmailEntry } from "./EmailEntry";
+import { forgetAccountProfile, rememberAccountProfile } from "../lib/landing-account";
 import type { CodeSlotsStatus } from "./reactbits/CodeSlots";
 
 export interface OnlineProfile extends PlayerProfile {
@@ -73,10 +74,12 @@ export function AccountGate({
         throw new Error(result.error.message ?? "Sign-in is taking a moment.");
       const next = result.data?.user ?? null;
       setUser(next);
+      if (!next) forgetAccountProfile();
       setName(next?.name?.slice(0, 20) ?? "");
       if (next?.emailVerified) {
         const data = await onlineRequest("/api/online/account");
         setProfile(data.adultConfirmed ? data.profile : null);
+        if (data.adultConfirmed) rememberAccountProfile(data.profile);
       } else setProfile(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not reach sign-in.");
@@ -111,12 +114,14 @@ export function AccountGate({
         : {}),
     });
     setProfile(data.profile);
+    rememberAccountProfile(data.profile);
   };
   const signOut = async () => {
     if (!accountClient) return;
     const result = await accountClient.signOut();
     if (result.error) throw new Error(result.error.message);
     clearAccountToken();
+    forgetAccountProfile();
     setUser(null);
     setProfile(null);
     setRestricted(false);

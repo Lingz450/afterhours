@@ -209,7 +209,7 @@ test("First Deal is explicit and custom setup remains available", async ({
     .getByRole("button", { name: "Make it your own", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Two Truths and a Lie 2 players" }),
+    page.getByRole("button", { name: "Two Truths and a Lie 2–8 players" }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Choose First Deal", exact: true })

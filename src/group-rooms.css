@@ -1,0 +1,87 @@
+/* Rooms of three to eight: who chose what, newcomers watching, and the pickers
+   that only appear at a bigger table. Dark first; light is generated. */
+.connection-groups {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.connection-groups li {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  background: #ffffff08;
+}
+.connection-groups strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1eee7;
+  overflow-wrap: anywhere;
+}
+.connection-groups span {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #bcae9f;
+  overflow-wrap: anywhere;
+}
+.connection-groups .is-passed {
+  border-style: dashed;
+}
+.connection-watching {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed #ffffff2e;
+  border-radius: 12px;
+  color: #cbbdae;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.online-wait-status svg {
+  flex-shrink: 0;
+}
+.online-playing-roster .roster-watching {
+  font-size: 11px;
+  color: #e6b99a;
+  border: 1px solid #e6b99a40;
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.report-picker {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.report-picker button {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 15px;
+  border: 1px solid #ffffff26;
+  border-radius: 12px;
+  background: #ffffff0a;
+  overflow-wrap: anywhere;
+}
+.report-picker button:hover {
+  background: #ffffff14;
+}
+.studio-deck-help {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #b7a898;
+}
+.next-game-decks small {
+  font-size: 11px;
+  color: #b7a898;
+}
+.lounge-roster ul {
+  max-height: none;
+}

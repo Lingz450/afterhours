@@ -27,7 +27,7 @@ const activeRoom = (
 ) => `(SELECT r.id FROM afterhours.online_members m JOIN afterhours.online_rooms r ON r.id=m.room_id
   WHERE m.profile_id=${id} AND m.active AND m.seen_at>now()-interval '55 seconds'
   AND r.status IN ('waiting','playing') AND r.expires_at>now() AND r.touched_at>now()-interval '30 minutes'
-  AND (SELECT count(*) FROM afterhours.online_members m2 WHERE m2.room_id=r.id AND m2.active)=2
+  AND (SELECT count(*) FROM afterhours.online_members m2 WHERE m2.room_id=r.id AND m2.active)>=2
   ORDER BY m.seen_at DESC,r.id LIMIT 1)`;
 const busy = (id) => `${activeRoom(id)} IS NOT NULL`;
 

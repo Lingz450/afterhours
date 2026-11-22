@@ -13,7 +13,7 @@ const pages = {
       ],
       [
         "What is private",
-        "Answers stay hidden from the other player until the relevant reveal. Text and voice in room chat are shared immediately with the other member. Messages are not end-to-end encrypted and screenshots cannot be prevented. Ask before sharing anything outside the room.",
+        "Answers stay hidden from the other players until the relevant reveal. Text and voice in room chat are shared immediately with everyone in the room. Messages are not end-to-end encrypted and screenshots cannot be prevented. Ask before sharing anything outside the room.",
       ],
       [
         "Blocking and reporting",
@@ -63,11 +63,11 @@ const pages = {
     ],
   },
   help: {
-    title: "A seat for you two",
+    title: "A seat at the table",
     sections: [
       [
-        "Bring your person",
-        "Choose Invite someone. First Deal is eight Chill rounds with Go deeper off; it opens on Would You Rather, samples the game collection, and closes with Last call. You can also choose a specific deck and make your own night. Copy the invitation. Your person signs in and joins their own seat.",
+        "Bring your people",
+        "Choose Invite someone. First Deal is eight Chill rounds with Go deeper off; it opens on Would You Rather, samples the game collection, and closes with Last call. You can also choose a specific deck and make your own night. Copy the invitation. Two people is the minimum and up to eight can play. Everyone signs in and joins their own seat, in the lounge or while a game is running. Someone who joins mid-game watches the current card and plays from the next. Both Sides is for exactly two, and a mix leaves it out when three or more play.",
       ],
       [
         "Meet a player",
@@ -75,11 +75,11 @@ const pages = {
       ],
       [
         "During the night",
-        "Choose privately and wait for the reveal. Pass freely. Use chat or voice, reply to the card, or ask for a story after a reveal. Either person can lower the mood; going further requires both. Only the host has the manual Next control, but both can mark Ready.",
+        "Choose privately and wait for the reveal. Pass freely. Use chat or voice, reply to the card, or ask for a story after a reveal. Anyone can lower the mood; going further requires everyone playing. Only the host has the manual Next control, but everyone can mark Ready.",
       ],
       [
         "Make another night",
-        "At the end, “Play again sometime?” is private unless both say yes. Mutual Regulars appear in Your people. Deal again sends a normal nudge; Pick a night proposes a time and a neutral calendar event. Play another 8 opens a new table only after two yeses.",
+        "At the end, “Play again sometime?” is private unless both say yes. Mutual Regulars appear in Your people. Deal again sends a normal nudge; Pick a night proposes a time and a neutral calendar event. Play another 8 opens a new table only after two yeses. These are for two players; at a bigger table the host carries on in the same room with Play again.",
       ],
       [
         "Codes, microphone and connection",

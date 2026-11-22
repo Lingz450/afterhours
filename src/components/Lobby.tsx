@@ -22,6 +22,7 @@ import Magnet from "./reactbits/Magnet";
 import { BrandMark } from "./BrandMark";
 import { CardScene, DeckInsignia, PrintedCard } from "./LandingCards";
 import { SampleReveal } from "./SampleReveal";
+import { ProfileAvatar } from "./ProfileSettings";
 import { FlameFrame } from "./FlameFrame";
 
 export function Logo({ onClick }: { onClick: () => void }) {
@@ -109,7 +110,7 @@ function RoomStory() {
           </li>
           <li>
             <Users size={17} />
-            One link. Just the two of you.
+            One link. Two of you, or up to eight.
           </li>
         </ul>
         <span className="room-story-note">
@@ -175,7 +176,7 @@ export function Lobby({
               transition={{ duration: 1, delay: 0.2, ease: soft }}
             >
               <p>
-                Eight card games for two adults.
+                Eight card games for adults, two to eight at a table.
                 <br />
                 Private answers, revealed together.
               </p>
@@ -197,14 +198,15 @@ export function Lobby({
                 </button>
               </div>
               <div className="hero-assurance">
-                <span className="assurance-circles">
-                  <i>YOU</i>
-                  <i>THEM</i>
+                <span className="assurance-circles" aria-hidden="true">
+                  <ProfileAvatar profile={{ avatar: 0, color: 0 }} size={32} />
+                  <ProfileAvatar profile={{ avatar: 3, color: 1 }} size={32} />
+                  <ProfileAvatar profile={{ avatar: 1, color: 3 }} size={32} />
                 </span>
                 <span>
                   Your people. Your pace.
                   <br />
-                  <b>2 players · Verified accounts</b>
+                  <b>2–8 players · Verified accounts</b>
                 </span>
               </div>
             </motion.div>

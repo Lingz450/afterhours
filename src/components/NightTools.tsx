@@ -66,14 +66,42 @@ export function NightTools({
     state.outcome?.matched,
   ]);
   if (!x || x.version < 3) return null;
+  // Who is playing this round. Someone who joined during it watches, and plays
+  // from the next card.
+  const players = state.players ?? state.members.map((m) => m.id);
+  const watching = !players.includes(state.you);
+  const crowd = players.length > 2;
   const passed =
-    state.choices.some((c) => c.answer.type === "pass") ||
-    state.outcome?.passed;
+    state.outcome?.passed ??
+    (crowd
+      ? state.choices.length > 0 &&
+        state.choices.every((c) => c.answer.type === "pass")
+      : state.choices.some((c) => c.answer.type === "pass"));
+  // "Same" is for an answer someone else at the table also gave.
+  const mine = state.choices.find((c) => c.id === state.you)?.answer;
   const same =
-    state.outcome?.matched ??
-    (state.choices.length === 2 &&
-      state.choices[0].answer.type === "choice" &&
-      state.choices[0].answer.value === state.choices[1].answer.value);
+    mine?.type === "choice" &&
+    state.choices.some(
+      (c) =>
+        c.id !== state.you &&
+        c.answer.type === "choice" &&
+        c.answer.value === mine.value,
+    );
+  // When everyone chose differently there is a follow-up to flip over.
+  const different =
+    new Set(
+      state.choices
+        .filter((c) => c.answer.type === "choice")
+        .map((c) => c.answer.value),
+    ).size > 1;
+  // "Tell me more" goes to the person a card is about, so in a bigger room it
+  // is offered only where there is one (and not to that person themselves).
+  const canAsk =
+    !crowd ||
+    (["truth", "lies", "knowme"].includes(state.game) &&
+      state.turnId !== state.you);
+  const who = (id?: string) =>
+    state.members.find((m) => m.id === id)?.name ?? "Your person";
   return (
     <section className="night-tools">
       <div
@@ -139,8 +167,9 @@ export function NightTools({
             Go deeper
           </label>
           <p>
-            Either person can keep it lighter. Going further needs both of you.
-            Changes apply to the next card.
+            {crowd
+              ? "Anyone can keep it lighter. Going further needs everyone. Changes apply to the next card."
+              : "Either person can keep it lighter. Going further needs both of you. Changes apply to the next card."}
           </p>
           <button
             className="online-primary"
@@ -169,9 +198,12 @@ export function NightTools({
                 : "Chill"}
             {x.moodProposal.deep ? " with Go deeper" : ""} next?
           </p>
-          {x.moodProposal.voted ? (
+          {watching ? (
+            <p>You’ll be able to vote from the next card.</p>
+          ) : x.moodProposal.voted ? (
             <p>
-              Your choice is saved. The mood changes only if you both agree.
+              Your choice is saved. The mood changes only if{" "}
+              {crowd ? "everyone agrees" : "you both agree"}.
             </p>
           ) : (
             <>
@@ -203,14 +235,14 @@ export function NightTools({
           )}
         </aside>
       )}
-      {reveal && state.game !== "lastcall" && !passed && (
+      {reveal && state.game !== "lastcall" && !passed && !watching && (
         <div className="reveal-reactions" aria-label="React to this reveal">
           {[
             "No way",
             "Ha",
             "Respect",
             ...(same ? ["Same"] : []),
-            "Tell me more",
+            ...(canAsk ? ["Tell me more"] : []),
           ].map((kind) => (
             <button
               key={kind}
@@ -224,7 +256,7 @@ export function NightTools({
           ))}
         </div>
       )}
-      {reveal && state.game === "rather" && !passed && !same && (
+      {reveal && state.game === "rather" && !passed && different && !state.choices.some((c) => c.answer.type === "pass") && (
         <div className="card-follow-up">
           {x.followUp ? (
             <p>What would make the other choice tempting?</p>
@@ -239,7 +271,11 @@ export function NightTools({
       )}
       {x.storyRequest && (
         <aside className="story-request">
-          <h2>Your person wants the story.</h2>
+          <h2>
+            {x.storyRequest.from
+              ? `${who(x.storyRequest.from)} wants the story.`
+              : "Your person wants the story."}
+          </h2>
           <p>Share it your way, or leave it here. No explanation needed.</p>
           {(["voice", "text", "pass"] as const).map((choice) => (
             <button
@@ -264,14 +300,16 @@ export function NightTools({
           ))}
         </aside>
       )}
-      {reveal && (
+      {reveal && !watching && (
         <button
           className="account-text-button"
           disabled={pending || x.ready.includes(state.you)}
           onClick={() => void action("ready", { round: state.round })}
         >
           {x.ready.includes(state.you)
-            ? "You’re ready"
+            ? crowd
+              ? `You’re ready · ${x.ready.length} of ${players.length}`
+              : "You’re ready"
             : "Ready for the next card"}
         </button>
       )}
@@ -282,7 +320,9 @@ export function NightTools({
           onClick={() => {
             if (
               window.confirm(
-                "Go to Last call and close this night? Both of you can pass the closing card.",
+                crowd
+                  ? "Go to Last call and close this night? Everyone can pass the closing card."
+                  : "Go to Last call and close this night? Both of you can pass the closing card.",
               )
             )
               void action("finish-early", { round: state.round });

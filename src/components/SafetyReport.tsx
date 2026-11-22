@@ -111,3 +111,35 @@ export function SafetyReport({
     </Modal>
   );
 }
+
+/** At a table of three or more, pick who you are reporting before the report form. */
+export function ReportPicker({
+  people,
+  onPick,
+  onClose,
+}: {
+  people: { id: string; name: string }[];
+  onPick: (id: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <Modal
+      open
+      onOpenChange={(v) => {
+        if (!v) onClose();
+      }}
+      title="Who are you reporting?"
+      description="Choose the player. Reports are private and reviewed by the site owner."
+    >
+      <ul className="report-picker">
+        {people.map((person) => (
+          <li key={person.id}>
+            <button type="button" onClick={() => onPick(person.id)}>
+              {person.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Modal>
+  );
+}

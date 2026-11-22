@@ -45,6 +45,10 @@ export interface OnlineState {
     | "finished"
     | "closed";
   turnId: string | null;
+  /** Who is playing this round. Anyone else joined during it and watches. */
+  players?: string[];
+  minPlayers?: number;
+  capacity?: number;
   prompt: {
     id: string;
     kind: Kind | GameId | "lastcall";
@@ -65,7 +69,13 @@ export interface OnlineState {
     passed: boolean;
     correctIndex?: number;
     guessedRight?: boolean;
+    /** Two truths and a lie, How well do you know me: each guesser and whether they were right. */
+    guessers?: { id: string; right: boolean }[];
+    rightCount?: number;
     matched?: boolean;
+    /** We belong together: players grouped by the answer they chose, biggest group first. */
+    groups?: { value: string | number; ids: string[] }[];
+    everyone?: boolean;
     /** Both Sides: for each player, their own pick and their partner's pick about them. */
     views?: { id: string; self: number; seen: number; same: boolean }[];
     matches?: number;

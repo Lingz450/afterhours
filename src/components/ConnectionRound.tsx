@@ -36,7 +36,14 @@ export function ConnectionRound({
   const shown = reflecting || reveal;
   const send = (answer: OnlineAnswer) =>
     void action("answer", { round: state.round, answer });
-  const partner = state.members.find((m) => m.id !== state.you);
+  // Who is playing this round. Someone who joined during it watches, and plays
+  // from the next card.
+  const players = state.players ?? state.members.map((m) => m.id);
+  const watching = !players.includes(state.you);
+  const crowd = players.length > 2;
+  const expectedCount = state.game === "lies" ? players.length - 1 : players.length;
+  const nameOf = (id: string) =>
+    state.members.find((m) => m.id === id)?.name ?? "Someone";
   const answered = Boolean(state.yourAnswer);
   const picking = !answered || changing;
   const chosen = picking
@@ -52,19 +59,39 @@ export function ConnectionRound({
       : answer.type === "done"
         ? answer.text || "Shared in conversation"
         : (state.prompt?.options?.[Number(answer.value)] ?? "Choice made");
+  const guessers = state.outcome?.guessers ?? [];
+  const rightCount = state.outcome?.rightCount ?? 0;
   const result = state.outcome?.passed
     ? "This round was passed."
     : state.game === "lies"
-      ? state.outcome?.guessedRight
-        ? "Lie spotted."
-        : "The bluff worked."
+      ? guessers.length > 1
+        ? rightCount === guessers.length
+          ? "Everyone spotted the lie."
+          : rightCount === 0
+            ? "The bluff fooled everyone."
+            : `${rightCount} of ${guessers.length} spotted the lie.`
+        : state.outcome?.guessedRight
+          ? "Lie spotted."
+          : "The bluff worked."
       : state.game === "knowme"
-        ? state.outcome?.guessedRight
-          ? "A good read."
-          : "Something new to know."
-        : state.outcome?.matched
-          ? "On the same wavelength."
-          : "Two different perspectives.";
+        ? guessers.length > 1
+          ? rightCount === guessers.length
+            ? "Everyone knew."
+            : rightCount === 0
+              ? "Something new for everyone."
+              : `${rightCount} of ${guessers.length} read it right.`
+          : state.outcome?.guessedRight
+            ? "A good read."
+            : "Something new to know."
+        : state.outcome?.everyone && crowd
+          ? "Everyone chose the same."
+          : state.outcome?.matched
+            ? crowd
+              ? "Some of you are on the same wavelength."
+              : "On the same wavelength."
+            : crowd
+              ? "Everyone sees it differently."
+              : "Two different perspectives.";
   return (
     <div className={`connection-round connection-${state.game}`}>
       <motion.div
@@ -111,7 +138,7 @@ export function ConnectionRound({
               <h2>Make one of them up.</h2>
               <p>
                 Two statements must be true about you. Mark the lie; we’ll
-                shuffle them before your friend guesses.
+                shuffle them before {crowd ? "everyone" : "your friend"} guesses.
               </p>
               <p className="connection-hint">
                 Need a starting point? Think about {state.prompt?.theme}.
@@ -190,17 +217,21 @@ export function ConnectionRound({
                 <p className="connection-instructions">
                   {state.game === "lies"
                     ? mine
-                      ? "Your statements are shuffled. Wait for their guess."
+                      ? crowd
+                        ? "Your statements are shuffled. Wait for their guesses."
+                        : "Your statements are shuffled. Wait for their guess."
                       : "Which one is the lie?"
                     : state.game === "knowme"
                       ? mine
                         ? "Pick your own answer."
-                        : "Guess the answer they would choose."
+                        : crowd
+                          ? `Guess the answer ${actor?.name ?? "they"} would choose.`
+                          : "Guess the answer they would choose."
                       : "Which choice feels most like you?"}
                 </p>
               )}
               {state.prompt.options.map((option, i) =>
-                shown || (state.game === "lies" && mine) ? (
+                shown || watching || (state.game === "lies" && mine) ? (
                   <div
                     className={`connection-option ${shown && state.game === "lies" && state.outcome?.correctIndex === i ? "is-correct" : ""}`}
                     key={i}
@@ -236,8 +267,17 @@ export function ConnectionRound({
           )}
           {!shown && (
             <div className="connection-choice-status">
-              {state.game === "lies" && mine ? (
-                <p role="status">Your friend is making their guess.</p>
+              {watching ? (
+                <p role="status" className="connection-watching">
+                  You joined during this round, so you’ll watch this one and
+                  play from the next card.
+                </p>
+              ) : state.game === "lies" && mine ? (
+                <p role="status">
+                  {crowd
+                    ? `The others are making their guesses. ${state.responded.length} of ${expectedCount} are in.`
+                    : "Your friend is making their guess."}
+                </p>
               ) : picking ? (
                 <div className="connection-submit">
                   <button
@@ -273,8 +313,9 @@ export function ConnectionRound({
                 <div className="connection-submit">
                   <p role="status">
                     <LockKeyhole size={15} />
-                    Your answer is in. You can change it until{" "}
-                    {partner?.name ?? "your player"} submits.
+                    {crowd
+                      ? `Your answer is in. ${state.responded.length} of ${expectedCount} have submitted. You can change it until everyone has.`
+                      : `Your answer is in. You can change it until ${nameOf(players.find((id) => id !== state.you) ?? "")} submits.`}
                   </p>
                   {state.yourAnswer?.type === "choice" && (
                     <button
@@ -295,7 +336,10 @@ export function ConnectionRound({
                 </div>
               )}
               {state.game !== "lies" && (
-                <p>Answers stay private until both of you submit.</p>
+                <p>
+                  Answers stay private until {crowd ? "everyone" : "both of you"}{" "}
+                  submit{crowd ? "s" : ""}.
+                </p>
               )}
             </div>
           )}
@@ -321,38 +365,79 @@ export function ConnectionRound({
                 )}
               </span>
               <h2>{result}</h2>
-              {state.choices.length > 0 && (
-                <ul className="connection-choices">
-                  {state.choices.map((choice) => {
-                    const player = state.members.find(
-                      (m) => m.id === choice.id,
-                    );
-                    return (
-                      <li key={choice.id}>
-                        <ProfileAvatar
-                          profile={{
-                            avatar: player?.avatar ?? 0,
-                            color: player?.color ?? 0,
-                            photo: player?.photo ?? null,
-                          }}
-                          size={34}
-                        />
-                        <div>
-                          <strong>
-                            {player?.name}
-                            {state.game === "knowme"
-                              ? choice.id === state.turnId
-                                ? " · their answer"
-                                : " · the guess"
-                              : ""}
-                          </strong>
-                          <p>{label(choice.answer)}</p>
-                        </div>
+              {state.game === "together" &&
+                crowd &&
+                !state.outcome?.passed &&
+                state.outcome?.groups && (
+                  <ul className="connection-groups" aria-label="Who chose what">
+                    {state.outcome.groups.map((group) => (
+                      <li key={String(group.value)}>
+                        <strong>
+                          {label({ type: "choice", value: group.value })}
+                        </strong>
+                        <span>
+                          {group.ids.map(nameOf).join(", ")}
+                          {group.ids.length > 1 ? ` · ${group.ids.length} of you` : ""}
+                        </span>
                       </li>
-                    );
-                  })}
-                </ul>
-              )}
+                    ))}
+                    {state.choices.some((c) => c.answer.type === "pass") && (
+                      <li className="is-passed">
+                        <strong>Passed</strong>
+                        <span>
+                          {state.choices
+                            .filter((c) => c.answer.type === "pass")
+                            .map((c) => nameOf(c.id))
+                            .join(", ")}
+                        </span>
+                      </li>
+                    )}
+                  </ul>
+                )}
+              {state.choices.length > 0 &&
+                !(
+                  state.game === "together" &&
+                  crowd &&
+                  !state.outcome?.passed &&
+                  state.outcome?.groups
+                ) && (
+                  <ul className="connection-choices">
+                    {state.choices.map((choice) => {
+                      const player = state.members.find(
+                        (m) => m.id === choice.id,
+                      );
+                      const guess = guessers.find((g) => g.id === choice.id);
+                      return (
+                        <li key={choice.id}>
+                          <ProfileAvatar
+                            profile={{
+                              avatar: player?.avatar ?? 0,
+                              color: player?.color ?? 0,
+                              photo: player?.photo ?? null,
+                            }}
+                            size={34}
+                          />
+                          <div>
+                            <strong>
+                              {player?.name}
+                              {state.game === "knowme"
+                                ? choice.id === state.turnId
+                                  ? " · their answer"
+                                  : " · the guess"
+                                : ""}
+                              {guess && crowd
+                                ? guess.right
+                                  ? " · got it"
+                                  : " · missed"
+                                : ""}
+                            </strong>
+                            <p>{label(choice.answer)}</p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               {!state.outcome?.passed && state.prompt?.followUp && (
                 <div className="connection-conversation">
                   <span>
@@ -373,12 +458,20 @@ export function ConnectionRound({
                 <div className="connection-reflection">
                   <p>
                     Write a private reflection, or talk in chat or by voice.
-                    Written reflections reveal after both of you share or pass.
+                    Written reflections reveal after{" "}
+                    {crowd ? "everyone has" : "both of you"} shared or passed.
                   </p>
-                  {state.yourReflection ? (
+                  {watching || state.yourAnswer?.type === "pass" ? (
+                    <p role="status">
+                      {watching
+                        ? "You’ll join in from the next card. For now, watch this one."
+                        : "You passed on this card, so there’s nothing to reflect on. Waiting for the others."}
+                    </p>
+                  ) : state.yourReflection ? (
                     <p role="status">
                       <LockKeyhole size={15} />
-                      Your reflection is saved. Waiting for your player.
+                      Your reflection is saved. Waiting for{" "}
+                      {crowd ? "the others" : "your player"}.
                     </p>
                   ) : (
                     <>
