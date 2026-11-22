@@ -109,3 +109,13 @@ The 19 November update adds 200 Nigerian cards, direct replies to text/voice/car
 Every room screen has a **Share this card** control (React Bits Sling Button: pull back and release, tap, or press Enter). It draws the card on a canvas in the browser, 1080 x 1350 PNG, with the game's colours, the question, its options (A to D, or the two Would You Rather choices) and the game's neon flame: halo, edge light, embers and wisps, from the same data as the on-screen frame (`src/data/flame-art.ts`). Phones that can share files open their share sheet with the picture; other browsers save `afterhours-<game>.png`. The picture is prepared while the card is on screen so the tap is instant.
 
 Only the card goes out. The image contains no names, avatars, answers, chat, room link or invitation, and nothing is uploaded; `tests/share-card.spec.ts` checks that the data behind it carries none of those. Both Sides cards are worded for "you". Two Truths and a Lie is never shareable because it shows players' own writing. Text shrinks to fit and only truncates as a last resort.
+
+## Light mode
+
+A sun/moon button in the header (landing, account and room screens) switches between the dark site and a **white** light mode. The choice is saved on the device. The site stays dark until someone picks light, and a saved choice is applied before the page paints (`public/theme-init.js`, a separate file because the security policy only allows same-origin scripts), so there is no dark flash.
+
+- **How it is built.** `tools/postcss-light-theme.mjs` is a PostCSS plugin that runs at build time and adds a light twin of every rule that sets a warm-neutral colour, under `html[data-theme="light"]`. Dark surfaces become white or near-white, light text becomes dark ink, translucent white borders become translucent dark ones, and the copper accent gets a deeper shade as text and borders (fills keep the original copper). Colour variables a stylesheet defines (such as `--paper`) are mapped by how they are used. The existing stylesheets are not edited, and new CSS gets a light version automatically.
+- **Cards stay dark.** Game cards, their neon flames and the printed card art are skipped (`CARD_ZONES` in the plugin) and keep their own faces in both themes.
+- **By hand.** Base colours, the toggle, the pure-white page and a few fixes live in `src/light-theme.css`.
+- **Tests.** `tests/light-theme-plugin.spec.ts` checks the mapping, including that every light text colour becomes readable on white. `tests/theme-toggle.spec.ts` covers saving, no flash, blocked storage and the keyboard. `tests/light-mode.spec.ts` opens 15 screens at phone and desktop width in light mode and fails on any serious accessibility or colour-contrast problem.
+

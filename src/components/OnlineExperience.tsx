@@ -24,6 +24,7 @@ import { ChatDock } from "./ChatDock";
 import { ConnectionRound } from "./ConnectionRound";
 import { BothSidesRound } from "./BothSidesRound";
 import { ShareCard } from "./ShareCard";
+import { ThemeToggle } from "./ThemeToggle";
 import { NextGame } from "./NextGame";
 import "../compact-rooms.css";
 import { shareSpecFromRoom } from "../lib/share-card";
@@ -108,6 +109,7 @@ function OnlineHome({
       <header className="online-header">
         <Logo onClick={home} />
         <div className="online-header-actions">
+          <ThemeToggle />
           <button
             className="discovery-launch"
             aria-label="Find players"

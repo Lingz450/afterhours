@@ -15,6 +15,7 @@ import {
 } from "../lib/account";
 import type { PlayerProfile } from "../lib/profile";
 import { Logo } from "./Lobby";
+import { ThemeToggle } from "./ThemeToggle";
 import { PrintedCard } from "./LandingCards";
 import { VerificationCode } from "./VerificationCode";
 import { TableLoader } from "./TableLoading";
@@ -111,10 +112,13 @@ export function AccountGate({
     <div className="online-shell account-screen">
       <header className="online-header">
         <Logo onClick={onHome} />
-        <button className="online-back" onClick={onHome}>
-          <ArrowLeft size={16} />
-          Back to the games
-        </button>
+        <div className="online-header-actions">
+          <ThemeToggle />
+          <button className="online-back" onClick={onHome}>
+            <ArrowLeft size={16} />
+            Back to the games
+          </button>
+        </div>
       </header>
       <main className="auth-layout" id="main">
         <section
