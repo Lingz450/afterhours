@@ -27,6 +27,12 @@ import { BothSidesRound } from "./BothSidesRound";
 import { PartyRound } from "./PartyRound";
 import { ShareCard } from "./ShareCard";
 import { ThemeToggle } from "./ThemeToggle";
+import {
+  ConnectionNotice,
+  PresenceLine,
+  PresenceNote,
+} from "./RoomNotice";
+import type { NoticeAction } from "../lib/room-status";
 import { NextGame } from "./NextGame";
 import "../compact-rooms.css";
 import "../group-rooms.css";
@@ -45,6 +51,7 @@ import "../online.css";
 import "../auth-design.css";
 import "../room-studio.css";
 import "../room-spacing.css";
+import "../room-notices.css";
 
 export default function OnlineExperience({ onHome }: { onHome: () => void }) {
   return (
@@ -224,6 +231,11 @@ function OnlineHome({
           roomId={roomId}
           invite={invite}
           onLeave={leave}
+          onHome={home}
+          onFind={() => {
+            leave();
+            showPlayers();
+          }}
           onEnter={(id) => enter({ id }, "")}
           onPeople={() => setPeopleOpen(true)}
         />
@@ -266,6 +278,8 @@ function OnlineTable({
   roomId,
   invite,
   onLeave,
+  onHome,
+  onFind,
   onEnter,
   onPeople,
 }: {
@@ -273,6 +287,8 @@ function OnlineTable({
   roomId: string;
   invite: string;
   onLeave: () => void;
+  onHome: () => void;
+  onFind: () => void;
   onEnter: (id: string) => void;
   onPeople: () => void;
 }) {
@@ -280,8 +296,25 @@ function OnlineTable({
     (name: string) => account.saveProfile({ ...account.profile, name }),
     [account],
   );
-  const { state, error, pending, action, connection, inviteUrl } =
-    useOnlineRoom(roomId, invite, account.profile, changeName);
+  const {
+    state,
+    error,
+    dismissError,
+    pending,
+    action,
+    connection,
+    inviteUrl,
+    notice,
+    presence,
+  } = useOnlineRoom(roomId, invite, account.profile, changeName);
+  // The one next step a message offers, done.
+  const noticeAction = (kind: NoticeAction) => {
+    if (kind === "reconnect" || kind === "rejoin") connection.reconnect();
+    else if (kind === "reload") location.reload();
+    else if (kind === "newRoom") onLeave();
+    else if (kind === "find") onFind();
+    else onHome();
+  };
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -364,13 +397,18 @@ function OnlineTable({
           <ArrowLeft size={16} />
           Leave room
         </button>
-        <span className={`online-connection connection-${connection.status}`}>
+        <span
+          className={`online-connection connection-${connection.status}`}
+          data-connection={connection.status}
+        >
           <i />
           {connection.status === "connected"
             ? "Connected"
-            : connection.status === "offline"
-              ? "Reconnecting needed"
-              : "Connecting…"}
+            : connection.status === "connecting"
+              ? "Connecting…"
+              : notice?.tone === "attention"
+                ? "Not connected"
+                : "Reconnecting…"}
         </span>
         {others.length > 0 && (
           <button
@@ -383,18 +421,34 @@ function OnlineTable({
           </button>
         )}
       </div>
-      {error && (
-        <div className="online-error online-room-error" role="alert">
-          {error}
-          <button onClick={connection.reconnect}>Reconnect</button>
+      {presence && <PresenceLine presence={presence} />}
+      {notice && state && (
+        <ConnectionNotice notice={notice} onAction={noticeAction} />
+      )}
+      {error && !notice && (
+        <div className="room-action-note" role="status">
+          <span>{error}</span>
+          <button onClick={dismissError}>Dismiss</button>
         </div>
       )}
       {waiting ? (
-        <TableLoader
-          compact
-          title="Opening your room…"
-          description="Connecting to your private table."
-        />
+        notice?.tone === "attention" ? (
+          <ConnectionNotice
+            notice={notice}
+            onAction={noticeAction}
+            variant="page"
+          />
+        ) : (
+          <TableLoader
+            compact
+            title="Opening your room…"
+            description={
+              notice
+                ? `${notice.title} ${notice.detail ?? ""}`.trim()
+                : "Connecting to your private table."
+            }
+          />
+        )
       ) : state.phase === "waiting" ? (
         <RoomWaiting
           state={state}
@@ -479,6 +533,16 @@ function OnlineTable({
                     : "Chill"}
               </span>
             </div>
+            {presence && state.phase !== "reveal" && (
+              <PresenceNote
+                presence={presence}
+                pending={Boolean(pending)}
+                onPass={() => {
+                  setStory("");
+                  void action("skip", { round: state.round });
+                }}
+              />
+            )}
             {state.game === "lastcall" ? (
               <LastCall
                 state={state}

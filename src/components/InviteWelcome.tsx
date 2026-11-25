@@ -19,7 +19,9 @@ export function InviteWelcome() {
     plan: { mode: string; heat: string; rounds: number };
     table?: { players: number; capacity: number; started: boolean };
   } | null>(null);
-  const [error, setError] = useState("");
+  // Why the invitation cannot be shown: the link is no good, or we could not ask.
+  const [error, setError] = useState<"" | "network" | "closed" | "expired" | "full" | "gone">("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const query = new URLSearchParams(location.search),
       roomId = query.get("online"),
@@ -33,22 +35,61 @@ export function InviteWelcome() {
       signal: abort.signal,
     })
       .then(async (r) => {
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.error);
+        const data = await r.json().catch(() => null);
+        if (!r.ok) {
+          // A server that is struggling is not the same as a link that is no good.
+          if (r.status >= 500) throw new TypeError("unreachable");
+          throw Object.assign(new Error("gone"), { code: data?.code });
+        }
+        setError("");
         setPreview(data);
       })
       .catch((e) => {
-        if (!abort.signal.aborted) setError(e.message);
+        if (abort.signal.aborted) return;
+        setError(
+          e instanceof TypeError
+            ? "network"
+            : e.code === "room_closed"
+              ? "closed"
+              : e.code === "room_expired"
+                ? "expired"
+                : e.code === "room_full"
+                  ? "full"
+                  : "gone",
+        );
       });
     return () => abort.abort();
-  }, []);
+  }, [attempt]);
+  if (error === "network")
+    return (
+      <aside className="invite-welcome" role="status">
+        <h2>We couldn’t open this invitation.</h2>
+        <p>
+          This is usually the connection. Your link is fine, so try again in a
+          moment.
+        </p>
+        <button className="account-text-button" onClick={() => setAttempt((n) => n + 1)}>
+          Try again
+        </button>
+      </aside>
+    );
   if (error)
     return (
       <aside className="invite-welcome" role="status">
-        <h2>This seat is unavailable.</h2>
+        <h2>
+          {error === "closed"
+            ? "This room was closed."
+            : error === "expired"
+              ? "This invitation has expired."
+              : error === "full"
+                ? "This table is full."
+                : "This seat is unavailable."}
+        </h2>
         <p>
-          Ask your person for a new invitation. You can still sign in and create
-          your own table.
+          {error === "full"
+            ? "Ask your person to make room"
+            : "Ask your person for a new invitation"}
+          . You can still sign in and create your own table.
         </p>
       </aside>
     );

@@ -153,6 +153,14 @@ export function validateOnlineAnswer(game, value, members) {
   throw fail("Choose one of the options on this card.");
 }
 
+/**
+ * Leaving a two-player table keeps the seat, so a dropped connection can walk
+ * straight back in. The seat is marked by pushing seen_at far into the past
+ * (see LEFT_MARK); no room stays open that long on its own, so anything older
+ * than LEFT_AFTER means the player chose to leave, not that they lost signal.
+ */
+const LEFT_MARK = "interval '1 day'";
+const LEFT_AFTER = "interval '6 hours'";
 async function membersFor(c, id) {
   const joinRound = (await hasJoinRound(c))
     ? "m.joined_round"
@@ -162,6 +170,7 @@ async function membersFor(c, id) {
       `SELECT ${joinRound} AS joined_round,p.id,p.display_name AS name,p.avatar,p.color,p.bio,
     CASE WHEN p.preferences->>'photoVisibility'='played' AND NOT EXISTS(SELECT 1 FROM afterhours.pair_cards k JOIN afterhours.online_members peer ON peer.room_id=m.room_id AND peer.profile_id<>p.id AND peer.active WHERE k.first_id=least(p.id,peer.profile_id) AND k.second_id=greatest(p.id,peer.profile_id)) THEN NULL ELSE p.photo END AS photo,m.seat,
     m.seen_at>now()-interval '25 seconds' AS online,
+    m.seen_at<now()-${LEFT_AFTER} AS left_room,
     m.typing_at>now()-interval '3 seconds' AS typing
     FROM afterhours.online_members m JOIN afterhours.profiles p ON p.id=m.profile_id
     WHERE m.room_id=$1 AND m.active ORDER BY m.seat`,
@@ -379,10 +388,47 @@ export function attachOnlineApi(
             ).rows[0].n,
           )
         : 0;
-      if (!r)
-        return res.status(404).json({
-          error: "This seat is unavailable. Ask your person for a new link.",
-        });
+      if (!r) {
+        // Say why, so someone opening an old or full link knows what to do.
+        // Only a holder of the invitation can learn this, and only the state of
+        // the room: never who is in it.
+        const why = uuid(req.body.roomId)
+          ? (
+              await pool.query(
+                `SELECT r.status,r.mode,
+                (r.expires_at<=now() OR r.touched_at<=now()-interval '30 minutes') AS expired,
+                (SELECT count(*) FROM afterhours.online_members m WHERE m.room_id=r.id AND m.active)::int AS seated
+                FROM afterhours.online_rooms r WHERE r.id=$1 AND r.invite_hash=$2`,
+                [req.body.roomId, hash(req.body.invite)],
+              )
+            ).rows[0]
+          : undefined;
+        const [code, error] = !why
+          ? [
+              "room_unavailable",
+              "This seat is unavailable. Ask your person for a new link.",
+            ]
+          : why.status === "closed"
+            ? [
+                "room_closed",
+                "The host closed this room. Ask your person for a new link.",
+              ]
+            : why.expired
+              ? [
+                  "room_expired",
+                  "This invitation has expired. Ask your person for a new link.",
+                ]
+              : why.seated >= (why.mode === "bothsides" ? 2 : MAX_PLAYERS)
+                ? [
+                    "room_full",
+                    "This table is full. Ask your person to make room, or start your own.",
+                  ]
+                : [
+                    "room_unavailable",
+                    "This seat is unavailable. Ask your person for a new link.",
+                  ];
+        return res.status(404).json({ error, code });
+      }
       await event(
         pool,
         "invite_opened",
@@ -432,6 +478,7 @@ export function attachOnlineApi(
       res.status(e.status ?? 503).json({
         ok: false,
         error: e.status ? e.message : "The room is taking a moment. Try again.",
+        ...(e.code ? { code: e.code } : {}),
       });
     } finally {
       c?.release();
@@ -517,22 +564,34 @@ export function attachOnlineApi(
         const { room, invite } = await createAccountRoom(c, me.id, b.input);
         return { room: await snapshot(c, room, me.id), invite };
       }
-      if (!uuid(b.roomId)) throw fail("This invitation is not valid.");
+      if (!uuid(b.roomId))
+        throw fail("This invitation is not valid.", 400, "room_unavailable");
       const room = (
         await c.query(
           "SELECT * FROM afterhours.online_rooms WHERE id=$1 FOR UPDATE",
           [b.roomId],
         )
       ).rows[0];
+      if (!room)
+        throw fail(
+          "We can’t find this room. Ask your friend for a new invitation.",
+          404,
+          "room_unavailable",
+        );
+      if (room.status === "closed")
+        throw fail(
+          "The host closed this room. Start a new room to keep playing.",
+          404,
+          "room_closed",
+        );
       if (
-        !room ||
-        room.status === "closed" ||
         new Date(room.expires_at) < new Date() ||
         Date.now() - new Date(room.touched_at).getTime() > 1800000
       )
         throw fail(
-          "This room has closed. Ask your friend for a new invitation.",
+          "This room has expired. Start a new room to keep playing.",
           404,
+          "room_expired",
         );
       const block = await c.query(
         `SELECT 1 FROM afterhours.player_blocks b JOIN afterhours.online_members m
@@ -541,7 +600,7 @@ export function attachOnlineApi(
         OR (b.blocked_id=$1 AND b.blocker_id=m.profile_id) LIMIT 1`,
         [me.id, room.id],
       );
-      if (block.rows.length) throw fail("This room is not available.", 403);
+      if (block.rows.length) throw fail("This room is not available.", 403, "room_unavailable");
       let membership = (
         await c.query(
           "SELECT * FROM afterhours.online_members WHERE room_id=$1 AND profile_id=$2",
@@ -566,9 +625,14 @@ export function attachOnlineApi(
           throw fail(
             "This game has started. Join your friend’s next room.",
             409,
+            "room_full",
           );
         if (typeof b.invite !== "string" || hash(b.invite) !== room.invite_hash)
-          throw fail("You need an invitation to join this room.", 403);
+          throw fail(
+            "You need the invite link to join this room. Ask the host to send it again.",
+            403,
+            "invite_required",
+          );
         const seats = (
           await c.query(
             "SELECT seat,active FROM afterhours.online_members WHERE room_id=$1 ORDER BY seat DESC",
@@ -580,6 +644,7 @@ export function attachOnlineApi(
           throw fail(
             `This room is full. A room holds up to ${MAX_PLAYERS} players.`,
             409,
+            "room_full",
           );
         if (seated >= maxPlayersFor(room.mode))
           throw fail(
@@ -587,6 +652,7 @@ export function attachOnlineApi(
               ? "Both Sides is a two-player game, and this table already has its two."
               : "This room is full.",
             409,
+            "room_full",
           );
         // Joining a running game: watch the round on the table, play from the next.
         const joinedRound = room.status === "playing" ? room.round_number : 0;
@@ -607,12 +673,20 @@ export function attachOnlineApi(
         );
       }
       if (!membership?.active)
-        throw fail("You are not a member of this room.", 403);
+        throw fail(
+          "You’re no longer at this table.",
+          403,
+          "not_member",
+        );
       if (
         room.experience_version >= 3 &&
         req.headers["x-afterhours-edition"] !== "3"
       )
-        throw fail("Reload Afterhours to join this newer table.", 409);
+        throw fail(
+          "Afterhours has been updated. Reload to join this table.",
+          409,
+          "reload_needed",
+        );
       if (
         (connectionGames.includes(room.mode) ||
           (room.mode === "mix" &&
@@ -621,11 +695,23 @@ export function attachOnlineApi(
             ))) &&
         !["2", "3"].includes(req.headers["x-afterhours-edition"])
       )
-        throw fail("Reload Afterhours to play this newer game.", 409);
+        throw fail(
+          "Afterhours has been updated. Reload to play this game.",
+          409,
+          "reload_needed",
+        );
       if (hasBothSides(room) && !clientKnowsBothSides(req.headers))
-        throw fail("Reload Afterhours to play this newer game.", 409);
+        throw fail(
+          "Afterhours has been updated. Reload to play this game.",
+          409,
+          "reload_needed",
+        );
       if (hasPartyGames(room) && !clientKnowsPartyGames(req.headers))
-        throw fail("Reload Afterhours to play this newer game.", 409);
+        throw fail(
+          "Afterhours has been updated. Reload to play this game.",
+          409,
+          "reload_needed",
+        );
       await c.query(
         "UPDATE afterhours.online_members SET seen_at=now() WHERE room_id=$1 AND profile_id=$2",
         [room.id, me.id],
@@ -858,7 +944,11 @@ export function attachOnlineApi(
         if (room.extras?.rematch?.roomId)
           throw fail("Your next table is already open.", 409);
         if (hasBothSides(next) && !clientKnowsBothSides(req.headers))
-          throw fail("Reload Afterhours to play this newer game.", 409);
+          throw fail(
+          "Afterhours has been updated. Reload to play this game.",
+          409,
+          "reload_needed",
+        );
         // Answers are keyed by round number, which starts again at 1. The chat
         // and each account's played-card history stay as they are.
         await c.query(
@@ -1119,7 +1209,7 @@ export function attachOnlineApi(
           );
         else
           await c.query(
-            "UPDATE afterhours.online_members SET seen_at=now()-interval '1 minute' WHERE room_id=$1 AND profile_id=$2",
+            `UPDATE afterhours.online_members SET seen_at=now()-${LEFT_MARK} WHERE room_id=$1 AND profile_id=$2`,
             [room.id, me.id],
           );
         return { left: true };

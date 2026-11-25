@@ -30,6 +30,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "./ui/dialog";
+import "../room-notices.css";
 import { AudioNote, VoiceMessage } from "./AudioNote";
 import { clockText } from "../lib/audio-time";
 import { useVoiceNote } from "../lib/use-voice-note";
@@ -269,7 +270,7 @@ function ChatPanel({
               ? `${room.members.length} ${room.members.length === 1 ? "person" : "people"} in the room`
               : room.status === "connecting"
                 ? "Pulling up a chair…"
-                : "Waiting for a connection"}
+                : (room.notice?.title ?? "Waiting for a connection")}
           </p>
         </div>
         <button
@@ -508,14 +509,27 @@ function ChatPanel({
           </div>
         )}
       </div>
-      {room.error && (
-        <div className="chat-error" role="status">
+      {room.notice ? (
+        <div className="chat-error" role="status" data-chat-notice={room.notice.id}>
           <WifiOff size={14} />
-          <span>{room.error}</span>
-          {room.status !== "connected" && (
-            <button onClick={room.reconnect}>Reconnect</button>
+          <span>
+            {room.notice.title} {room.notice.detail}
+          </span>
+          {(room.notice.action?.kind === "reconnect" ||
+            room.notice.action?.kind === "rejoin") && (
+            <button onClick={room.reconnect}>{room.notice.action.label}</button>
           )}
         </div>
+      ) : (
+        room.error && (
+          <div className="chat-error" role="status">
+            <WifiOff size={14} />
+            <span>{room.error}</span>
+            {room.status !== "connected" && (
+              <button onClick={room.reconnect}>Reconnect</button>
+            )}
+          </div>
+        )
       )}
       {voice.error && (
         <div className="chat-error" role="status">
