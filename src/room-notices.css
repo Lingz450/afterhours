@@ -1,0 +1,249 @@
+/* Calm messages about the connection, the seat, and who is away. Warm, never
+   red: the one accent is copper, on the same ink surfaces as the rest of the
+   room. The light theme is generated from these dark values. */
+
+.room-notice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid #e6b99a30;
+  border-radius: 14px;
+  background: #2a211c;
+  color: #f4e4d6;
+  min-width: 0;
+}
+.room-notice--attention {
+  border-color: #e6b99a66;
+}
+.room-notice__icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #e6b99a1f;
+  color: #e6b99a;
+}
+.room-notice__copy {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.room-notice__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.room-notice__detail {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d4bfae;
+  overflow-wrap: anywhere;
+}
+.room-notice__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-left: auto;
+}
+.room-notice__button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: #e6b99a;
+  color: #30231b;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background 250ms;
+}
+.room-notice__button:hover {
+  background: #f0c8ac;
+}
+.room-notice__link {
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 14px;
+  color: #d6bca4;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.room-notice__button:focus-visible,
+.room-notice__link:focus-visible,
+.room-presence-note button:focus-visible {
+  outline: 2px solid #e6b99a;
+  outline-offset: 3px;
+}
+
+/* The whole-screen version: a room that never opened. */
+.room-notice--page {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  max-width: 520px;
+  margin: clamp(48px, 12vh, 120px) auto;
+  padding: 36px 28px;
+  text-align: center;
+}
+.room-notice--page .room-notice__icon {
+  width: 56px;
+  height: 56px;
+}
+.room-notice--page .room-notice__copy {
+  flex: none;
+}
+.room-notice--page .room-notice__title {
+  font-size: clamp(22px, 4vw, 28px);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.room-notice--page .room-notice__detail {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.room-notice--page .room-notice__actions {
+  flex-direction: column;
+  margin-left: 0;
+  width: 100%;
+}
+.room-notice--page .room-notice__button {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+/* Who is away, in one small line under the toolbar. */
+.room-presence-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d4bfae;
+  overflow-wrap: anywhere;
+}
+.room-presence-line i {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e6b99a;
+}
+.room-presence-line--left i {
+  background: #8d8176;
+}
+
+/* The round waiting for someone, with the host's way to carry on. */
+.room-presence-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 1px solid #e6b99a30;
+  border-radius: 14px;
+  background: #2a211c;
+  color: #f4e4d6;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.room-presence-note > div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.room-presence-note strong {
+  display: block;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.room-presence-note span {
+  display: block;
+  color: #d4bfae;
+}
+.room-presence-note button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  border: 1px solid #e6b99a66;
+  color: #f4e4d6;
+  font-weight: 650;
+  text-align: center;
+}
+.room-presence-note button small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #cdb9a8;
+}
+.room-presence-note button:disabled {
+  opacity: 0.55;
+}
+
+/* A message about one thing that did not go through. */
+.room-action-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid #e6b99a30;
+  border-radius: 12px;
+  background: #2a211c;
+  color: #f4e4d6;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.room-action-note button {
+  min-height: 44px;
+  padding: 0 8px;
+  flex-shrink: 0;
+  color: #d6bca4;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 640px) {
+  .room-notice {
+    flex-wrap: wrap;
+  }
+  .room-notice__actions {
+    width: 100%;
+    margin-left: 50px;
+  }
+  .room-notice--page .room-notice__actions {
+    margin-left: 0;
+  }
+}
+
+/* The side chat's version: the same calm message, in the chat's small space. */
+.chat-error[data-chat-notice] {
+  border-color: #e6b99a40;
+  background: #2a211c;
+  color: #f4e4d6;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  gap: 9px;
+}
+.chat-error[data-chat-notice] > button {
+  color: #f0c8ac;
+  font-size: 13px;
+  min-height: 32px;
+}
+
+@media (max-width: 400px) {
+  .room-notice__actions {
+    margin-left: 0;
+  }
+}

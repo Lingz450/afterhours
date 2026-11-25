@@ -1,5 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { onlineRequest } from "./account";
+import {
+  AWAY_FOR_A_WHILE,
+  TROUBLE_AFTER,
+  classifyProblem,
+  connectionNotice,
+  isFatal,
+  presenceNotice,
+  retryDelay,
+  type Departed,
+  type RoomProblem,
+} from "./room-status";
 import type { RoomConnection } from "./use-room";
 import type { ChatMessage, Member, PublicTable } from "./room-types";
 import type { GameId, Heat, Kind, Mode } from "../data/prompts";
@@ -28,7 +45,11 @@ export interface OnlineState {
   revision: number;
   hostId: string;
   you: string;
-  members: (Member & { online: boolean })[];
+  members: (Member & {
+    online: boolean;
+    /** Left a two-player table but kept the seat. */
+    left_room?: boolean;
+  })[];
   typing: Member[];
   mode: Mode;
   heat: Heat;
@@ -111,6 +132,21 @@ export interface OnlineState {
 }
 const messageOf = (e: unknown) =>
   e instanceof Error ? e.message : "The room is taking a moment. Try again.";
+const subscribeOnline = (notify: () => void) => {
+  window.addEventListener("online", notify);
+  window.addEventListener("offline", notify);
+  return () => {
+    window.removeEventListener("online", notify);
+    window.removeEventListener("offline", notify);
+  };
+};
+/** What the browser believes about this device's connection. */
+export const useBrowserOnline = () =>
+  useSyncExternalStore(
+    subscribeOnline,
+    () => navigator.onLine,
+    () => true,
+  );
 export function useOnlineRoom(
   roomId: string,
   invite: string,
@@ -157,8 +193,22 @@ export function useOnlineRoom(
       }
     : rawState;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [status, setStatus] = useState<RoomConnection["status"]>("connecting");
+  const browserOnline = useBrowserOnline();
+  // The failure behind trouble the player should hear about. A single bad
+  // answer is not trouble (see TROUBLE_AFTER), so a blip shows nothing.
+  const [problem, setProblem] = useState<RoomProblem | null>(null);
   const [error, setError] = useState("");
+  const [departed, setDeparted] = useState<Departed[]>([]);
+  const [longAway, setLongAway] = useState<string[]>([]);
+  const awaySince = useRef(new Map<string, number>());
+  const known = useRef<{
+    members: { id: string; name: string }[];
+    hostId: string;
+    revision: number;
+  } | null>(null);
+  // Set by the poll loop so an action that fails can ask "are we still there?"
+  const wake = useRef<() => void>(() => {});
+  const stopPolling = useRef<() => void>(() => {});
   const [pending, setPending] = useState("");
   const [retry, setRetry] = useState(0);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
@@ -173,11 +223,43 @@ export function useOnlineRoom(
   const lastTyping = useRef(0);
   const inviteUrl = `${location.origin}/?online=${roomId}${invite ? `&invite=${encodeURIComponent(invite)}` : ""}`;
   const accept = useCallback((next: OnlineState) => {
+    const before = known.current;
+    // A slow answer must not undo a newer one.
+    if (before && before.revision > next.revision) return;
     const receivedAt = Date.now();
     setClock(receivedAt);
-    setState((old) =>
-      old && old.revision > next.revision ? old : { ...next, receivedAt },
+    setState({ ...next, receivedAt });
+    // Who has gone since the last look: seats given up, not dropped signal.
+    const seated = new Set(next.members.map((m) => m.id));
+    const gone = (before?.members ?? []).filter(
+      (m) => m.id !== next.you && !seated.has(m.id),
     );
+    setDeparted((old) => {
+      const kept = old.filter(
+        (d) => !seated.has(d.id) && !gone.some((g) => g.id === d.id),
+      );
+      return gone.length === 0 && kept.length === old.length
+        ? old
+        : [
+            ...kept,
+            ...gone.map((g) => ({
+              id: g.id,
+              name: g.name,
+              round: next.round,
+              wasHost: before?.hostId === g.id,
+            })),
+          ];
+    });
+    known.current = {
+      members: next.members.map((m) => ({ id: m.id, name: m.name })),
+      hostId: next.hostId,
+      revision: next.revision,
+    };
+    for (const m of next.members) {
+      if (m.online || m.id === next.you) awaySince.current.delete(m.id);
+      else if (!awaySince.current.has(m.id))
+        awaySince.current.set(m.id, receivedAt);
+    }
   }, []);
   const request = useCallback(
     (action: string, input: unknown = {}, signal?: AbortSignal) =>
@@ -190,15 +272,30 @@ export function useOnlineRoom(
   );
   useEffect(() => {
     let disposed = false;
-    let timer: ReturnType<typeof setTimeout>;
+    let stopped = false;
+    let running = false;
+    let joined = false;
+    let failures = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const abort = new AbortController();
-    const poll = async (initial: boolean) => {
+    const schedule = (delay: number) => {
+      clearTimeout(timer);
+      if (!disposed && !stopped) timer = setTimeout(() => void poll(), delay);
+    };
+    // Joining is repeated until it has worked once. A first attempt that failed
+    // on a weak connection must not be followed by polls, which only work for
+    // someone who is already seated.
+    const poll = async () => {
+      if (disposed || running || stopped) return;
+      running = true;
+      clearTimeout(timer);
       try {
-        const data = await request(initial ? "join" : "poll", {}, abort.signal);
+        const data = await request(joined ? "poll" : "join", {}, abort.signal);
         if (disposed) return;
+        joined = true;
+        failures = 0;
         accept(data.room);
-        setStatus("connected");
-        setError("");
+        setProblem(null);
         const requestSequence = ++sequence.current;
         const hydrated: ChatMessage[] = [];
         for (const message of data.room.messages as ChatMessage[]) {
@@ -248,7 +345,9 @@ export function useOnlineRoom(
                   ),
                 );
             } catch (e) {
-              if (!disposed) failedAudio.current.set(message.id, messageOf(e));
+              // No signal is not a broken voice note: leave it to load on the next look.
+              if (!disposed && !abort.signal.aborted && !classifyProblem(e).kind.startsWith("network"))
+                failedAudio.current.set(message.id, messageOf(e));
             }
           }
           hydrated.push({
@@ -269,26 +368,81 @@ export function useOnlineRoom(
         for (const id of failedAudio.current.keys())
           if (!keep.has(id)) failedAudio.current.delete(id);
       } catch (e) {
-        if (!disposed) {
-          setStatus("offline");
-          setError(messageOf(e));
-        }
+        if (disposed || abort.signal.aborted) return;
+        const next = classifyProblem(e);
+        if (isFatal(next.kind)) {
+          stopped = true;
+          setProblem(next);
+        } else if (++failures >= TROUBLE_AFTER) setProblem(next);
       } finally {
-        if (!disposed)
-          timer = setTimeout(
-            () => void poll(false),
-            document.hidden ? 5000 : 1400,
-          );
+        running = false;
+        schedule(retryDelay(failures, document.hidden, Math.random()));
       }
     };
-    void poll(true);
+    // Coming back to the page, or the network coming back, should not wait out
+    // a slow retry.
+    const nudge = () => {
+      if (!document.hidden) void poll();
+    };
+    wake.current = nudge;
+    stopPolling.current = () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+    const onVisible = () => {
+      if (!document.hidden) void poll();
+    };
+    window.addEventListener("online", nudge);
+    window.addEventListener("focus", nudge);
+    window.addEventListener("pageshow", nudge);
+    document.addEventListener("visibilitychange", onVisible);
+    void poll();
     return () => {
       disposed = true;
       abort.abort();
       clearTimeout(timer);
+      window.removeEventListener("online", nudge);
+      window.removeEventListener("focus", nudge);
+      window.removeEventListener("pageshow", nudge);
+      document.removeEventListener("visibilitychange", onVisible);
       if (typingTimer.current) clearTimeout(typingTimer.current);
     };
   }, [roomId, request, retry, accept]);
+  // Someone who has been away a while: the host is offered a way to carry on.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = Date.now();
+      const next = [...awaySince.current]
+        .filter(([, since]) => now - since >= AWAY_FOR_A_WHILE)
+        .map(([id]) => id)
+        .sort();
+      setLongAway((old) =>
+        old.length === next.length && old.every((id, i) => id === next[i])
+          ? old
+          : next,
+      );
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+  // A message about what went wrong with one action fades by itself.
+  useEffect(() => {
+    if (!error) return;
+    const timer = setTimeout(() => setError(""), 9000);
+    return () => clearTimeout(timer);
+  }, [error]);
+  /** What to do when something the player did did not go through. */
+  const failed = useCallback((e: unknown) => {
+    const next = classifyProblem(e);
+    if (isFatal(next.kind)) {
+      stopPolling.current();
+      setProblem(next);
+    } else if (next.kind === "network" || next.kind === "server") {
+      setError("That didn’t go through. Nothing is lost. Try again in a moment.");
+      wake.current();
+    } else setError(next.message);
+  }, []);
+  const status: RoomConnection["status"] =
+    problem || !browserOnline ? "offline" : state ? "connected" : "connecting";
   const action = useCallback(
     async (name: string, input: unknown = {}) => {
       if (pending) return false;
@@ -299,18 +453,22 @@ export function useOnlineRoom(
         if (data.room) accept(data.room);
         return true;
       } catch (e) {
-        setError(messageOf(e));
+        failed(e);
         return false;
       } finally {
         setPending("");
       }
     },
-    [request, accept, pending],
+    [request, accept, pending, failed],
   );
   const send: RoomConnection["send"] = useCallback(
     async (payload) => {
       if (status !== "connected") {
-        setError("Reconnect before sending. Your draft is still here.");
+        setError(
+          browserOnline
+            ? "We’re reconnecting. Your draft is still here, so send it once we’re back."
+            : "You’re offline. Your draft is still here, so send it once you’re back.",
+        );
         return false;
       }
       const abort = new AbortController();
@@ -436,18 +594,23 @@ export function useOnlineRoom(
         setError("");
         return true;
       } catch (e) {
-        setError(
-          abort.signal.aborted
-            ? "Upload paused. Your recording is still here—send it again to resume."
-            : messageOf(e),
-        );
+        if (abort.signal.aborted)
+          setError(
+            "Upload paused. Your recording is still here—send it again to resume.",
+          );
+        else if (payload.type === "voice" && classifyProblem(e).kind === "network") {
+          setError(
+            "Your voice note didn’t finish uploading. Your recording is still here, and sending it again picks up where it stopped.",
+          );
+          wake.current();
+        } else failed(e);
         return false;
       } finally {
         setUploadProgress(null);
         if (sendAbort.current === abort) sendAbort.current = null;
       }
     },
-    [request, status],
+    [request, status, browserOnline, failed],
   );
   const setTyping = useCallback(
     (active: boolean) => {
@@ -477,6 +640,29 @@ export function useOnlineRoom(
           prompt: state.prompt,
         }
       : null;
+  const notice = connectionNotice({
+    browserOnline,
+    problem,
+    hasInvite: Boolean(invite),
+    isHost: Boolean(state) && state?.hostId === profile.id,
+  });
+  // While this player cannot see the room, what others are doing is unknown.
+  const presence =
+    state && !notice
+      ? presenceNotice({
+          you: state.you,
+          hostId: state.hostId,
+          members: state.members.map((m) => ({
+            id: m.id,
+            name: m.name,
+            online: m.online,
+            left: m.left_room,
+          })),
+          departed,
+          round: state.round,
+          longAway,
+        })
+      : null;
   const connection: RoomConnection = {
     roomId,
     inviteUrl,
@@ -487,6 +673,7 @@ export function useOnlineRoom(
     },
     status,
     error,
+    notice,
     clearError: () => setError(""),
     messages,
     members: state?.members ?? [],
@@ -498,8 +685,19 @@ export function useOnlineRoom(
     setTyping,
     reconnect: () => {
       failedAudio.current.clear();
+      setError("");
       setRetry((v) => v + 1);
     },
   };
-  return { state, error, pending, action, connection, inviteUrl };
+  return {
+    state,
+    error,
+    dismissError: () => setError(""),
+    pending,
+    action,
+    connection,
+    inviteUrl,
+    notice,
+    presence,
+  };
 }

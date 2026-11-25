@@ -164,6 +164,7 @@ export function attachDiscoveryApi(
         error: error.status
           ? error.message
           : "Finding players is taking a moment. Try again.",
+        ...(error.code ? { code: error.code } : {}),
       });
     } finally {
       c?.release();
@@ -428,8 +429,9 @@ export function attachDiscoveryApi(
             req.headers["x-afterhours-edition"] !== "3"
           )
             throw fail(
-              "Reload Afterhours before accepting this newer table.",
+              "Afterhours has been updated. Reload to accept this table.",
               409,
+              "reload_needed",
             );
           if (
             (["lies", "knowme", "together", "takes", "meld", "whosaid", "rank"].includes(
@@ -438,19 +440,31 @@ export function attachDiscoveryApi(
               (request.mode === "mix" && request.edition >= 2)) &&
             !["2", "3"].includes(req.headers["x-afterhours-edition"])
           )
-            throw fail("Reload Afterhours to play this newer game.", 409);
+            throw fail(
+              "Afterhours has been updated. Reload to play this game.",
+              409,
+              "reload_needed",
+            );
           if (
             (request.mode === "bothsides" ||
               (request.mode === "mix" && request.edition === 2)) &&
             !clientKnowsBothSides(req.headers)
           )
-            throw fail("Reload Afterhours to play this newer game.", 409);
+            throw fail(
+              "Afterhours has been updated. Reload to play this game.",
+              409,
+              "reload_needed",
+            );
           if (
             (["takes", "meld", "whosaid", "rank"].includes(request.mode) ||
               (request.mode === "mix" && request.edition === 3)) &&
             !clientKnowsPartyGames(req.headers)
           )
-            throw fail("Reload Afterhours to play this newer game.", 409);
+            throw fail(
+              "Afterhours has been updated. Reload to play this game.",
+              409,
+              "reload_needed",
+            );
           await canMeet(c, me, request.sender_id);
           await enforceCeilings(c, me, request.sender_id, {
             heat: request.intensity,

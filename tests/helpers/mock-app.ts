@@ -48,6 +48,15 @@ export type MockOptions = {
   invite?: string;
   extra?: Record<string, unknown>;
   prompt?: { text: string; options?: string[] };
+  /**
+   * Decide how the room route answers one request. Return "abort" for a request
+   * that never reaches the server, { status, json } for a server answer, or
+   * nothing to answer normally with the room.
+   */
+  respond?: (
+    body: { action?: string; invite?: string; [key: string]: unknown },
+    state: any,
+  ) => "abort" | { status: number; json: unknown } | void;
 };
 
 const four = ["Quietly, in daily habits", "Out loud, in words", "With small gifts", "In long hugs"];
@@ -143,6 +152,11 @@ export async function mockRoom(page: Page, o: MockOptions = {}) {
           },
         },
       });
+    if (o.respond && path.endsWith("/room")) {
+      const answer = o.respond(route.request().postDataJSON() ?? {}, state);
+      if (answer === "abort") return route.abort("internetdisconnected");
+      if (answer) return route.fulfill({ status: answer.status, json: answer.json });
+    }
     return route.fulfill({ json: { ok: true, room: state } });
   });
   await page.goto(

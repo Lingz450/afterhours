@@ -13,6 +13,7 @@ import {
 } from "./room-types";
 import { readLocal, writeLocal } from "./storage";
 import type { PlayerProfile } from "./profile";
+import type { RoomNotice } from "./room-status";
 
 function tabId(): string {
   try {
@@ -257,6 +258,8 @@ export function useRoom(
   };
 }
 export type RoomConnection = Omit<ReturnType<typeof useRoom>, "localOnly"> & {
+  /** Plain-language trouble with this player's connection or seat (online rooms). */
+  notice?: RoomNotice | null;
   inviteUrl?: string;
   localOnly?: boolean;
   uploadProgress?: number | null;

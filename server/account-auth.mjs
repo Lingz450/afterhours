@@ -1,7 +1,12 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
-export const onlineError = (message, status = 400) =>
-  Object.assign(new Error(message), { status });
+/**
+ * A message a player can read, an HTTP status, and optionally a short `code`
+ * so the app can tell one problem from another (not seated, room closed,
+ * room expired…) without matching on wording.
+ */
+export const onlineError = (message, status = 400, code) =>
+  Object.assign(new Error(message), { status, ...(code ? { code } : {}) });
 let keyUrl;
 let keySet;
 export async function verifiedIdentity(
