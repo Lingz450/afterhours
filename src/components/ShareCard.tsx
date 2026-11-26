@@ -37,7 +37,8 @@ export function ShareCard({ spec }: { spec: ShareCardSpec | null }) {
   const send = async () => {
     setStatus("Making your card…");
     try {
-      const ready = prepared.current?.key === key ? prepared.current.blob : null;
+      const ready =
+        prepared.current?.key === key ? prepared.current.blob : null;
       const outcome = await shareCardImage(spec, ready);
       setStatus(
         outcome === "shared"
@@ -55,9 +56,7 @@ export function ShareCard({ spec }: { spec: ShareCardSpec | null }) {
     <section className="share-card" aria-label="Share this card">
       <div className="share-card-copy">
         <strong>Share this card</strong>
-        <span>
-          Only the card goes out, as a picture. No names, answers or chat.
-        </span>
+        <span>Just the question. No names, answers or chat.</span>
         <span className="share-card-hint">
           Pull back and let go, or press Enter.
         </span>

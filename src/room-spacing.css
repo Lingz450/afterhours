@@ -38,3 +38,136 @@
 .themed-field .themed-select-trigger {
   width: 100%;
 }
+
+/* A closing thought is a small shared moment, with room to write comfortably. */
+.online-room .last-call-card {
+  width: 100%;
+  max-width: 760px;
+  padding: clamp(20px, 3vw, 36px);
+  gap: 24px;
+  border-color: var(--night-line);
+  border-radius: 20px;
+}
+.last-call-heading {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.last-call-people {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 4px 8px 12px;
+}
+.last-call-people > span {
+  display: inline-flex;
+  margin-inline: -4px;
+  border: 3px solid var(--night-paper);
+  border-radius: 50%;
+}
+.last-call-heading .eyebrow {
+  font-size: 11px;
+  color: var(--night-muted);
+  letter-spacing: 0.12em;
+}
+.online-room .last-call-heading h1 {
+  max-width: 23ch;
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.online-room .last-call-heading p {
+  max-width: 40ch;
+  font-size: 14px;
+  color: var(--night-muted);
+}
+.last-call-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  min-width: 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--night-line);
+}
+.last-call-composer > * {
+  grid-column: 1 / -1;
+}
+.last-call-composer > .account-text-button {
+  grid-column: auto;
+  min-height: 44px;
+  padding: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.last-call-composer label {
+  font-size: 13px;
+  color: var(--night-muted);
+}
+.last-call-composer textarea {
+  min-height: 120px;
+  max-height: 280px;
+  resize: vertical;
+  line-height: 1.6;
+}
+.last-call-composer .online-primary {
+  width: 100%;
+}
+.last-call-reveal article {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.last-call-reveal h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+/* Carry on or leave, without a second questionnaire after the final answer. */
+.online-room .night-end-short {
+  max-width: 680px;
+  gap: 24px;
+  padding: clamp(20px, 3vw, 32px);
+  border-color: var(--night-line);
+  border-radius: 20px;
+}
+.night-end-heading {
+  display: grid;
+  gap: 10px;
+}
+.online-room .night-end-short h1 {
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.2;
+}
+.night-end-heading p,
+.night-end-wait {
+  color: var(--night-muted);
+  font-size: 14px;
+}
+.night-end-short .next-game {
+  margin: 0;
+  max-width: none;
+}
+.night-end-short .next-game > .online-primary {
+  background: #e6b99a;
+  color: #2a1d16;
+  border-color: transparent;
+}
+.night-end-actions {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--night-line);
+}
+.night-end-actions .account-text-button {
+  border: 0;
+  padding-inline: 0;
+  font-size: 13px;
+}
+.online-play > .share-card {
+  min-width: 0;
+  border-color: var(--night-line);
+}

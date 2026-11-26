@@ -27,11 +27,7 @@ import { BothSidesRound } from "./BothSidesRound";
 import { PartyRound } from "./PartyRound";
 import { ShareCard } from "./ShareCard";
 import { ThemeToggle } from "./ThemeToggle";
-import {
-  ConnectionNotice,
-  PresenceLine,
-  PresenceNote,
-} from "./RoomNotice";
+import { ConnectionNotice, PresenceLine, PresenceNote } from "./RoomNotice";
 import type { NoticeAction } from "../lib/room-status";
 import { NextGame } from "./NextGame";
 import "../compact-rooms.css";
@@ -687,8 +683,8 @@ function OnlineTable({
                     {watching && (
                       <p className="online-wait-status" role="status">
                         <Eye size={16} />
-                        You joined during this round, so you’ll watch this one and
-                        play from the next card.
+                        You joined during this round, so you’ll watch this one
+                        and play from the next card.
                       </p>
                     )}
                     {state.game === "truth" ? (
@@ -859,42 +855,46 @@ function OnlineTable({
               </>
             )}
             <ShareCard spec={shareSpecFromRoom(state)} />
-            <div
-              className="online-playing-roster"
-              aria-label="Players in this room"
-            >
-              {state.members.map((member) => (
-                <span key={member.id}>
-                  <ProfileAvatar
-                    profile={{
-                      photo: member.photo,
-                      avatar: member.avatar ?? 0,
-                      color: member.color ?? 0,
-                    }}
-                    size={28}
-                  />
-                  {member.name}
-                  <i
-                    className={member.online ? "member-connected" : ""}
-                    title={member.online ? "Connected" : "Away"}
-                  />
-                  <span className="sr-only">
-                    {member.online ? "Connected" : "Away"}
+            {state.game !== "lastcall" && (
+              <div
+                className="online-playing-roster"
+                aria-label="Players in this room"
+              >
+                {state.members.map((member) => (
+                  <span key={member.id}>
+                    <ProfileAvatar
+                      profile={{
+                        photo: member.photo,
+                        avatar: member.avatar ?? 0,
+                        color: member.color ?? 0,
+                      }}
+                      size={28}
+                    />
+                    {member.name}
+                    <i
+                      className={member.online ? "member-connected" : ""}
+                      title={member.online ? "Connected" : "Away"}
+                    />
+                    <span className="sr-only">
+                      {member.online ? "Connected" : "Away"}
+                    </span>
+                    {!players.includes(member.id) && (
+                      <small className="roster-watching">Joins next card</small>
+                    )}
+                    {state.responded.includes(member.id) && <Check size={13} />}
                   </span>
-                  {!players.includes(member.id) && (
-                    <small className="roster-watching">Joins next card</small>
-                  )}
-                  {state.responded.includes(member.id) && <Check size={13} />}
-                </span>
-              ))}
-            </div>
-            <NightTools
-              state={state}
-              action={action}
-              pending={Boolean(pending)}
-              onChat={(mode) => setChatIntent({ mode, key: Date.now() })}
-            />
-            {host && state.phase !== "reveal" && (
+                ))}
+              </div>
+            )}
+            {state.game !== "lastcall" && (
+              <NightTools
+                state={state}
+                action={action}
+                pending={Boolean(pending)}
+                onChat={(mode) => setChatIntent({ mode, key: Date.now() })}
+              />
+            )}
+            {host && state.game !== "lastcall" && state.phase !== "reveal" && (
               <button
                 className="online-pass-round"
                 disabled={Boolean(pending)}

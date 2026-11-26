@@ -79,7 +79,7 @@ const pages = {
       ],
       [
         "Make another night",
-        "At the end, “Play again sometime?” is private unless both say yes. Mutual Regulars appear in Your people. Deal again sends a normal nudge; Pick a night proposes a time and a neutral calendar event. Play another 8 opens a new table only after two yeses. These are for two players; at a bigger table the host carries on in the same room with Play again.",
+        "After Last call, the host can choose Play again to keep the same room and chat. Everyone can leave or open Your people. After a two-player night, Recent nights in Your people lets each person privately choose to stay connected. Mutual Regulars can send a nudge with Deal again, or agree on a future time with Pick a night.",
       ],
       [
         "Codes, microphone and connection",
