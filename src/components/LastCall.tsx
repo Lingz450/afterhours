@@ -65,12 +65,40 @@ export function LastCall({
   };
   return (
     <section className="last-call-card" aria-labelledby="last-call-heading">
-      <span className="eyebrow">Last call · at your own pace</span>
-      <h1 id="last-call-heading">{state.prompt?.text}</h1>
-      <p>
-        A final thought, a short voice note, or a quiet pass.{" "}
-        {crowd ? "Everyone’s answers" : "Both answers"} reveal together.
-      </p>
+      <header className="last-call-heading">
+        <div
+          className="last-call-people"
+          role="group"
+          aria-label="Sharing this Last call"
+        >
+          {state.members
+            .filter((m) => players.includes(m.id))
+            .map((m) => (
+              <span key={m.id} title={m.name}>
+                <ProfileAvatar
+                  profile={{
+                    photo: m.photo,
+                    avatar: m.avatar ?? 0,
+                    color: m.color ?? 0,
+                  }}
+                  size={44}
+                />
+                <span className="sr-only">{m.name}</span>
+              </span>
+            ))}
+        </div>
+        <span className="eyebrow">Last call · at your own pace</span>
+        <h1 id="last-call-heading">
+          {state.prompt?.text?.replace(
+            "A moment from tonight you would revisit.",
+            "A moment worth revisiting.",
+          )}
+        </h1>
+        <p>
+          Write, record, or pass.{" "}
+          {crowd ? "Everyone’s answers" : "Both answers"} reveal together.
+        </p>
+      </header>
       {revealed ? (
         <div className="last-call-reveal" aria-live="polite">
           {state.choices.map((c) => {
@@ -121,7 +149,7 @@ export function LastCall({
             : "Your Last call is locked. Waiting for your person."}
         </p>
       ) : (
-        <>
+        <div className="last-call-composer">
           <label htmlFor="last-call-text">
             Your thought · {text.length}/140
           </label>
@@ -132,6 +160,7 @@ export function LastCall({
             value={text}
             onChange={(e) => setText(e.target.value)}
             disabled={pending}
+            placeholder="One small thing to remember…"
           />
           {voice.status === "recording" ? (
             <>
@@ -189,7 +218,7 @@ export function LastCall({
             Pass Last call
           </button>
           {(error || voice.error) && <p role="alert">{error || voice.error}</p>}
-        </>
+        </div>
       )}
     </section>
   );

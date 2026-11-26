@@ -296,21 +296,26 @@ test("Last call distinguishes private text, voice and passing without starting t
   ).toBeEnabled();
   expect(await page.locator("audio[autoplay]").count()).toBe(0);
 });
-test("the private recap never displays passes or answers and keeps both replay choices", async ({
+test("the finish is short, keeps replay and does not ask another set of questions", async ({
   page,
 }) => {
-  await app(page, "finished");
+  const actions = await app(page, "finished");
   await expect(
-    page.getByRole("heading", { name: "That’s the night.", exact: true }),
+    page.getByRole("heading", { name: "Play on.", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Play another 8", exact: true }),
+    page.locator(
+      ".night-recap, .night-pulse, .regular-question, .night-end-people",
+    ),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Play again", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Yes, keep in touch", exact: true }),
+    page.getByRole("button", { name: "Done for tonight", exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".night-recap")).not.toContainText("pass");
-  await expect(page.locator(".night-recap")).not.toContainText(
-    "An extraordinarily",
+  await page.getByRole("button", { name: "Play again", exact: true }).click();
+  expect(actions.some((a: { action: string }) => a.action === "continue")).toBe(
+    true,
   );
 });

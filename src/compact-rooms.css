@@ -51,19 +51,20 @@
   margin-bottom: 10px;
 }
 
-/* Submit sits straight under the answers. */
+/* Leave a deliberate gap between the options and their submit action. */
 .connection-submit,
 .online-submit {
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: 8px;
   width: 100%;
+  margin-top: 16px;
 }
 .connection-submit .online-primary,
 .online-submit .online-primary {
   width: 100%;
   max-width: 420px;
-  margin-top: 4px;
+  margin-top: 0;
 }
 .connection-submit .account-text-button,
 .online-submit .account-text-button {
@@ -116,17 +117,21 @@
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     column-gap: 36px;
+    row-gap: 24px;
     align-items: start;
   }
   .online-play > * {
     grid-column: 1 / -1;
   }
+  .online-play > .online-round-heading {
+    margin-bottom: 0;
+  }
   /* Truth, Never, Most Likely, Would You Rather */
   .online-play > .online-prompt {
     grid-column: 1;
     grid-row: 2;
-    position: sticky;
-    top: 24px;
+    position: relative;
+    top: auto;
     min-height: 300px;
     margin: 0;
   }
@@ -150,8 +155,8 @@
   .online-play .connection-round > .online-prompt {
     grid-column: 1;
     grid-row: 1 / span 12;
-    position: sticky;
-    top: 24px;
+    position: relative;
+    top: auto;
     min-height: 300px;
   }
   .online-play .connection-round > :not(.online-prompt) {
@@ -164,6 +169,7 @@
     font-size: clamp(28px, 2.8vw, 40px);
   }
   .online-play .share-card {
+    width: 100%;
     max-width: 720px;
     margin-inline: auto;
   }

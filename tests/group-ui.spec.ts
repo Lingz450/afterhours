@@ -230,32 +230,64 @@ const finished = (n: number, host = true) => ({
   },
   ...(host ? {} : {}),
 });
-test("the end of a night at three: no pair questions, the recap counts every guess, and the host can carry on", async ({ page }) => {
+test("a finished group night goes straight to replay without a questionnaire", async ({
+  page,
+}) => {
   await setup(page, "dark", 1440);
   await mockRoom(page, { phase: "finished", members: 3, extra: finished(3) });
-  await expect(page.getByRole("heading", { name: "That’s the night." })).toBeVisible({ timeout: 30000 });
-  await expect(page.getByText("One for the table")).toBeVisible();
-  await expect(page.getByText("4 correct guesses in 6 guessing rounds")).toBeVisible();
-  await expect(page.getByText("Play again sometime?")).toHaveCount(0);
-  await expect(page.getByText("Still here for another eight?")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Keep this room" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Play on." })).toBeVisible({
+    timeout: 30000,
+  });
+  await expect(
+    page.locator(".night-recap, .night-pulse, .regular-question"),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Choose something else" }).click();
   await expect(page.getByRole("button", { name: /Both Sides/ })).toBeDisabled();
-  await expect(page.getByRole("button", { name: /Both Sides/ })).toContainText("two players only");
+  await expect(page.getByRole("button", { name: /Both Sides/ })).toContainText(
+    "two players only",
+  );
 });
-test("the end of a night at two keeps the pair features", async ({ page }) => {
+
+test("a finished pair night keeps replay and access to Your people without extra questions", async ({
+  page,
+}) => {
   await setup(page, "dark", 1440);
   await mockRoom(page, { phase: "finished", members: 2, extra: finished(2) });
-  await expect(page.getByRole("heading", { name: "That’s the night." })).toBeVisible({ timeout: 30000 });
-  await expect(page.getByText("One for you two")).toBeVisible();
-  // The mocked account already counts Ada as a regular, so the pair question has been answered.
-  await expect(page.getByRole("heading", { name: "You’re Regulars." })).toBeVisible();
-  await expect(page.getByText("Still here for another eight?")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Play on." })).toBeVisible({
+    timeout: 30000,
+  });
+  await expect(
+    page.getByRole("button", { name: "Play again", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Your people & planned nights",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".night-recap, .night-pulse, .regular-question"),
+  ).toHaveCount(0);
 });
-test("a guest at a finished three-player night is told the host sets up the next game", async ({ page }) => {
+
+test("a guest at a finished group night sees the host's next-game status", async ({
+  page,
+}) => {
   await setup(page, "dark", 1440);
-  await mockRoom(page, { phase: "finished", members: 3, host: false, extra: finished(3) });
-  await expect(page.getByText("Your host can set up another game for everyone at this table.")).toBeVisible({ timeout: 30000 });
+  await mockRoom(page, {
+    phase: "finished",
+    members: 3,
+    host: false,
+    extra: finished(3),
+  });
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Waiting for Ada to choose the next game" }),
+  ).toBeVisible({ timeout: 30000 });
+  await expect(
+    page.getByRole("button", { name: "Play again", exact: true }),
+  ).toHaveCount(0);
 });
 
 test("last call at four players waits for everyone, then shows all four", async ({ page }) => {
