@@ -32,7 +32,13 @@ export function messageMentions(ids, members) {
     throw fail("You can only mention people in this room.");
   return [...new Set(ids)].map((id) => {
     const member = members.find((member) => member.id === id);
-    return { id, name: member.name };
+    return {
+      id,
+      name: member.name,
+      ...(member.isCompanion
+        ? { isCompanion: true, companionKey: member.companionKey }
+        : {}),
+    };
   });
 }
 
@@ -41,6 +47,12 @@ export function messageQuote(parent) {
     id: parent.id,
     authorId: parent.authorId,
     author: parent.author,
+    ...(parent.authorIsCompanion
+      ? {
+          authorIsCompanion: true,
+          authorCompanionKey: parent.authorCompanionKey,
+        }
+      : {}),
     type: parent.type,
     text:
       parent.type === "voice"

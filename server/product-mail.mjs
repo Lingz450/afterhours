@@ -15,7 +15,8 @@ export async function queueReminders(c) {
   await c.query(`INSERT INTO afterhours.mail_outbox(recipient_id,peer_id,kind,source_key,due_at)
  SELECT who,peer,'reminder','reminder:'||s.id::text||':'||who::text,s.starts_at-interval '1 hour'
  FROM afterhours.scheduled_nights s CROSS JOIN LATERAL(VALUES(s.sender_id,s.recipient_id,s.remind_sender),(s.recipient_id,s.sender_id,s.remind_recipient)) AS seats(who,peer,remind)
- WHERE s.status='accepted' AND seats.remind AND s.starts_at>now()+interval '1 hour' AND s.starts_at<now()+interval '25 hours' ON CONFLICT DO NOTHING`);
+ JOIN afterhours.profiles recipient ON recipient.id=seats.who JOIN afterhours.profiles other_person ON other_person.id=seats.peer
+ WHERE recipient.auth_user_id IS NOT NULL AND other_person.auth_user_id IS NOT NULL AND NOT coalesce((to_jsonb(recipient)->>'is_companion')::boolean,false) AND NOT coalesce((to_jsonb(other_person)->>'is_companion')::boolean,false) AND s.status='accepted' AND seats.remind AND s.starts_at>now()+interval '1 hour' AND s.starts_at<now()+interval '25 hours' ON CONFLICT DO NOTHING`);
 }
 async function eligible(c, row) {
   if (row.kind === "report") {
@@ -38,7 +39,7 @@ async function eligible(c, row) {
   if (
     !(
       await c.query(
-        `SELECT 1 FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id WHERE p.id=$1 AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`,
+        `SELECT 1 FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id WHERE p.id=$1 AND NOT coalesce((to_jsonb(p)->>'is_companion')::boolean,false) AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`,
         [row.peer_id],
       )
     ).rows.length
@@ -46,7 +47,7 @@ async function eligible(c, row) {
     return null;
   const p = (
     await c.query(
-      `SELECT u.email,p.preferences,m.enabled FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id JOIN afterhours.mail_preferences m ON m.profile_id=p.id WHERE p.id=$1 AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`,
+      `SELECT u.email,p.preferences,m.enabled FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id JOIN afterhours.mail_preferences m ON m.profile_id=p.id WHERE p.id=$1 AND NOT coalesce((to_jsonb(p)->>'is_companion')::boolean,false) AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`,
       [row.recipient_id],
     )
   ).rows[0];

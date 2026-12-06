@@ -2,6 +2,11 @@ import { onlineError as fail } from "./account-auth.mjs";
 export const uuid = (value) =>
   typeof value === "string" &&
   /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value);
+export const COMPANION_KEYS = ["mara", "ellis", "tobi", "jules", "noa"];
+export const isCompanionProfile = (p) =>
+  p?.is_companion === true &&
+  p.auth_user_id === null &&
+  COMPANION_KEYS.includes(p.companion_key);
 export const pair = (ids) => [...new Set(ids)].sort();
 export const heatRank = { chill: 0, bold: 1, afterdark: 2 };
 export function requireProfile(p) {
@@ -26,7 +31,7 @@ export async function pairAllowed(c, a, b) {
   if (ids.length !== 2) throw fail("Choose another player.");
   const rows = (
     await c.query(
-      `SELECT p.* FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id WHERE p.id=ANY($1::uuid[]) AND p.adult_confirmed_at IS NOT NULL AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now()) AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks WHERE (blocker_id=$2 AND blocked_id=$3) OR (blocker_id=$3 AND blocked_id=$2)) ORDER BY p.id`,
+      `SELECT p.* FROM afterhours.profiles p LEFT JOIN neon_auth."user" u ON u.id::text=p.auth_user_id WHERE p.id=ANY($1::uuid[]) AND p.adult_confirmed_at IS NOT NULL AND p.disabled_at IS NULL AND NOT p.review_hold AND ((NOT coalesce((to_jsonb(p)->>'is_companion')::boolean,false) AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())) OR (coalesce((to_jsonb(p)->>'is_companion')::boolean,false) AND p.auth_user_id IS NULL AND to_jsonb(p)->>'companion_key' IN('mara','ellis','tobi','jules','noa'))) AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks WHERE (blocker_id=$2 AND blocked_id=$3) OR (blocker_id=$3 AND blocked_id=$2)) ORDER BY p.id`,
       [ids, a, b],
     )
   ).rows;
@@ -39,7 +44,7 @@ export async function groupAllowed(c, ids) {
   if (unique.length < 2) throw fail("Choose another player.");
   const rows = (
     await c.query(
-      `SELECT p.* FROM afterhours.profiles p JOIN neon_auth."user" u ON u.id::text=p.auth_user_id WHERE p.id=ANY($1::uuid[]) AND p.adult_confirmed_at IS NOT NULL AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now()) AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks WHERE blocker_id=ANY($1::uuid[]) AND blocked_id=ANY($1::uuid[])) ORDER BY p.id`,
+      `SELECT p.* FROM afterhours.profiles p LEFT JOIN neon_auth."user" u ON u.id::text=p.auth_user_id WHERE p.id=ANY($1::uuid[]) AND p.adult_confirmed_at IS NOT NULL AND p.disabled_at IS NULL AND NOT p.review_hold AND ((NOT coalesce((to_jsonb(p)->>'is_companion')::boolean,false) AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())) OR (coalesce((to_jsonb(p)->>'is_companion')::boolean,false) AND p.auth_user_id IS NULL AND to_jsonb(p)->>'companion_key' IN('mara','ellis','tobi','jules','noa'))) AND NOT EXISTS(SELECT 1 FROM afterhours.player_blocks WHERE blocker_id=ANY($1::uuid[]) AND blocked_id=ANY($1::uuid[])) ORDER BY p.id`,
       [unique],
     )
   ).rows;
@@ -50,6 +55,9 @@ export async function groupAllowed(c, ids) {
 export function publicPerson(row, { known = false } = {}) {
   return {
     id: row.id,
+    ...(isCompanionProfile(row)
+      ? { isCompanion: true, companionKey: row.companion_key }
+      : {}),
     name: row.display_name,
     bio: row.bio,
     avatar: row.avatar,
@@ -165,6 +173,19 @@ export async function blockPair(c, me, target) {
     "UPDATE afterhours.mail_outbox SET status='cancelled' WHERE status='pending' AND ((recipient_id=$1 AND peer_id=$2) OR(recipient_id=$2 AND peer_id=$1))",
     [me, target],
   );
+  const companion = (
+    await c.query("SELECT * FROM afterhours.profiles WHERE id=$1", [target])
+  ).rows[0];
+  if (isCompanionProfile(companion)) {
+    await c.query(
+      "INSERT INTO afterhours.companion_relationships(profile_id,companion_key,blocked_at,memory_generation) VALUES($1,$2,now(),1) ON CONFLICT(profile_id,companion_key) DO UPDATE SET blocked_at=now(),memory_generation=companion_relationships.memory_generation+1",
+      [me, companion.companion_key],
+    );
+    await c.query(
+      "UPDATE afterhours.companion_actions SET status='cancelled',finished_at=now(),lease_until=NULL,lease_token=NULL WHERE profile_id=$1 AND companion_id=$2 AND status IN('pending','processing','prepared')",
+      [me, target],
+    );
+  }
 }
 export function validatePreferences(input) {
   if (
@@ -223,5 +244,17 @@ export async function setFindable(c, id, visible) {
     await c.query(
       "UPDATE afterhours.play_requests SET status='cancelled',responded_at=now() WHERE recipient_id=$1 AND status='pending'",
       [id],
+    );
+}
+
+/** Migration 018 is optional until companions are enabled on this database. */
+export async function recordAnswerGame(c, room, profileId) {
+  const available = await c.query(
+    "SELECT 1 FROM information_schema.columns WHERE table_schema='afterhours' AND table_name='online_answers' AND column_name='game_kind'",
+  );
+  if (available.rows.length)
+    await c.query(
+      "UPDATE afterhours.online_answers SET game_kind=$4 WHERE room_id=$1 AND round_number=$2 AND profile_id=$3 AND game_kind IS NULL",
+      [room.id, room.round_number, profileId, room.current_game],
     );
 }

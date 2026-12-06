@@ -3,6 +3,17 @@ import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
 import { requireReviewer } from "./product-common.mjs";
 const hash = (v) => createHash("sha256").update(v).digest("hex");
 export async function eraseProfile(c, id) {
+  if (
+    (
+      await c.query(
+        "SELECT to_regclass('afterhours.companion_feedback') AS name",
+      )
+    ).rows[0]?.name
+  )
+    await c.query(
+      "UPDATE afterhours.companion_feedback SET note='',evidence='[]' WHERE reporter_id=$1",
+      [id],
+    );
   await c.query(
     "DELETE FROM afterhours.product_events WHERE cohort_key IN(SELECT key FROM afterhours.cohort_keys WHERE profile_id=$1)",
     [id],
@@ -177,6 +188,26 @@ export async function productCleanup(pool) {
       "UPDATE afterhours.product_events SET cohort_key=NULL WHERE cohort_key IN(SELECT key FROM afterhours.cohort_keys WHERE expires_at<now())",
     );
     await c.query("DELETE FROM afterhours.cohort_keys WHERE expires_at<now()");
+    if (
+      (
+        await c.query(
+          "SELECT to_regclass('afterhours.companion_feedback') AS name",
+        )
+      ).rows[0]?.name
+    ) {
+      await c.query(
+        "DELETE FROM afterhours.companion_feedback WHERE expires_at<now()",
+      );
+      await c.query(
+        "DELETE FROM afterhours.companion_usage WHERE created_at<now()-interval '90 days'",
+      );
+      await c.query(
+        "DELETE FROM afterhours.companion_budget_buckets WHERE expires_at<now()",
+      );
+      await c.query(
+        "DELETE FROM afterhours.companion_actions WHERE room_id IS NULL AND created_at<now()-interval '7 days'",
+      );
+    }
     await c.query(
       "INSERT INTO afterhours.event_totals(day,event,count) SELECT created_at::date,event,count(*) FROM afterhours.product_events WHERE created_at<now()-interval '90 days' GROUP BY created_at::date,event ON CONFLICT(day,event) DO UPDATE SET count=event_totals.count+excluded.count",
     );
@@ -203,7 +234,7 @@ export async function productCleanup(pool) {
       "DELETE FROM afterhours.deletion_intents WHERE expires_at<now()",
     );
     await c.query(
-      "INSERT INTO afterhours.mail_outbox(recipient_id,peer_id,kind,source_key) SELECT seats.who,seats.peer,'daily','daily:'||(now() AT TIME ZONE 'UTC')::date::text||':'||seats.who::text||':'||seats.peer::text FROM afterhours.regulars r CROSS JOIN LATERAL(VALUES(r.first_id,r.second_id),(r.second_id,r.first_id)) seats(who,peer) WHERE r.daily_first AND r.daily_second ON CONFLICT DO NOTHING",
+      "INSERT INTO afterhours.mail_outbox(recipient_id,peer_id,kind,source_key) SELECT seats.who,seats.peer,'daily','daily:'||(now() AT TIME ZONE 'UTC')::date::text||':'||seats.who::text||':'||seats.peer::text FROM afterhours.regulars r CROSS JOIN LATERAL(VALUES(r.first_id,r.second_id),(r.second_id,r.first_id)) seats(who,peer) JOIN afterhours.profiles recipient ON recipient.id=seats.who JOIN afterhours.profiles peer ON peer.id=seats.peer WHERE r.daily_first AND r.daily_second AND recipient.auth_user_id IS NOT NULL AND peer.auth_user_id IS NOT NULL AND NOT coalesce((to_jsonb(recipient)->>'is_companion')::boolean,false) AND NOT coalesce((to_jsonb(peer)->>'is_companion')::boolean,false) ON CONFLICT DO NOTHING",
     );
     await c.query("COMMIT");
   } catch (e) {
