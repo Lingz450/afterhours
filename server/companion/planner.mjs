@@ -330,7 +330,26 @@ export function buildCompanionPrompt({
       ? "Extract only explicitly shared durable facts/preferences/boundaries from the single human author in the supplied messages and own revealed choices. Never extract the fictional character's biography, past memories or another player's information. Never infer sensitive facts or retain contact details, crisis, sexual or minor content. Return at most 4 memories, importance 1-5. Empty is valid."
       : purpose === "chat" || purpose === "reaction"
         ? "Reply briefly in character to the latest public messages or revealed round. Return {text}; do not invent hidden answers."
-        : "Return one legal game move, not commentary. Pass if unsafe. Likely value must be a current player ID; never use names as IDs. Never: have/never. Both Sides: self:other digits 0-3. Rank: permutation 0,1,2,3. Who Said It guess map: array of {index,id}, no self. Compose exactly two distinct statements verbatim from the character truthBank and one from lieBank, in any order, with the correct lie index; vary the combination instead of repeating the same set. Truth choose kind truth/dare.";
+        : "Return one legal game move, not commentary. Pass if unsafe. For takes/rather/lies/knowme/together, return type choice with an integer zero-based option index in value (0 means the first option); never return the option wording or a string number. Likely value must be a current player ID; never use names as IDs. Never: have/never. Both Sides: self:other digits 0-3. Rank: permutation 0,1,2,3. Mind Meld/Who Said It submission/Truth answer/Last call: type done with text. Who Said It guess map: array of {index,id}, no self. Compose exactly two distinct statements verbatim from the character truthBank and one from lieBank, in any order, with the correct lie index; vary the combination instead of repeating the same set. Truth choose kind truth/dare.";
+  // Constrain indexed answers at the provider boundary as well as in the real
+  // game validator. Otherwise a model can return an option label that is valid
+  // generic JSON but would silently become a pass at normalisation.
+  const optionCount =
+    v.phase === "answer"
+      ? { takes: 4, rather: 2, lies: 3, knowme: 4, together: 4 }[v.game]
+      : null;
+  const gameSchema = optionCount
+    ? {
+        ...moveSchema,
+        properties: {
+          ...moveSchema.properties,
+          value: {
+            type: "integer",
+            enum: Array.from({ length: optionCount }, (_, index) => index),
+          },
+        },
+      }
+    : moveSchema;
   return {
     system: [
       {
@@ -360,7 +379,7 @@ export function buildCompanionPrompt({
         ? memorySchema
         : purpose === "chat" || purpose === "reaction"
           ? chatSchema
-          : moveSchema,
+          : gameSchema,
     maxTokens:
       purpose === "memory"
         ? 700

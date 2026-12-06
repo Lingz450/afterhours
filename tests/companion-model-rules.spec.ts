@@ -162,6 +162,41 @@ test("all game fallbacks use bounded legal shapes, never invent a target", () =>
     ),
   ).toEqual({ type: "pass" });
 });
+
+test("indexed live answers cannot use option labels or silently turn into passes", async () => {
+  for (const game of ["takes", "rather", "lies", "knowme", "together"]) {
+    const state = view(game);
+    const request = buildCompanionPrompt({ view: state, persona: personas[0] });
+    const fake = (value: unknown) => ({
+      messages: {
+        create: async () => ({
+          stop_reason: "end_turn",
+          content: [
+            { type: "text", text: JSON.stringify({ type: "choice", value }) },
+          ],
+          usage: { input_tokens: 1, output_tokens: 1 },
+        }),
+      },
+    });
+    for (const invalid of ["A", "0", -1, 4])
+      await expect(
+        generateCompanion({
+          ...request,
+          model: "claude-haiku-5-5",
+          client: fake(invalid),
+        }),
+      ).rejects.toThrow("Invalid companion structured output");
+    const result = await generateCompanion({
+      ...request,
+      model: "claude-haiku-5-5",
+      client: fake(0),
+    });
+    const answer = normalizeCompanionMove(state, result.data, personas[0]).input
+      .answer;
+    expect(answer).toEqual({ type: "choice", value: 0 });
+    expect(validateOnlineAnswer(game, answer, state.members)).toEqual(answer);
+  }
+});
 test("lie composition cannot replace immutable persona facts with invented biography", () => {
   const p = personas[0],
     v = view("lies", { phase: "compose", turnId: "ai" });
