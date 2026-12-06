@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { OnlineState, OnlineAnswer } from "../lib/use-online-room";
 import { useVoiceNote } from "../lib/use-voice-note";
 import { ProfileAvatar } from "./ProfileSettings";
+import { CompanionName, ParticipantAvatar } from "./CompanionIdentity";
 function PrivateAudio({ answer }: { answer: OnlineAnswer }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
@@ -74,15 +75,11 @@ export function LastCall({
           {state.members
             .filter((m) => players.includes(m.id))
             .map((m) => (
-              <span key={m.id} title={m.name}>
-                <ProfileAvatar
-                  profile={{
-                    photo: m.photo,
-                    avatar: m.avatar ?? 0,
-                    color: m.color ?? 0,
-                  }}
-                  size={44}
-                />
+              <span
+                key={m.id}
+                title={`${m.name}${m.isCompanion ? " · AI companion" : ""}`}
+              >
+                <ParticipantAvatar person={m} size={42} />
                 <span className="sr-only">{m.name}</span>
               </span>
             ))}
@@ -113,7 +110,9 @@ export function LastCall({
                   }}
                   size={40}
                 />
-                <h2>{player?.name}</h2>
+                <h2>
+                  <CompanionName person={player} />
+                </h2>
                 {c.answer.type === "voice" ? (
                   <PrivateAudio answer={c.answer} />
                 ) : (

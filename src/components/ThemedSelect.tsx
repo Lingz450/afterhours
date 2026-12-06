@@ -1,3 +1,4 @@
+import { AICompanionBadge } from "./CompanionIdentity";
 import { Select } from "radix-ui";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import "../themed-select.css";
@@ -12,7 +13,7 @@ export function ThemedSelect({
 }: {
   label: string;
   value: string;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; isCompanion?: boolean }[];
   onChange: (value: string) => void;
   disabled?: boolean;
   /** Shown while nothing is chosen (only when no option has an empty value). */
@@ -51,7 +52,12 @@ export function ThemedSelect({
                 value={option.value === "" ? NONE : option.value}
                 key={option.value}
               >
-                <Select.ItemText>{option.label}</Select.ItemText>
+                <Select.ItemText>
+                  <span className="participant-name">
+                    {option.label}
+                    {option.isCompanion && <AICompanionBadge />}
+                  </span>
+                </Select.ItemText>
                 <Select.ItemIndicator>
                   <Check size={16} />
                 </Select.ItemIndicator>

@@ -1,4 +1,5 @@
 import type { OnlineState } from "../lib/use-online-room";
+import { CompanionName } from "./CompanionIdentity";
 import { NextGame } from "./NextGame";
 
 export function NightEnd({
@@ -30,6 +31,13 @@ export function NightEnd({
             ? "Pick a fresh deck for the next game."
             : "Same room. A fresh game whenever you’re ready."}
         </p>
+        {state.members
+          .filter((m) => m.isCompanion)
+          .map((m) => (
+            <p key={m.id}>
+              At your table: <CompanionName person={m} />
+            </p>
+          ))}
       </header>
       {host ? (
         <NextGame state={state} action={action} pending={pending} />

@@ -36,6 +36,11 @@ import { clockText } from "../lib/audio-time";
 import { useVoiceNote } from "../lib/use-voice-note";
 import type { RoomConnection } from "../lib/use-room";
 import { ProfileAvatar } from "./ProfileSettings";
+import {
+  CompanionName,
+  ParticipantAvatar,
+  AICompanionBadge,
+} from "./CompanionIdentity";
 import { mentionParts, mentionedMembers } from "../lib/chat-text";
 import type { ChatMessage } from "../lib/room-types";
 import "../chat-updates.css";
@@ -104,6 +109,8 @@ function ChatPanel({
     ? {
         author:
           replyMessage.authorId === room.clientId ? "You" : replyMessage.author,
+        isCompanion: replyMessage.authorIsCompanion,
+        companionKey: replyMessage.authorCompanionKey,
         text:
           replyMessage.type === "voice"
             ? `Voice note · ${clockText(replyMessage.duration ?? 0)}`
@@ -112,6 +119,8 @@ function ChatPanel({
     : replyTo && tableQuestion
       ? {
           author: "The card",
+          isCompanion: false,
+          companionKey: undefined,
           text: tableQuestion.options?.join(" / ") ?? tableQuestion.text,
         }
       : null;
@@ -267,7 +276,7 @@ function ChatPanel({
           <p>
             <span className={`connection-dot ${room.status}`} />
             {room.status === "connected"
-              ? `${room.members.length} ${room.members.length === 1 ? "person" : "people"} in the room`
+              ? `${room.members.length} at the table${room.members.some((m) => m.isCompanion) ? " · 1 AI companion" : ""}`
               : room.status === "connecting"
                 ? "Pulling up a chair…"
                 : (room.notice?.title ?? "Waiting for a connection")}
@@ -283,20 +292,13 @@ function ChatPanel({
       </div>
       <div className="chat-toolbar">
         <div className="chat-member-avatars" aria-label="People in this room">
-          {room.members.slice(0, 8).map((person, i) => (
+          {room.members.slice(0, 8).map((person) => (
             <span
               key={person.id}
-              title={person.name}
+              title={`${person.name}${person.isCompanion ? " · AI companion" : ""}`}
               className="chat-member-profile"
             >
-              <ProfileAvatar
-                profile={{
-                  photo: person.photo,
-                  avatar: person.avatar ?? 0,
-                  color: person.color ?? i % 6,
-                }}
-                size={24}
-              />
+              <ParticipantAvatar person={person} size={24} />
             </span>
           ))}
         </div>
@@ -421,7 +423,17 @@ function ChatPanel({
                       }}
                       size={16}
                     />
-                    {own ? "You" : message.author}
+                    <CompanionName
+                      person={{
+                        name: message.author,
+                        isCompanion:
+                          message.authorIsCompanion ||
+                          room.members.find((m) => m.id === message.authorId)
+                            ?.isCompanion,
+                        companionKey: message.authorCompanionKey,
+                      }}
+                      you={own}
+                    />
                   </span>
                   <time dateTime={new Date(message.time).toISOString()}>
                     {new Date(message.time).toLocaleTimeString([], {
@@ -441,12 +453,17 @@ function ChatPanel({
                             )
                           : jumpTo(message.reply!.id)
                       }
-                      aria-label={`View quoted ${message.reply.type === "voice" ? "voice note" : message.reply.type === "card" ? "card" : "message"} from ${message.reply.author}`}
+                      aria-label={`View quoted ${message.reply.type === "voice" ? "voice note" : message.reply.type === "card" ? "card" : "message"} from ${message.reply.author}${message.reply.isCompanion ? " (AI companion)" : ""}`}
                     >
                       <strong>
-                        {message.reply.authorId === room.clientId
-                          ? "You"
-                          : message.reply.author}
+                        <CompanionName
+                          person={{
+                            name: message.reply.author,
+                            isCompanion: message.reply.isCompanion,
+                            companionKey: message.reply.companionKey,
+                          }}
+                          you={message.reply.authorId === room.clientId}
+                        />
                       </strong>
                       <span>
                         {message.reply.type === "voice"
@@ -458,9 +475,11 @@ function ChatPanel({
                   {message.type === "voice" &&
                     Boolean(message.mentions?.length) && (
                       <span className="voice-mentions">
-                        {message
-                          .mentions!.map((mention) => `@${mention.name}`)
-                          .join(" ")}
+                        {message.mentions!.map((mention) => (
+                          <span key={mention.id}>
+                            @<CompanionName person={mention} />{" "}
+                          </span>
+                        ))}
                       </span>
                     )}
                   {message.type === "voice" ? (
@@ -470,7 +489,12 @@ function ChatPanel({
                       {mentionParts(message.text ?? "", message.mentions).map(
                         (part, index) =>
                           part.mention ? (
-                            <mark key={index}>{part.text}</mark>
+                            <mark key={index}>
+                              {part.text}
+                              {message.mentions?.find(
+                                (m) => `@${m.name}` === part.text,
+                              )?.isCompanion && <AICompanionBadge compact />}
+                            </mark>
                           ) : (
                             part.text
                           ),
@@ -504,13 +528,22 @@ function ChatPanel({
               <i />
               <i />
             </span>
-            {room.typing.map((p) => p.name).join(", ")}{" "}
+            {room.typing.map((p, i) => (
+              <span key={p.id}>
+                {i > 0 ? ", " : ""}
+                <CompanionName person={p} />
+              </span>
+            ))}{" "}
             {room.typing.length > 1 ? "are" : "is"} writing
           </div>
         )}
       </div>
       {room.notice ? (
-        <div className="chat-error" role="status" data-chat-notice={room.notice.id}>
+        <div
+          className="chat-error"
+          role="status"
+          data-chat-notice={room.notice.id}
+        >
           <WifiOff size={14} />
           <span>
             {room.notice.title} {room.notice.detail}
@@ -555,7 +588,16 @@ function ChatPanel({
         {quote && (
           <div className="reply-preview message-reply-preview" role="status">
             <span>
-              <span>Replying to {quote.author}</span>
+              <span>
+                Replying to{" "}
+                <CompanionName
+                  person={{
+                    name: quote.author,
+                    isCompanion: quote.isCompanion,
+                    companionKey: quote.companionKey,
+                  }}
+                />
+              </span>
               {quote.text}
             </span>
             <button
@@ -658,7 +700,7 @@ function ChatPanel({
                   .map((member) => (
                     <button key={member.id} onClick={() => tag(member.name)}>
                       <AtSign size={14} />
-                      {member.name}
+                      <CompanionName person={member} />
                       <span>Tag player</span>
                     </button>
                   ))}

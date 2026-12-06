@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import { CompanionName } from "./CompanionIdentity";
+import { CompanionHub } from "./CompanionHub";
+import { CompanionUsage } from "./CompanionUsage";
+import { companionAction } from "../lib/companions";
 import { Modal } from "./Modal";
 import { ProfileAvatar } from "./ProfileSettings";
 import { onlineRequest } from "../lib/account";
@@ -28,6 +32,9 @@ interface Regular {
 interface Planned {
   id: string;
   peerName: string;
+  peerIsCompanion?: boolean;
+  isCompanion?: boolean;
+  companionKey?: string;
   incoming: boolean;
   startsAt: string;
   title: string;
@@ -58,11 +65,13 @@ export function CommunityHub({
   onClose,
   onEnter,
   onFind,
+  onCompanions,
 }: {
   open: boolean;
   onClose: () => void;
   onEnter: (id: string) => void;
   onFind: () => void;
+  onCompanions?: () => void;
 }) {
   const [data, setData] = useState<CommunityData | null>(null),
     [tab, setTab] = useState("people"),
@@ -71,6 +80,7 @@ export function CommunityHub({
     [daily, setDaily] = useState<Person | null>(null),
     [schedule, setSchedule] = useState<Regular | null>(null),
     [report, setReport] = useState<Person | null>(null);
+  const [companionsOpen, setCompanionsOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const refresh = () =>
     onlineRequest("/api/online/community").then((d) => setData(d));
@@ -120,6 +130,7 @@ export function CommunityHub({
           if (!v) onClose();
         }}
         title="Your people."
+        className="community-dialog"
         description="Good company, another night. Connections are mutual; removing one is quiet."
       >
         <div
@@ -130,8 +141,11 @@ export function CommunityHub({
           {[
             "people",
             "plans",
+            "companions",
             "preferences",
-            ...(data?.reviewer ? ["review", "support", "metrics"] : []),
+            ...(data?.reviewer
+              ? ["review", "support", "metrics", "ai-usage"]
+              : []),
           ].map((t) => (
             <button
               key={t}
@@ -144,15 +158,19 @@ export function CommunityHub({
             >
               {t === "people"
                 ? "Regulars"
-                : t === "plans"
-                  ? "Planned nights"
-                  : t === "preferences"
-                    ? "Play preferences"
-                    : t === "review"
-                      ? "Safety review"
-                      : t === "support"
-                        ? "Support inbox"
-                        : "Owner metrics"}
+                : t === "companions"
+                  ? "AI companions"
+                  : t === "ai-usage"
+                    ? "AI usage"
+                    : t === "plans"
+                      ? "Planned nights"
+                      : t === "preferences"
+                        ? "Play preferences"
+                        : t === "review"
+                          ? "Safety review"
+                          : t === "support"
+                            ? "Support inbox"
+                            : "Owner metrics"}
             </button>
           ))}
         </div>
@@ -222,7 +240,14 @@ export function CommunityHub({
                       <header>
                         <ProfileAvatar profile={r.player} size={48} />
                         <div>
-                          <h3>{r.player.name}</h3>
+                          <h3>
+                            <CompanionName person={r.player} />
+                          </h3>
+                          {r.player.isCompanion && (
+                            <span className="companion-small">
+                              Your companion
+                            </span>
+                          )}
                           <p>{r.player.bio}</p>
                         </div>
                       </header>
@@ -241,14 +266,22 @@ export function CommunityHub({
                           disabled={pending}
                           onClick={() => {
                             setPending(true);
-                            void onlineRequest("/api/online/discovery", {
-                              action: "nudge",
-                              playerId: r.player.id,
-                              config: { ...r.plan, edition: 3 },
-                            })
-                              .then(() => {
+                            void (
+                              r.player.isCompanion
+                                ? companionAction("create", {
+                                    companionKey: r.player.companionKey,
+                                    config: { ...r.plan, edition: 3 },
+                                  })
+                                : onlineRequest("/api/online/discovery", {
+                                    action: "nudge",
+                                    playerId: r.player.id,
+                                    config: { ...r.plan, edition: 3 },
+                                  })
+                            )
+                              .then((next) => {
                                 onClose();
-                                onFind();
+                                if (r.player.isCompanion) onEnter(next.room.id);
+                                else onFind();
                               })
                               .catch((e) => setError(e.message))
                               .finally(() => setPending(false));
@@ -293,8 +326,9 @@ export function CommunityHub({
                           }
                         />
                         <span>
-                          Tonight’s card · one private question a day, only when
-                          both switch it on.
+                          {r.player.isCompanion
+                            ? "Tonight’s card · one private question a day with your AI companion."
+                            : "Tonight’s card · one private question a day, only when both switch it on."}
                         </span>
                       </label>
                       {r.dailyTogether && (
@@ -372,7 +406,14 @@ export function CommunityHub({
               <article key={n.id}>
                 <h3>{n.title}</h3>
                 <p>
-                  {new Date(n.startsAt).toLocaleString()} · with {n.peerName}
+                  {new Date(n.startsAt).toLocaleString()} · with{" "}
+                  <CompanionName
+                    person={{
+                      name: n.peerName,
+                      isCompanion: n.isCompanion || n.peerIsCompanion,
+                      companionKey: n.companionKey,
+                    }}
+                  />
                 </p>
                 <p>
                   {n.status === "pending"
@@ -448,6 +489,22 @@ export function CommunityHub({
               </article>
             ))}
           </section>
+        ) : tab === "companions" ? (
+          <section>
+            <h2>AI companions</h2>
+            <p>
+              Fictional characters, clearly labelled. Pick a familiar face, play
+              again, or review the memories you have allowed.
+            </p>
+            <button
+              className="online-primary"
+              onClick={() => setCompanionsOpen(true)}
+            >
+              Your companions &amp; memory
+            </button>
+          </section>
+        ) : tab === "ai-usage" ? (
+          <CompanionUsage />
         ) : tab === "preferences" ? (
           <PlaySettings
             initial={data.preferences}
@@ -468,6 +525,19 @@ export function CommunityHub({
           <OwnerMetrics />
         )}
       </Modal>
+      <CompanionHub
+        open={companionsOpen}
+        onClose={() => setCompanionsOpen(false)}
+        onPick={() => {
+          setCompanionsOpen(false);
+          onClose();
+          onCompanions?.();
+        }}
+        onEnter={(id) => {
+          onClose();
+          onEnter(id);
+        }}
+      />
       {report && (
         <SafetyReport player={report} onClose={() => setReport(null)} />
       )}
@@ -678,9 +748,30 @@ export function ReviewConsole() {
 function OwnerReview() {
   const [reports, setReports] = useState<ReportRow[]>([]),
     [error, setError] = useState("");
+  const [companionFeedback, setCompanionFeedback] = useState<
+    {
+      id: string;
+      companionKey: string;
+      companionName: string;
+      reason: string;
+      note: string;
+      evidence: {
+        author: string;
+        text: string;
+        isCompanion?: boolean;
+        authorIsCompanion?: boolean;
+      }[];
+      status: string;
+      createdAt: string;
+    }[]
+  >([]);
+  const [reviewingCompanion, setReviewingCompanion] = useState("");
   const load = () =>
     onlineRequest("/api/online/review")
-      .then((d) => setReports(d.reports))
+      .then((d) => {
+        setReports(d.reports);
+        setCompanionFeedback(d.companionFeedback ?? []);
+      })
       .catch((e) => setError(e.message));
   useEffect(() => {
     void load();
@@ -744,6 +835,84 @@ function OwnerReview() {
           )}
         </article>
       ))}
+      <section
+        className="companion-feedback"
+        aria-labelledby="companion-feedback-heading"
+      >
+        <h3 id="companion-feedback-heading">AI companion feedback</h3>
+        <p>
+          Review the AI’s response separately from player reports. Resolving
+          feedback records the review; it does not restrict a human account or
+          the shared character.
+        </p>
+        {!companionFeedback.length && (
+          <p>No companion feedback in this review window.</p>
+        )}
+        {companionFeedback.map((r) => (
+          <article className="review-report" key={r.id}>
+            <h4>
+              <CompanionName
+                person={{
+                  name: r.companionName,
+                  isCompanion: true,
+                  companionKey: r.companionKey,
+                }}
+              />{" "}
+              · {r.reason}
+            </h4>
+            <p>
+              {new Date(r.createdAt).toLocaleString()} · {r.status}
+            </p>
+            {r.note && <p>{r.note}</p>}
+            {Boolean(r.evidence?.length) && (
+              <details>
+                <summary>Consented message evidence</summary>
+                {r.evidence.map((m, i) => (
+                  <p key={i}>
+                    <strong>
+                      <CompanionName
+                        person={{
+                          name: m.author,
+                          isCompanion: m.isCompanion || m.authorIsCompanion,
+                        }}
+                      />
+                      :
+                    </strong>{" "}
+                    {m.text}
+                  </p>
+                ))}
+              </details>
+            )}
+            {r.status === "open" && (
+              <div className="companion-inline-actions">
+                {(["resolve", "dismiss"] as const).map((action) => (
+                  <button
+                    className="account-text-button"
+                    key={action}
+                    disabled={Boolean(reviewingCompanion)}
+                    onClick={() => {
+                      setReviewingCompanion(r.id);
+                      setError("");
+                      void onlineRequest("/api/online/review", {
+                        kind: "companion",
+                        id: r.id,
+                        action,
+                      })
+                        .then(load)
+                        .catch((e) => setError(e.message))
+                        .finally(() => setReviewingCompanion(""));
+                    }}
+                  >
+                    {action === "resolve"
+                      ? "Resolve AI feedback"
+                      : "Dismiss AI feedback"}
+                  </button>
+                ))}
+              </div>
+            )}
+          </article>
+        ))}
+      </section>
     </section>
   );
 }

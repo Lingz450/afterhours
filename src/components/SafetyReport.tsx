@@ -1,3 +1,4 @@
+import { CompanionName, AICompanionBadge } from "./CompanionIdentity";
 import { useState } from "react";
 import { Modal } from "./Modal";
 import { ThemedSelect } from "./ThemedSelect";
@@ -7,7 +8,12 @@ export function SafetyReport({
   roomId,
   onClose,
 }: {
-  player: { id: string; name: string };
+  player: {
+    id: string;
+    name: string;
+    isCompanion?: boolean;
+    companionKey?: string;
+  };
   roomId?: string;
   onClose: () => void;
 }) {
@@ -25,7 +31,9 @@ export function SafetyReport({
         if (!v) onClose();
       }}
       title={
-        done ? "Your report is with the reviewer." : `Report ${player.name}`
+        done
+          ? "Your report is with the reviewer."
+          : `Report ${player.name}${player.isCompanion ? " (AI companion)" : ""}`
       }
       description={
         done
@@ -35,6 +43,11 @@ export function SafetyReport({
           : "Reports are private and reviewed by the site owner. Share only what is needed."
       }
     >
+      {player.isCompanion && (
+        <p className="companion-section-label">
+          <AICompanionBadge /> Feedback about an AI character
+        </p>
+      )}
       {done ? (
         <button className="online-primary" onClick={onClose}>
           Done
@@ -124,7 +137,12 @@ export function ReportPicker({
   onPick,
   onClose,
 }: {
-  people: { id: string; name: string }[];
+  people: {
+    id: string;
+    name: string;
+    isCompanion?: boolean;
+    companionKey?: string;
+  }[];
   onPick: (id: string) => void;
   onClose: () => void;
 }) {
@@ -141,7 +159,7 @@ export function ReportPicker({
         {people.map((person) => (
           <li key={person.id}>
             <button type="button" onClick={() => onPick(person.id)}>
-              {person.name}
+              <CompanionName person={person} />
             </button>
           </li>
         ))}

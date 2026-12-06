@@ -41,6 +41,11 @@ import { useDiscovery } from "../lib/use-discovery";
 import { LastCall } from "./LastCall";
 import { NightTools, type ChatIntent } from "./NightTools";
 import { NightEnd } from "./NightEnd";
+import { CompanionPicker } from "./CompanionPicker";
+import { CompanionHub } from "./CompanionHub";
+import { CompanionName } from "./CompanionIdentity";
+import { RoomCompanionControls } from "./RoomCompanionControls";
+import type { CompanionPersona } from "../lib/companions";
 import { CommunityHub } from "./CommunityHub";
 import { ReportPicker, SafetyReport } from "./SafetyReport";
 import "../online.css";
@@ -77,6 +82,16 @@ function OnlineHome({
   );
   const [finderTab, setFinderTab] = useState<FinderTab>("people");
   const [peopleOpen, setPeopleOpen] = useState(false);
+  const [pickingCompanion, setPickingCompanion] = useState(
+    () => new URLSearchParams(location.search).get("intent") === "companion",
+  );
+  const [companionHubOpen, setCompanionHubOpen] = useState(
+    new URLSearchParams(location.search).get("intent") === "companion-memory",
+  );
+  const [selectedCompanion, setSelectedCompanion] = useState<{
+    persona: CompanionPersona;
+    memoryEnabled: boolean;
+  } | null>(null);
   const showPlayers = () => {
     setFinderTab("people");
     setFindingPlayers(true);
@@ -125,6 +140,12 @@ function OnlineHome({
         <Logo onClick={home} />
         <div className="online-header-actions">
           <ThemeToggle />
+          <button
+            className="discovery-launch"
+            onClick={() => setCompanionHubOpen(true)}
+          >
+            AI companions
+          </button>
           <button
             className="discovery-launch"
             onClick={() => setPeopleOpen(true)}
@@ -240,8 +261,27 @@ function OnlineHome({
           onCreated={enter}
           onHome={onHome}
           onFindPlayers={showPlayers}
+          companion={selectedCompanion}
+          onChooseCompanion={() => setPickingCompanion(true)}
         />
       )}
+      <CompanionPicker
+        open={pickingCompanion}
+        onOpenChange={setPickingCompanion}
+        onChoose={(persona, memoryEnabled) => {
+          setSelectedCompanion({ persona, memoryEnabled });
+          setPickingCompanion(false);
+        }}
+      />
+      <CompanionHub
+        open={companionHubOpen}
+        onClose={() => setCompanionHubOpen(false)}
+        onPick={() => {
+          setCompanionHubOpen(false);
+          setPickingCompanion(true);
+        }}
+        onEnter={(id) => enter({ id }, "")}
+      />
       <FindPlayers
         open={findingPlayers}
         onOpenChange={setFindingPlayers}
@@ -251,6 +291,7 @@ function OnlineHome({
         onEnter={(id) => enter({ id }, "")}
       />
       <CommunityHub
+        onCompanions={() => setPickingCompanion(true)}
         open={peopleOpen}
         onClose={() => setPeopleOpen(false)}
         onEnter={(id) => enter({ id }, "")}
@@ -261,6 +302,10 @@ function OnlineHome({
         open={editing}
         onOpenChange={setEditing}
         initial={account.profile}
+        onCompanionMemory={() => {
+          setEditing(false);
+          setCompanionHubOpen(true);
+        }}
         onSave={(next) => {
           return account.saveProfile(next).then(() => setEditing(false));
         }}
@@ -371,18 +416,24 @@ function OnlineTable({
   const playing = state?.members.filter((m) => players.includes(m.id)) ?? [];
   const others = state?.members.filter((m) => m.id !== state.you) ?? [];
   const choiceLabel = (choice: OnlineAnswer) =>
-    choice.type === "pass"
-      ? "Passed"
-      : choice.type === "done"
-        ? choice.text || "Story shared"
-        : state?.game === "never"
-          ? choice.value === "have"
-            ? "I have"
-            : "Never"
-          : state?.game === "rather"
-            ? (state.prompt?.options?.[Number(choice.value)] ?? "Choice made")
-            : (state?.members.find((m) => m.id === choice.value)?.name ??
-              "Player");
+    choice.type === "pass" ? (
+      "Passed"
+    ) : choice.type === "done" ? (
+      choice.text || "Story shared"
+    ) : state?.game === "never" ? (
+      choice.value === "have" ? (
+        "I have"
+      ) : (
+        "Never"
+      )
+    ) : state?.game === "rather" ? (
+      (state.prompt?.options?.[Number(choice.value)] ?? "Choice made")
+    ) : (
+      <CompanionName
+        person={state?.members.find((m) => m.id === choice.value)}
+        fallback="Player"
+      />
+    );
   return (
     <main
       className={`online-room room-mood-${state?.heat ?? "chill"}`}
@@ -426,6 +477,14 @@ function OnlineTable({
           <span>{error}</span>
           <button onClick={dismissError}>Dismiss</button>
         </div>
+      )}
+      {state && (
+        <RoomCompanionControls
+          state={state}
+          onRefresh={() => {
+            void action("poll");
+          }}
+        />
       )}
       {waiting ? (
         notice?.tone === "attention" ? (
@@ -574,9 +633,14 @@ function OnlineTable({
             ) : state.phase === "choose" ? (
               <div className="online-choose">
                 <h1>
-                  {mine
-                    ? "Your move."
-                    : `${actor?.name ?? "Another player"}’s move.`}
+                  {mine ? (
+                    "Your move."
+                  ) : (
+                    <>
+                      <CompanionName person={actor} fallback="Another player" />
+                      ’s move.
+                    </>
+                  )}
                 </h1>
                 <p>
                   {mine
@@ -630,7 +694,12 @@ function OnlineTable({
                       ? "Would you rather…"
                       : state.prompt?.text}
                   </h1>
-                  {state.game === "truth" && <p>{actor?.name}’s turn</p>}
+                  {state.game === "truth" && (
+                    <p>
+                      <CompanionName person={actor} />
+                      ’s turn
+                    </p>
+                  )}
                 </motion.div>
                 {revealed ? (
                   <div className="online-reveal" aria-live="polite">
@@ -651,7 +720,9 @@ function OnlineTable({
                               size={36}
                             />
                             <div>
-                              <strong>{member?.name}</strong>
+                              <strong>
+                                <CompanionName person={member} />
+                              </strong>
                               <p>{choiceLabel(choice.answer)}</p>
                             </div>
                           </li>
@@ -721,7 +792,8 @@ function OnlineTable({
                         </>
                       ) : (
                         <p className="online-wait-status">
-                          Waiting for {actor?.name} to answer.
+                          Waiting for <CompanionName person={actor} /> to
+                          answer.
                         </p>
                       )
                     ) : (
@@ -768,7 +840,7 @@ function OnlineTable({
                                     }}
                                     size={28}
                                   />
-                                  {member.name}
+                                  <CompanionName person={member} />
                                 </button>
                               ))}
                       </div>
@@ -870,13 +942,25 @@ function OnlineTable({
                       }}
                       size={28}
                     />
-                    {member.name}
+                    <CompanionName person={member} />
                     <i
                       className={member.online ? "member-connected" : ""}
-                      title={member.online ? "Connected" : "Away"}
+                      title={
+                        member.isCompanion &&
+                        state.companion?.status === "thinking"
+                          ? "Thinking…"
+                          : member.online
+                            ? "Connected"
+                            : "Away"
+                      }
                     />
                     <span className="sr-only">
-                      {member.online ? "Connected" : "Away"}
+                      {member.isCompanion &&
+                      state.companion?.status === "thinking"
+                        ? "Thinking…"
+                        : member.online
+                          ? "Connected"
+                          : "Away"}
                     </span>
                     {!players.includes(member.id) && (
                       <small className="roster-watching">Joins next card</small>

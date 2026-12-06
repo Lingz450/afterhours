@@ -70,7 +70,7 @@
   min-width: 0;
 }
 .party-takes li:not(.has-people):not(.is-passed) {
-  opacity: 0.6;
+  opacity: 0.72;
 }
 .party-takes-head {
   display: flex;

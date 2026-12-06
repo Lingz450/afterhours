@@ -198,6 +198,16 @@ export function AccountGate({
         </section>
         <section className="account-panel" aria-label="Your account">
           <InviteWelcome />
+          {new URLSearchParams(location.search).get("intent") ===
+            "companion" && (
+            <aside className="invite-welcome">
+              <h2>Play with an AI companion.</h2>
+              <p>
+                Sign in and confirm you’re 18+ to choose a fictional AI
+                character. Memory is optional and yours to control.
+              </p>
+            </aside>
+          )}
           {restricted ? (
             <>
               <h1>Your table is paused.</h1>

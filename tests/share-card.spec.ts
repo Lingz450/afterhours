@@ -162,7 +162,7 @@ for (const game of ["bothsides", "rather"])
     const button = page.getByRole("button", { name: "Share this card as an image", exact: true });
     await expect(button).toBeVisible();
     await expect(
-      page.getByText("Only the card goes out, as a picture. No names, answers or chat."),
+      page.getByText("Just the question. No names, answers or chat."),
     ).toBeVisible();
     await button.click();
     await expect(page.getByText("Shared.", { exact: true })).toBeVisible();

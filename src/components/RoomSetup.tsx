@@ -14,15 +14,22 @@ import type { OnlineState } from "../lib/use-online-room";
 import { PrintedCard } from "./LandingCards";
 import { Switch } from "./ui/switch";
 import Magnet from "./reactbits/Magnet";
+import { companionAction, type CompanionPersona } from "../lib/companions";
+import { AICompanionBadge } from "./CompanionIdentity";
+import { ProfileAvatar } from "./ProfileSettings";
 
 export function RoomSetup({
   onCreated,
   onHome,
   onFindPlayers,
+  companion,
+  onChooseCompanion,
 }: {
   onCreated: (room: OnlineState, invite: string) => void;
   onHome: () => void;
   onFindPlayers: () => void;
+  companion?: { persona: CompanionPersona; memoryEnabled: boolean } | null;
+  onChooseCompanion?: () => void;
 }) {
   const reduced = useReducedMotion();
   const [mode, setMode] = useState<Mode>(() => {
@@ -46,20 +53,27 @@ export function RoomSetup({
     setPending(true);
     setError("");
     try {
-      const data = await onlineRequest("/api/online/room", {
-        action: "create",
-        input:
-          preset === "first-deal"
-            ? {
-                mode: "mix",
-                heat: "chill",
-                rounds: 8,
-                deep: false,
-                edition: 3,
-                preset,
-              }
-            : { mode, heat, rounds, deep, edition: 3, preset, warmup },
-      });
+      const config =
+        preset === "first-deal"
+          ? {
+              mode: "mix",
+              heat: "chill",
+              rounds: 8,
+              deep: false,
+              edition: 3,
+              preset,
+            }
+          : { mode, heat, rounds, deep, edition: 3, preset, warmup };
+      const data = companion
+        ? await companionAction("create", {
+            companionKey: companion.persona.key,
+            memoryEnabled: companion.memoryEnabled,
+            config,
+          })
+        : await onlineRequest("/api/online/room", {
+            action: "create",
+            input: config,
+          });
       onCreated(data.room, data.invite);
     } catch (error) {
       setError(
@@ -102,6 +116,35 @@ export function RoomSetup({
         </span>
         <ArrowRight size={20} />
       </button>
+      {companion ? (
+        <aside className="companion-selected">
+          <ProfileAvatar profile={companion.persona} size={44} />
+          <div>
+            <strong>
+              {companion.persona.name} <AICompanionBadge />
+            </strong>
+            <p>{companion.persona.bio}</p>
+            <small>
+              Memory {companion.memoryEnabled ? "on" : "off"} · You host the
+              table
+            </small>
+          </div>
+          <button className="account-text-button" onClick={onChooseCompanion}>
+            Change companion
+          </button>
+        </aside>
+      ) : (
+        onChooseCompanion && (
+          <button className="studio-find-players" onClick={onChooseCompanion}>
+            <span>
+              <strong>Play with an AI companion</strong>
+              <span>Fictional characters. Real games, at your own pace.</span>
+            </span>
+            <AICompanionBadge />
+            <ArrowRight size={18} />
+          </button>
+        )
+      )}
       <form className="studio-form" onSubmit={create}>
         <section
           className="first-deal-plan"

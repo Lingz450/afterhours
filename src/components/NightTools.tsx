@@ -102,7 +102,10 @@ export function NightTools({
     (["truth", "lies", "knowme"].includes(state.game) &&
       state.turnId !== state.you);
   const who = (id?: string) =>
-    state.members.find((m) => m.id === id)?.name ?? "Your person";
+    (state.members.find((m) => m.id === id)?.name ?? "Your person") +
+    (state.members.find((m) => m.id === id)?.isCompanion
+      ? " (AI companion)"
+      : "");
   return (
     <section className="night-tools">
       <div
@@ -259,19 +262,23 @@ export function NightTools({
           ))}
         </div>
       )}
-      {reveal && state.game === "rather" && !passed && different && !state.choices.some((c) => c.answer.type === "pass") && (
-        <div className="card-follow-up">
-          {x.followUp ? (
-            <p>What would make the other choice tempting?</p>
-          ) : (
-            <button
-              onClick={() => void action("follow-up", { round: state.round })}
-            >
-              Flip the card over · a follow-up
-            </button>
-          )}
-        </div>
-      )}
+      {reveal &&
+        state.game === "rather" &&
+        !passed &&
+        different &&
+        !state.choices.some((c) => c.answer.type === "pass") && (
+          <div className="card-follow-up">
+            {x.followUp ? (
+              <p>What would make the other choice tempting?</p>
+            ) : (
+              <button
+                onClick={() => void action("follow-up", { round: state.round })}
+              >
+                Flip the card over · a follow-up
+              </button>
+            )}
+          </div>
+        )}
       {x.storyRequest && (
         <aside className="story-request">
           <h2>
