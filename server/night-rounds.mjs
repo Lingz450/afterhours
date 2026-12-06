@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { onlineError as fail } from "./account-auth.mjs";
 import {
   pair,
+  isCompanionProfile,
+  recordAnswerGame,
   heatRank,
   groupAllowed,
   ceilingProblem,
@@ -125,7 +127,8 @@ export async function recordRound(
   // Mind Meld: how often the table landed on the same word.
   if (!result.outcome?.passed && room.current_game === "meld") {
     x.recap.melds = (x.recap.melds ?? 0) + 1;
-    if (result.outcome?.matched) x.recap.meldMatches = (x.recap.meldMatches ?? 0) + 1;
+    if (result.outcome?.matched)
+      x.recap.meldMatches = (x.recap.meldMatches ?? 0) + 1;
   }
   // Who Said It?: every guess counts, like the other guessing games.
   if (!result.outcome?.passed && room.current_game === "whosaid") {
@@ -147,14 +150,15 @@ export async function recordRound(
         : 0;
   }
   for (const [i, m] of members.entries())
-    await event(
-      c,
-      "qualifying_round",
-      `${room.night_id}:round:${room.round_number}:${i}`,
-      m.id,
-      room.night_id,
-      { game: room.current_game, round: room.round_number },
-    );
+    if (!m.isCompanion && !isCompanionProfile(m))
+      await event(
+        c,
+        "qualifying_round",
+        `${room.night_id}:round:${room.round_number}:${i}`,
+        m.id,
+        room.night_id,
+        { game: room.current_game, round: room.round_number },
+      );
 }
 export async function finishNight(c, room, members) {
   if (room.experience_version < 3) return;
@@ -180,17 +184,18 @@ export async function finishNight(c, room, members) {
     );
   }
   for (const [i, m] of members.entries())
-    await event(
-      c,
-      "night_finished",
-      `${room.night_id}:finish:${i}`,
-      m.id,
-      room.night_id,
-      {
-        rounds: room.extras?.recap?.rounds ?? 0,
-        ended: room.extras?.early ? "early" : "all rounds",
-      },
-    );
+    if (!m.isCompanion && !isCompanionProfile(m))
+      await event(
+        c,
+        "night_finished",
+        `${room.night_id}:finish:${i}`,
+        m.id,
+        room.night_id,
+        {
+          rounds: room.extras?.recap?.rounds ?? 0,
+          ended: room.extras?.early ? "early" : "all rounds",
+        },
+      );
 }
 export async function insertRoomText(c, room, me, text, extra = {}) {
   const message = {
@@ -200,6 +205,9 @@ export async function insertRoomText(c, room, me, text, extra = {}) {
     author: me.display_name,
     authorAvatar: me.avatar,
     authorColor: me.color,
+    ...(isCompanionProfile(me)
+      ? { authorIsCompanion: true, authorCompanionKey: me.companion_key }
+      : {}),
     time: Date.now(),
     round: room.round_number,
     type: "text",
@@ -252,7 +260,10 @@ export async function nightAction(c, room, members, me, action, input, result) {
     ].includes(action) &&
     !members.some((m) => m.id === me.id)
   )
-    throw fail("You’ll join in from the next card. For now, watch this one.", 403);
+    throw fail(
+      "You’ll join in from the next card. For now, watch this one.",
+      403,
+    );
   if (action === "lastcall-answer") {
     if (room.status !== "playing" || room.current_game !== "lastcall")
       throw fail("Last call is not open.", 409);
@@ -305,6 +316,7 @@ export async function nightAction(c, room, members, me, action, input, result) {
       "INSERT INTO afterhours.online_answers(room_id,round_number,profile_id,answer) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
       [room.id, room.round_number, me.id, answer],
     );
+    await recordAnswerGame(c, room, me.id);
   } else if (action === "reaction") {
     if (
       !result.complete ||
@@ -372,14 +384,15 @@ export async function nightAction(c, room, members, me, action, input, result) {
         : `Reacted: ${input.kind}`,
       { reaction: input.kind },
     );
-    await event(
-      c,
-      "reaction_sent",
-      `${room.night_id}:reaction:${room.round_number}:${members.findIndex((m) => m.id === me.id)}:${input.kind}`,
-      null,
-      room.night_id,
-      { kind: input.kind },
-    );
+    if (!isCompanionProfile(me))
+      await event(
+        c,
+        "reaction_sent",
+        `${room.night_id}:reaction:${room.round_number}:${members.findIndex((m) => m.id === me.id)}:${input.kind}`,
+        null,
+        room.night_id,
+        { kind: input.kind },
+      );
   } else if (action === "story-response") {
     const s = x.storyRequests?.find(
       (r) =>
@@ -435,7 +448,10 @@ export async function nightAction(c, room, members, me, action, input, result) {
     } else {
       if ((x.moodCooldown ?? 0) > room.round_number)
         throw fail("Enjoy a few more rounds at this mood first.", 409);
-      const people = await groupAllowed(c, members.map((m) => m.id));
+      const people = await groupAllowed(
+        c,
+        members.map((m) => m.id),
+      );
       if (ceilingProblem(people, x.familiar === true, input.heat))
         throw fail("That mood is above one of your play preferences.", 409);
       x.moodProposal = {
@@ -456,7 +472,10 @@ export async function nightAction(c, room, members, me, action, input, result) {
     } else {
       if (!p.votes.includes(me.id)) p.votes.push(me.id);
       if (members.every((m) => p.votes.includes(m.id))) {
-        const people = await groupAllowed(c, members.map((m) => m.id));
+        const people = await groupAllowed(
+          c,
+          members.map((m) => m.id),
+        );
         if (ceilingProblem(people, x.familiar === true, p.heat))
           throw fail("A play preference has changed. Keep it lighter.", 409);
         room.intensity = p.heat;
@@ -476,7 +495,10 @@ export async function nightAction(c, room, members, me, action, input, result) {
         "Dealing again is for two players. The host can set up another game for everyone here.",
         409,
       );
-    await groupAllowed(c, members.map((m) => m.id));
+    await groupAllowed(
+      c,
+      members.map((m) => m.id),
+    );
     x.rematch ??= { votes: [] };
     if (x.rematch.roomId) return true;
     const mode = input.mode ?? room.mode;
@@ -509,9 +531,13 @@ export async function nightAction(c, room, members, me, action, input, result) {
       x.rematch.votes.length === 2 &&
       members.every((m) => x.rematch.plans[m.id] === mode)
     ) {
-      await enforceGroupCeilings(c, members.map((m) => m.id), {
-        heat: room.intensity,
-      });
+      await enforceGroupCeilings(
+        c,
+        members.map((m) => m.id),
+        {
+          heat: room.intensity,
+        },
+      );
       const { room: next } = await createAccountRoom(
         c,
         room.host_profile_id,

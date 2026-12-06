@@ -2,6 +2,7 @@ import { allGames } from "./connection-games.mjs";
 import { randomBytes, createHash } from "node:crypto";
 import { onlineError as fail } from "./account-auth.mjs";
 import { event } from "./product-metrics.mjs";
+import { isCompanionProfile } from "./product-common.mjs";
 import { partyReady } from "./room-rules.mjs";
 
 // Which games a "mix" rotates through. Older clients keep the four classics.
@@ -58,9 +59,18 @@ export async function createAccountRoom(
           ]
         : await partyReady(c, config.mode, allGames)
       : ["truth", "never", "likely", "rather"];
-  await c.query(
-    "SELECT id FROM afterhours.profiles WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",
+  const profiles = await c.query(
+    "SELECT * FROM afterhours.profiles WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",
     [[hostId, ...(guestId ? [guestId] : [])]],
+  );
+  if (
+    profiles.rows.some(
+      (p) => p.id === hostId && (isCompanionProfile(p) || p.is_companion),
+    )
+  )
+    throw fail("AI companions cannot host a room.", 403);
+  const companion = profiles.rows.find(
+    (p) => p.id === guestId && isCompanionProfile(p),
   );
   const count = (
     await c.query(
@@ -91,6 +101,18 @@ export async function createAccountRoom(
               preset: config.preset,
               warmup: config.warmup,
               via,
+              ...(companion
+                ? {
+                    companion: {
+                      key: companion.companion_key,
+                      profileId: companion.id,
+                      status: "idle",
+                      pending: false,
+                      warmup: false,
+                      keepOnJoin: true,
+                    },
+                  }
+                : {}),
               recap: {
                 rounds: 0,
                 games: [],

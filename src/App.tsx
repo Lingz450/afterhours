@@ -136,6 +136,7 @@ export default function App() {
         />
         <Lobby
           onStart={start}
+          onCompanions={() => showOnline("mix", "companion")}
           onOnline={() => showOnline("mix", "find")}
           onHelp={() => setHelp(true)}
           onShelf={() => setShelf(true)}
@@ -263,8 +264,14 @@ export default function App() {
             key={profileKey}
             open={editingProfile}
             onOpenChange={setEditingProfile}
+            onCompanionMemory={() => {
+              setEditingProfile(false);
+              showOnline("mix", "companion-memory");
+            }}
             initial={account.profile}
-            onSave={(next) => saveAccountProfile(next).then(() => setEditingProfile(false))}
+            onSave={(next) =>
+              saveAccountProfile(next).then(() => setEditingProfile(false))
+            }
           />
         )}
         <Shelf

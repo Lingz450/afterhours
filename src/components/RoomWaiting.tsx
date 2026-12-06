@@ -11,6 +11,7 @@ import { games } from "../data/prompts";
 import type { OnlineState } from "../lib/use-online-room";
 import { PrintedCard } from "./LandingCards";
 import { ProfileAvatar } from "./ProfileSettings";
+import { CompanionName } from "./CompanionIdentity";
 
 export function RoomWaiting({
   state,
@@ -146,14 +147,23 @@ export function RoomWaiting({
                 />
                 <div>
                   <strong>
-                    {member.name}
+                    <CompanionName person={member} />
                     {member.id === you && <small> you</small>}
                   </strong>
                   <span>
                     <i className={member.online ? "member-connected" : ""} />
-                    {member.online ? "Connected" : "Away"}
-                    <ShieldCheck size={12} />
-                    Email verified
+                    {member.isCompanion ? (
+                      state.companion?.status === "thinking" ? (
+                        "Thinking…"
+                      ) : (
+                        "AI character"
+                      )
+                    ) : (
+                      <>
+                        {member.online ? "Connected" : "Away"}
+                        <ShieldCheck size={12} /> Email verified
+                      </>
+                    )}
                   </span>
                 </div>
                 {member.id === state.hostId && (

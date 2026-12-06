@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { games } from "../data/prompts";
 import { ProfileAvatar } from "./ProfileSettings";
+import { CompanionName } from "./CompanionIdentity";
+import type { Member } from "../lib/room-types";
 import type { PlayerProfile } from "../lib/profile";
 const MOODS: Record<string, { name: string; note: string }> = {
   chill: { name: "Chill", note: "Easy questions. A good place to warm up." },
@@ -17,10 +19,18 @@ export function InviteWelcome() {
   const [preview, setPreview] = useState<{
     host: PlayerProfile;
     plan: { mode: string; heat: string; rounds: number };
-    table?: { players: number; capacity: number; started: boolean };
+    table?: {
+      players: number;
+      capacity: number;
+      started: boolean;
+      companions?: Member[];
+    };
+    companions?: Member[];
   } | null>(null);
   // Why the invitation cannot be shown: the link is no good, or we could not ask.
-  const [error, setError] = useState<"" | "network" | "closed" | "expired" | "full" | "gone">("");
+  const [error, setError] = useState<
+    "" | "network" | "closed" | "expired" | "full" | "gone"
+  >("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const query = new URLSearchParams(location.search),
@@ -68,7 +78,10 @@ export function InviteWelcome() {
           This is usually the connection. Your link is fine, so try again in a
           moment.
         </p>
-        <button className="account-text-button" onClick={() => setAttempt((n) => n + 1)}>
+        <button
+          className="account-text-button"
+          onClick={() => setAttempt((n) => n + 1)}
+        >
           Try again
         </button>
       </aside>
@@ -102,8 +115,9 @@ export function InviteWelcome() {
         <p>
           {games.find((g) => g.id === preview.plan.mode)?.name ??
             "Mix of all twelve"}{" "}
-          · Mood: <strong>{(MOODS[preview.plan.heat] ?? MOODS.chill).name}</strong>{" "}
-          · {preview.plan.rounds} rounds
+          · Mood:{" "}
+          <strong>{(MOODS[preview.plan.heat] ?? MOODS.chill).name}</strong> ·{" "}
+          {preview.plan.rounds} rounds
         </p>
         <p>{(MOODS[preview.plan.heat] ?? MOODS.chill).note}</p>
         {preview.table && (
@@ -113,6 +127,14 @@ export function InviteWelcome() {
               ? ". The game is under way: you’ll watch the card on the table and play from the next one."
               : "."}
           </p>
+        )}
+        {(preview.companions ?? preview.table?.companions ?? []).map(
+          (person) => (
+            <p key={person.id}>
+              <CompanionName person={{ ...person, isCompanion: true }} /> is an
+              AI character at this table.
+            </p>
+          ),
         )}
         <p>
           Passing any card is always fine. Adults 18+ only. Sign in to join;

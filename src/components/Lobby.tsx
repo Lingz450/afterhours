@@ -24,6 +24,7 @@ import { CardScene, DeckInsignia, PrintedCard } from "./LandingCards";
 import { SampleReveal } from "./SampleReveal";
 import { ProfileAvatar } from "./ProfileSettings";
 import { FlameFrame } from "./FlameFrame";
+import { AICompanionBadge } from "./CompanionIdentity";
 
 export function Logo({ onClick }: { onClick: () => void }) {
   return (
@@ -124,6 +125,7 @@ function RoomStory() {
 export function Lobby({
   onStart,
   onOnline,
+  onCompanions,
   onHelp,
   onShelf,
   session,
@@ -132,6 +134,7 @@ export function Lobby({
 }: {
   onStart: (mode: Mode) => void;
   onOnline: () => void;
+  onCompanions?: () => void;
   onHelp: () => void;
   onShelf: () => void;
   session: Session | null;
@@ -197,6 +200,13 @@ export function Lobby({
                   <Globe size={15} />
                 </button>
               </div>
+              <button
+                className="companion-landing-entry"
+                onClick={onCompanions}
+              >
+                <AICompanionBadge /> Play with an AI companion{" "}
+                <ArrowRight size={15} />
+              </button>
               <div className="hero-assurance">
                 <span className="assurance-circles" aria-hidden="true">
                   <ProfileAvatar profile={{ avatar: 0, color: 0 }} size={32} />
@@ -290,7 +300,9 @@ export function Lobby({
                   aria-label={`Play ${game.name}`}
                 >
                   <div className="collection-art">
-                    <span className="collection-number">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="collection-number">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                     <div className="collection-pack">
                       <span className="pack-edge edge-one" />
                       <span className="pack-edge edge-two" />

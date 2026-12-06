@@ -1,3 +1,5 @@
+import { CompanionName } from "./CompanionIdentity";
+import { ArrowUpRight, Pause } from "lucide-react";
 import { useEffect, useState } from "react";
 import { onlineRequest } from "../lib/account";
 import type { DailyState } from "../lib/night-types";
@@ -5,7 +7,12 @@ import { ThemedSelect } from "./ThemedSelect";
 export function DailyCard({
   player,
 }: {
-  player: { id: string; name: string };
+  player: {
+    id: string;
+    name: string;
+    isCompanion?: boolean;
+    companionKey?: string;
+  };
 }) {
   const [card, setCard] = useState<DailyState | null>(null),
     [text, setText] = useState(""),
@@ -38,6 +45,8 @@ export function DailyCard({
   }, [player.id, selected]);
   const act = async (body: object) => {
     if (pending || !card) return;
+    if (card.companionPaused && "action" in body && body.action === "message")
+      return;
     setPending(true);
     setError("");
     try {
@@ -56,12 +65,39 @@ export function DailyCard({
   };
   return (
     <section className="daily-card">
-      <span className="eyebrow">Tonight’s card · with {player.name}</span>
+      <span className="eyebrow">
+        Tonight’s card · with <CompanionName person={player} />
+      </span>
       {error && <p role="alert">{error}</p>}
       {!card ? (
         <p>Opening your shared card…</p>
       ) : (
         <>
+          {card.companionPaused && (
+            <aside className="companion-notice" role="status">
+              <Pause size={18} aria-hidden="true" />
+              <div>
+                <strong>This companion conversation is paused.</strong>
+                <p>
+                  Take the time you need. You can leave this card whenever you
+                  like.
+                </p>
+                {card.support?.links
+                  ?.filter((link) => /^https:\/\//.test(link.url))
+                  .map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {link.label}
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  ))}
+              </div>
+            </aside>
+          )}
           <h2>{card.prompt.text}</h2>
           {(card.recent?.length ?? 0) > 1 && (
             <div className="themed-field">
@@ -86,7 +122,9 @@ export function DailyCard({
               <div className="daily-reveal">
                 {card.choices.map((c, i) => (
                   <article key={i}>
-                    <strong>{c.you ? "You" : player.name}</strong>
+                    <strong>
+                      <CompanionName person={player} you={c.you} />
+                    </strong>
                     <p>
                       {c.answer.type === "pass"
                         ? "Kept this one private."
@@ -98,11 +136,14 @@ export function DailyCard({
               <p>{card.prompt.followUp}</p>
               <div
                 className="daily-thread"
+                role="log"
                 aria-label="Your temporary daily conversation"
               >
                 {card.messages.map((m) => (
                   <p key={m.id}>
-                    <strong>{m.you ? "You" : player.name}: </strong>
+                    <strong>
+                      <CompanionName person={player} you={m.you} />:{" "}
+                    </strong>
                     {m.text}
                   </p>
                 ))}
@@ -110,6 +151,7 @@ export function DailyCard({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (card.companionPaused) return;
                   void act({
                     action: "message",
                     clientId: crypto.randomUUID(),
@@ -122,6 +164,7 @@ export function DailyCard({
                   <textarea
                     id="daily-message"
                     maxLength={800}
+                    disabled={card.companionPaused}
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     rows={2}
@@ -129,7 +172,7 @@ export function DailyCard({
                 </label>
                 <button
                   className="online-primary"
-                  disabled={pending || !text.trim()}
+                  disabled={pending || card.companionPaused || !text.trim()}
                 >
                   Send
                 </button>

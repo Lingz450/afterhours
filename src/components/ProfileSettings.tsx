@@ -107,11 +107,13 @@ export function ProfileSettings({
   onOpenChange,
   initial,
   onSave,
+  onCompanionMemory,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initial: PlayerProfile;
   onSave: (profile: PlayerProfile) => void | Promise<void>;
+  onCompanionMemory?: () => void;
 }) {
   const [draft, setDraft] = useState(initial);
   const [error, setError] = useState("");
@@ -146,6 +148,11 @@ export function ProfileSettings({
       title="A face for your table."
       description="A name, a little personality, and you’re right at home."
     >
+      {onCompanionMemory && (
+        <button className="setting-action" onClick={onCompanionMemory}>
+          Your AI companions & memory <ChevronRight size={18} />
+        </button>
+      )}
       <form className="profile-form" onSubmit={save}>
         <div className="profile-preview">
           <ProfileAvatar profile={draft} size={88} />

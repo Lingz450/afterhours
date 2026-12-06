@@ -3,6 +3,7 @@ import { connectionCards as baseCards } from "./connection-cards.mjs";
 import { bothSidesCards } from "./both-sides-cards.mjs";
 import { onlineError as fail } from "./account-auth.mjs";
 import { pairHistory, freshChoice, rememberPair } from "./pair-draw.mjs";
+import { isCompanionProfile } from "./product-common.mjs";
 import { actorOf, roundPlayers } from "./room-rules.mjs";
 import { moreCards } from "./more-games-cards.mjs";
 import {
@@ -51,7 +52,9 @@ export const clientKnowsBothSides = (headers) =>
 export const hasPartyGames = (room) =>
   ["takes", "meld", "whosaid", "rank"].includes(room.mode) ||
   (room.mode === "mix" &&
-    room.game_roster?.some((g) => ["takes", "meld", "whosaid", "rank"].includes(g)));
+    room.game_roster?.some((g) =>
+      ["takes", "meld", "whosaid", "rank"].includes(g),
+    ));
 export const clientKnowsPartyGames = (headers) =>
   knownGames(headers).includes("party");
 export const allGames = [
@@ -92,13 +95,14 @@ export function connectionProjection(room, everyone, allAnswers, you) {
         : game === "whosaid"
           ? real.length < 3
           : game === "lies"
-        ? realGuesses.length === 0
-        : game === "knowme"
-          ? answers.some((a) => a.profile_id === actor && a.answer.type === "pass") ||
-            realGuesses.length === 0
-          : game === "together"
-            ? real.length < 2
-            : answers.some((a) => a.answer.type === "pass")));
+            ? realGuesses.length === 0
+            : game === "knowme"
+              ? answers.some(
+                  (a) => a.profile_id === actor && a.answer.type === "pass",
+                ) || realGuesses.length === 0
+              : game === "together"
+                ? real.length < 2
+                : answers.some((a) => a.answer.type === "pass")));
   // Only people who made a real choice reflect on a shared answer.
   const reflected = real.every((a) => a.reflection);
   // Who Said It? has a second step like We Belong Together: everyone guesses.
@@ -209,9 +213,11 @@ export function connectionProjection(room, everyone, allAnswers, you) {
 }
 // The "Go deeper" line for the party games.
 const deeper = {
-  takes: " Go deeper: when did you last change your mind about something like this?",
+  takes:
+    " Go deeper: when did you last change your mind about something like this?",
   meld: " Go deeper: what made you think of that word?",
-  whosaid: " Go deeper: which line says the most about the person who wrote it?",
+  whosaid:
+    " Go deeper: which line says the most about the person who wrote it?",
   rank: " Go deeper: which one would you move up, and what would that say about you?",
 };
 export async function drawConnection(c, room, members) {
@@ -253,11 +259,14 @@ export async function drawConnection(c, room, members) {
     "SELECT id FROM afterhours.profiles WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",
     [members.map((m) => m.id)],
   );
+  const humanIds = members
+    .filter((m) => !m.isCompanion && !isCompanionProfile(m))
+    .map((m) => m.id);
   const seen = new Set(
     (
       await c.query(
         "SELECT card_id FROM afterhours.played_connection_cards WHERE profile_id=ANY($1::uuid[])",
-        [members.map((m) => m.id)],
+        [humanIds],
       )
     ).rows.map((r) => r.card_id),
   );
@@ -294,15 +303,15 @@ export async function drawConnection(c, room, members) {
       (room.deep
         ? card.kind === "bothsides"
           ? " Go deeper: what would you like your partner to understand about how you see yourself?"
-          : deeper[card.kind] ??
-            " What experience shaped that answer, and what would you like the other person to understand?"
+          : (deeper[card.kind] ??
+            " What experience shaped that answer, and what would you like the other person to understand?")
         : ""),
   };
   room.used_cards.push(card.id);
   if (history) await rememberPair(c, history.ids, card.id);
   await c.query(
     "INSERT INTO afterhours.played_connection_cards(profile_id,card_id) SELECT unnest($1::uuid[]),$2 ON CONFLICT DO NOTHING",
-    [members.map((m) => m.id), card.id],
+    [humanIds, card.id],
   );
   return true;
 }

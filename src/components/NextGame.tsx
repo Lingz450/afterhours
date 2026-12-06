@@ -1,3 +1,4 @@
+import { CompanionName } from "./CompanionIdentity";
 import { useState } from "react";
 import { ArrowRight, Shuffle } from "lucide-react";
 import { games, heatLabels, type Heat, type Mode } from "../data/prompts";
@@ -39,7 +40,7 @@ export function NextGame({
     void action("continue", { mode, heat, rounds, deep, edition: 2 });
   const partner =
     state.members.length === 2
-      ? state.members.find((m) => m.id !== state.you)?.name
+      ? state.members.find((m) => m.id !== state.you)
       : undefined;
 
   return (
@@ -140,8 +141,8 @@ export function NextGame({
         {changing ? "Keep the same game" : "Choose something else"}
       </button>
       <p className="next-game-note">
-        {partner ?? "Everyone"} sees what’s next before the first card, and you
-        stay in the same room. No new link.
+        {partner ? <CompanionName person={partner} /> : "Everyone"} sees what’s
+        next before the first card, and you stay in the same room. No new link.
       </p>
     </div>
   );

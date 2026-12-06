@@ -1,3 +1,4 @@
+import { CompanionName } from "./CompanionIdentity";
 import { useState } from "react";
 import { onlineRequest } from "../lib/account";
 import { downloadCalendar } from "../lib/calendar";
@@ -8,7 +9,12 @@ export function PickANight({
   onDone,
   emailAvailable = false,
 }: {
-  player: { id: string; name: string };
+  player: {
+    id: string;
+    name: string;
+    isCompanion?: boolean;
+    companionKey?: string;
+  };
   plan: NightPlan;
   onDone: () => void;
   emailAvailable?: boolean;
@@ -33,7 +39,7 @@ export function PickANight({
           startsAt,
           title,
           plan,
-          reminder,
+          reminder: player.isCompanion ? false : reminder,
         })
           .then((data) => {
             const created = data.scheduled.find(
@@ -47,7 +53,9 @@ export function PickANight({
           .finally(() => setPending(false));
       }}
     >
-      <h3>Pick a night with {player.name}</h3>
+      <h3>
+        Pick a night with <CompanionName person={player} />
+      </h3>
       <label>
         Day and time
         <input
@@ -58,8 +66,9 @@ export function PickANight({
         />
       </label>
       <p>
-        Times use your device’s time zone. Your person will see their local
-        time.
+        {player.isCompanion
+          ? "Times use your device’s time zone. Your AI companion is ready at the planned time; no invitation email is sent."
+          : "Times use your device’s time zone. Your person will see their local time."}
       </p>
       <label>
         Calendar title
@@ -74,22 +83,28 @@ export function PickANight({
         Your calendar contains a neutral title and a plain site link, never your
         invitation or answers.
       </p>
-      <label className="account-check">
-        <input
-          type="checkbox"
-          checked={reminder}
-          disabled={!emailAvailable}
-          onChange={(e) => setReminder(e.target.checked)}
-        />
-        <span>
-          {emailAvailable
-            ? "Email me a generic reminder an hour before. Off by default."
-            : "Email reminders are off. Calendar downloads work independently; email alerts must be available and enabled in Play preferences first."}
-        </span>
-      </label>
+      {!player.isCompanion && (
+        <label className="account-check">
+          <input
+            type="checkbox"
+            checked={reminder}
+            disabled={!emailAvailable}
+            onChange={(e) => setReminder(e.target.checked)}
+          />
+          <span>
+            {emailAvailable
+              ? "Email me a generic reminder an hour before. Off by default."
+              : "Email reminders are off. Calendar downloads work independently; email alerts must be available and enabled in Play preferences first."}
+          </span>
+        </label>
+      )}
       {error && <p role="alert">{error}</p>}
       <button className="online-primary" disabled={pending || !date}>
-        {pending ? "Saving…" : "Propose night and add to calendar"}
+        {pending
+          ? "Saving…"
+          : player.isCompanion
+            ? "Plan night and add to calendar"
+            : "Propose night and add to calendar"}
       </button>
     </form>
   );

@@ -3,7 +3,7 @@ import { ArrowRight, Check, Heart, LockKeyhole } from "lucide-react";
 import { motion } from "motion/react";
 import { games } from "../data/prompts";
 import { FlameFrame } from "./FlameFrame";
-import { ProfileAvatar } from "./ProfileSettings";
+import { CompanionName, ParticipantAvatar } from "./CompanionIdentity";
 import type { OnlineAnswer, OnlineState } from "../lib/use-online-room";
 import "../connection-games.css";
 
@@ -41,9 +41,11 @@ export function ConnectionRound({
   const players = state.players ?? state.members.map((m) => m.id);
   const watching = !players.includes(state.you);
   const crowd = players.length > 2;
-  const expectedCount = state.game === "lies" ? players.length - 1 : players.length;
+  const expectedCount =
+    state.game === "lies" ? players.length - 1 : players.length;
   const nameOf = (id: string) =>
-    state.members.find((m) => m.id === id)?.name ?? "Someone";
+    (state.members.find((m) => m.id === id)?.name ?? "Someone") +
+    (state.members.find((m) => m.id === id)?.isCompanion ? " (AI)" : "");
   const answered = Boolean(state.yourAnswer);
   const picking = !answered || changing;
   const chosen = picking
@@ -110,6 +112,7 @@ export function ConnectionRound({
           }
         />
         <span>{games.find((g) => g.id === state.game)?.name}</span>
+        {actor?.isCompanion && <CompanionName person={actor} />}
         <h1>{state.prompt?.text}</h1>
         {state.prompt?.drop &&
           (state.serverTime ?? Infinity) < state.prompt.drop.expiresAt && (
@@ -138,7 +141,8 @@ export function ConnectionRound({
               <h2>Make one of them up.</h2>
               <p>
                 Two statements must be true about you. Mark the lie; we’ll
-                shuffle them before {crowd ? "everyone" : "your friend"} guesses.
+                shuffle them before {crowd ? "everyone" : "your friend"}{" "}
+                guesses.
               </p>
               <p className="connection-hint">
                 Need a starting point? Think about {state.prompt?.theme}.
@@ -199,7 +203,10 @@ export function ConnectionRound({
           </form>
         ) : (
           <div className="connection-wait" role="status">
-            <h2>{actor?.name} is writing their three statements.</h2>
+            <h2>
+              <CompanionName person={actor} /> is writing their three
+              statements.
+            </h2>
             <p>You’ll get to guess which one is the lie.</p>
           </div>
         )
@@ -337,8 +344,8 @@ export function ConnectionRound({
               )}
               {state.game !== "lies" && (
                 <p>
-                  Answers stay private until {crowd ? "everyone" : "both of you"}{" "}
-                  submit{crowd ? "s" : ""}.
+                  Answers stay private until{" "}
+                  {crowd ? "everyone" : "both of you"} submit{crowd ? "s" : ""}.
                 </p>
               )}
             </div>
@@ -377,7 +384,9 @@ export function ConnectionRound({
                         </strong>
                         <span>
                           {group.ids.map(nameOf).join(", ")}
-                          {group.ids.length > 1 ? ` · ${group.ids.length} of you` : ""}
+                          {group.ids.length > 1
+                            ? ` · ${group.ids.length} of you`
+                            : ""}
                         </span>
                       </li>
                     ))}
@@ -409,17 +418,10 @@ export function ConnectionRound({
                       const guess = guessers.find((g) => g.id === choice.id);
                       return (
                         <li key={choice.id}>
-                          <ProfileAvatar
-                            profile={{
-                              avatar: player?.avatar ?? 0,
-                              color: player?.color ?? 0,
-                              photo: player?.photo ?? null,
-                            }}
-                            size={34}
-                          />
+                          <ParticipantAvatar person={player} size={34} />
                           <div>
                             <strong>
-                              {player?.name}
+                              <CompanionName person={player} />
                               {state.game === "knowme"
                                 ? choice.id === state.turnId
                                   ? " · their answer"
@@ -516,7 +518,9 @@ export function ConnectionRound({
                   {state.reflections?.map((item) => (
                     <li key={item.id}>
                       <strong>
-                        {state.members.find((m) => m.id === item.id)?.name}
+                        <CompanionName
+                          person={state.members.find((m) => m.id === item.id)}
+                        />
                       </strong>
                       <p>{label(item.answer)}</p>
                     </li>

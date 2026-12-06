@@ -37,6 +37,13 @@ export async function event(
   }
   let cohort = null;
   if (profileId) {
+    const human = (
+      await c.query(
+        "SELECT 1 FROM afterhours.profiles p WHERE id=$1 AND auth_user_id IS NOT NULL AND NOT coalesce((to_jsonb(p)->>'is_companion')::boolean,false)",
+        [profileId],
+      )
+    ).rows.length;
+    if (!human) return;
     await c.query(
       "INSERT INTO afterhours.cohort_keys(profile_id) VALUES($1) ON CONFLICT DO NOTHING",
       [profileId],

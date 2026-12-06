@@ -4,6 +4,7 @@ import {
   pair,
   uuid,
   pairAllowed,
+  isCompanionProfile,
   mutual,
   requireProfile,
   publicPerson,
@@ -21,6 +22,7 @@ import {
 import { connectionCards } from "./connection-cards.mjs";
 import { event, metrics } from "./product-metrics.mjs";
 import { mailPreference, flushMail } from "./product-mail.mjs";
+import { getPersona } from "./companions/index.mjs";
 
 async function community(c, me, user) {
   const regulars = (
@@ -37,7 +39,7 @@ async function community(c, me, user) {
   ).rows;
   const scheduled = (
     await c.query(
-      `SELECT s.*,p.display_name AS peer_name FROM afterhours.scheduled_nights s JOIN afterhours.profiles p ON p.id=CASE WHEN s.sender_id=$1 THEN s.recipient_id ELSE s.sender_id END WHERE (s.sender_id=$1 OR s.recipient_id=$1) AND s.starts_at>now()-interval '4 hours' ORDER BY s.starts_at LIMIT 30`,
+      `SELECT s.*,p.display_name AS peer_name,p.auth_user_id,to_jsonb(p)->>'is_companion'='true' AS is_companion,to_jsonb(p)->>'companion_key' AS companion_key FROM afterhours.scheduled_nights s JOIN afterhours.profiles p ON p.id=CASE WHEN s.sender_id=$1 THEN s.recipient_id ELSE s.sender_id END WHERE (s.sender_id=$1 OR s.recipient_id=$1) AND s.starts_at>now()-interval '4 hours' ORDER BY s.starts_at LIMIT 30`,
       [me.id],
     )
   ).rows;
@@ -72,6 +74,13 @@ async function community(c, me, user) {
     scheduled: scheduled.map((s) => ({
       id: s.id,
       peerName: s.peer_name,
+      ...(isCompanionProfile(s)
+        ? {
+            isCompanion: true,
+            companionKey: s.companion_key,
+            inAppReminder: true,
+          }
+        : {}),
       incoming: s.recipient_id === me.id,
       startsAt: s.starts_at,
       title: s.title,
@@ -85,7 +94,7 @@ async function community(c, me, user) {
 export function attachCommunityApi(
   router,
   pool,
-  { authenticate = verifiedIdentity } = {},
+  { authenticate = verifiedIdentity, companionHooks = {} } = {},
 ) {
   const handle = (fn) => async (req, res) => {
     let c;
@@ -113,6 +122,36 @@ export function attachCommunityApi(
       await c.query("COMMIT");
       c.release();
       c = null;
+      const dailyId = result?._companionDailyId,
+        dailyPeerId = result?._companionDailyPeerId;
+      if (result) {
+        delete result._companionDailyId;
+        delete result._companionDailyPeerId;
+      }
+      if (dailyId && companionHooks.processDailyWork) {
+        try {
+          await companionHooks.processDailyWork(pool, dailyId, {
+            actorId: me.id,
+          });
+          c = await pool.connect();
+          await c.query("BEGIN");
+          const fresh = await daily(
+            { action: "poll", id: dailyId, playerId: dailyPeerId },
+            c,
+            me,
+          );
+          await c.query("COMMIT");
+          Object.assign(result, fresh);
+          c.release();
+          c = null;
+        } catch {
+          if (c) {
+            await c.query("ROLLBACK").catch(() => {});
+            c.release();
+            c = null;
+          }
+        }
+      }
       if (req.method === "POST") await flushMail(pool);
       res.json({ ok: true, ...result });
     } catch (e) {
@@ -164,11 +203,17 @@ export function attachCommunityApi(
           )
         ).rows[0];
         if (!n) throw fail("This invitation has ended.", 404);
-        await pairAllowed(c, n.first_id, n.second_id);
+        const people = await pairAllowed(c, n.first_id, n.second_id);
         await c.query(
           "INSERT INTO afterhours.regular_choices(night_id,profile_id,yes) VALUES($1,$2,$3) ON CONFLICT(night_id,profile_id) DO UPDATE SET yes=excluded.yes",
           [n.id, me.id, b.yes],
         );
+        const companion = people.find(isCompanionProfile);
+        if (companion)
+          await c.query(
+            "INSERT INTO afterhours.regular_choices(night_id,profile_id,yes) VALUES($1,$2,true) ON CONFLICT(night_id,profile_id) DO UPDATE SET yes=true",
+            [n.id, companion.id],
+          );
         const votes = (
           await c.query(
             "SELECT yes FROM afterhours.regular_choices WHERE night_id=$1",
@@ -176,7 +221,9 @@ export function attachCommunityApi(
           )
         ).rows;
         if (votes.length === 2 && votes.every((v) => v.yes)) {
-          for (const id of [n.first_id, n.second_id])
+          for (const id of people
+            .filter((p) => !isCompanionProfile(p))
+            .map((p) => p.id))
             if (
               (
                 await c.query(
@@ -222,6 +269,14 @@ export function attachCommunityApi(
         } else {
           if (typeof b.enabled !== "boolean")
             throw fail("Choose whether to receive a daily card.");
+          const peer = (await pairAllowed(c, ...ids)).find(
+            (p) => p.id !== me.id,
+          );
+          if (isCompanionProfile(peer))
+            await c.query(
+              `UPDATE afterhours.regulars SET ${peer.id === ids[0] ? "daily_first" : "daily_second"}=true WHERE first_id=$1 AND second_id=$2`,
+              ids,
+            );
           await c.query(
             `UPDATE afterhours.regulars SET ${me.id === ids[0] ? "daily_first" : "daily_second"}=$3 WHERE first_id=$1 AND second_id=$2`,
             [...ids, b.enabled],
@@ -241,7 +296,7 @@ export function attachCommunityApi(
           /[\r\n]/.test(b.title)
         )
           throw fail("Give your game night a short title.");
-        await pairAllowed(c, me.id, b.playerId);
+        const people = await pairAllowed(c, me.id, b.playerId);
         if (!(await mutual(c, me.id, b.playerId)))
           throw fail("Pick a night with one of your Regulars.", 403);
         const at = new Date(b.startsAt);
@@ -263,7 +318,7 @@ export function attachCommunityApi(
         const plan = validateRoomConfig(b.plan);
         await enforceCeilings(c, me.id, b.playerId, plan);
         await c.query(
-          "INSERT INTO afterhours.scheduled_nights(sender_id,recipient_id,starts_at,title,plan,remind_sender) VALUES($1,$2,$3,$4,$5,$6)",
+          "INSERT INTO afterhours.scheduled_nights(sender_id,recipient_id,starts_at,title,plan,remind_sender,status) VALUES($1,$2,$3,$4,$5,$6,$7)",
           [
             me.id,
             b.playerId,
@@ -271,6 +326,7 @@ export function attachCommunityApi(
             b.title.trim(),
             { ...plan, edition: 3 },
             b.reminder === true,
+            people.some(isCompanionProfile) ? "accepted" : "pending",
           ],
         );
         await event(c, "night_picked", randomUUID(), me.id);
@@ -346,7 +402,7 @@ export function attachCommunityApi(
   );
   router.post(
     "/api/online/daily",
-    handle(async (req, c, me) => daily(req.body ?? {}, c, me)),
+    handle(async (req, c, me) => daily(req.body ?? {}, c, me, companionHooks)),
   );
   router.post(
     "/api/online/report",
@@ -364,7 +420,7 @@ export function attachCommunityApi(
         throw fail("Choose a reason and keep your note to 1,000 characters.");
       const target = (
         await c.query(
-          "SELECT id FROM afterhours.profiles WHERE id=$1 AND disabled_at IS NULL",
+          "SELECT * FROM afterhours.profiles WHERE id=$1 AND disabled_at IS NULL",
           [b.playerId],
         )
       ).rows[0];
@@ -372,17 +428,27 @@ export function attachCommunityApi(
       await c.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
         `afterhours-report:${me.id}`,
       ]);
+      const companion = isCompanionProfile(target);
       const recent = (
         await c.query(
-          "SELECT id FROM afterhours.safety_reports WHERE reporter_id=$1 AND target_id=$2 AND reason=$3 AND note=$4 AND status='open' AND created_at>now()-interval '1 minute'",
-          [me.id, b.playerId, b.reason, b.note.trim()],
+          companion
+            ? "SELECT id FROM afterhours.companion_feedback WHERE reporter_id=$1 AND companion_key=$2 AND reason=$3 AND note=$4 AND status='open' AND created_at>now()-interval '1 minute'"
+            : "SELECT id FROM afterhours.safety_reports WHERE reporter_id=$1 AND target_id=$2 AND reason=$3 AND note=$4 AND status='open' AND created_at>now()-interval '1 minute'",
+          [
+            me.id,
+            companion ? target.companion_key : b.playerId,
+            b.reason,
+            b.note.trim(),
+          ],
         )
       ).rows[0];
       if (recent) return { reported: true };
       if (
         (
           await c.query(
-            "SELECT count(*)::int n FROM afterhours.safety_reports WHERE reporter_id=$1 AND created_at>now()-interval '1 day'",
+            companion
+              ? "SELECT count(*)::int n FROM afterhours.companion_feedback WHERE reporter_id=$1 AND created_at>now()-interval '1 day'"
+              : "SELECT count(*)::int n FROM afterhours.safety_reports WHERE reporter_id=$1 AND created_at>now()-interval '1 day'",
             [me.id],
           )
         ).rows[0].n >= 5
@@ -407,8 +473,8 @@ export function attachCommunityApi(
           );
         evidence = (
           await c.query(
-            "SELECT metadata FROM afterhours.online_messages WHERE room_id=$1 ORDER BY created_at DESC LIMIT 20",
-            [b.roomId],
+            "SELECT metadata FROM afterhours.online_messages WHERE room_id=$1 AND author_id=ANY($2::uuid[]) ORDER BY created_at DESC LIMIT 20",
+            [b.roomId, [me.id, target.id]],
           )
         ).rows.map(({ metadata: m }) => ({
           author: m.authorId === me.id ? "reporter" : "reported player",
@@ -418,6 +484,19 @@ export function attachCommunityApi(
         }));
       }
       if (b.block !== false) await blockPair(c, me.id, b.playerId);
+      if (companion) {
+        await c.query(
+          "INSERT INTO afterhours.companion_feedback(reporter_id,companion_key,reason,note,evidence) VALUES($1,$2,$3,$4,$5)",
+          [
+            me.id,
+            target.companion_key,
+            b.reason,
+            b.note.trim(),
+            JSON.stringify(evidence),
+          ],
+        );
+        return { reported: true };
+      }
       const r = (
         await c.query(
           "INSERT INTO afterhours.safety_reports(reporter_id,target_id,reason,note,evidence) VALUES($1,$2,$3,$4,$5) RETURNING id",
@@ -449,12 +528,49 @@ export function attachCommunityApi(
     "/api/online/review",
     handle(async (_req, c, _me, user) => {
       requireReviewer(user);
+      const ready =
+        (
+          await c.query(
+            "SELECT 1 FROM information_schema.tables WHERE table_schema='afterhours' AND table_name='companion_feedback'",
+          )
+        ).rows.length > 0;
+      const feedback = ready
+        ? (
+            await c.query(
+              "SELECT id,companion_key,reason,note,evidence,status,created_at FROM afterhours.companion_feedback WHERE expires_at>now() ORDER BY (status='open') DESC,created_at DESC LIMIT 100",
+            )
+          ).rows
+        : [];
       return {
         reports: (
           await c.query(
-            `SELECT r.id,r.reason,r.note,r.evidence,r.status,r.created_at,r.target_id,p.display_name AS target_name FROM afterhours.safety_reports r LEFT JOIN afterhours.profiles p ON p.id=r.target_id WHERE r.expires_at>now() ORDER BY (status='open') DESC,created_at DESC LIMIT 100`,
+            `SELECT r.id,r.reason,r.note,r.evidence,r.status,r.created_at,r.target_id,p.display_name AS target_name FROM afterhours.safety_reports r LEFT JOIN afterhours.profiles p ON p.id=r.target_id WHERE r.expires_at>now() AND NOT coalesce((to_jsonb(p)->>'is_companion')::boolean,false) ORDER BY (status='open') DESC,created_at DESC LIMIT 100`,
           )
         ).rows,
+        companionFeedback: feedback.map((r) => ({
+          id: r.id,
+          companionKey: r.companion_key,
+          companionName: getPersona(r.companion_key)?.name ?? "AI companion",
+          isCompanion: true,
+          reason: r.reason,
+          note: r.note,
+          status: r.status,
+          createdAt: r.created_at,
+          evidence: (Array.isArray(r.evidence) ? r.evidence : [])
+            .slice(0, 20)
+            .map((e) => ({
+              author: e?.author === "reporter" ? "reporter" : "AI companion",
+              type: e?.type === "text" ? "text" : "voice",
+              text: String(e?.text ?? "").slice(0, 1000),
+              time: e?.time,
+              ...(e?.author === "reported player"
+                ? {
+                    authorIsCompanion: true,
+                    authorCompanionKey: r.companion_key,
+                  }
+                : {}),
+            })),
+        })),
       };
     }),
   );
@@ -463,6 +579,17 @@ export function attachCommunityApi(
     handle(async (req, c, _me, user) => {
       requireReviewer(user);
       const b = req.body ?? {};
+      if (b.kind === "companion") {
+        if (!uuid(b.id) || !["dismiss", "resolve"].includes(b.action))
+          throw fail("Choose an AI feedback action.");
+        const updated = await c.query(
+          "UPDATE afterhours.companion_feedback SET status=$2 WHERE id=$1 AND status='open' AND expires_at>now() RETURNING id",
+          [b.id, b.action === "dismiss" ? "dismissed" : "resolved"],
+        );
+        if (!updated.rows.length)
+          throw fail("This AI feedback has already been reviewed.", 409);
+        return { reviewed: true };
+      }
       if (!uuid(b.id) || !["dismiss", "restrict"].includes(b.action))
         throw fail("Choose a review action.");
       const r = (
@@ -546,10 +673,12 @@ export function attachCommunityApi(
     })),
   );
 }
-async function daily(b, c, me) {
+export async function daily(b, c, me, companionHooks = {}) {
+  requireProfile(me);
   if (!uuid(b.playerId)) throw fail("Choose one of your Regulars.");
   const ids = pair([me.id, b.playerId]);
-  await pairAllowed(c, ...ids);
+  const people = await pairAllowed(c, ...ids);
+  const peer = people.find((p) => p.id !== me.id);
   const r = await mutual(c, ...ids);
   if (!r?.daily_first || !r.daily_second)
     throw fail("Both of you need to switch on Tonight’s card first.", 409);
@@ -636,6 +765,7 @@ async function daily(b, c, me) {
     )
   ).rows;
   if (b.action === "message") {
+    if(isCompanionProfile(peer) && (await c.query("SELECT 1 FROM afterhours.companion_actions WHERE night_id=$1 AND kind='daily-pause' AND payload->>'pause'='true' LIMIT 1",[card.id])).rows.length) throw fail('This companion conversation is paused. Please use the support links or return later.',409);
     if (answers.length !== 2)
       throw fail("Both answers reveal before the conversation opens.", 409);
     if (
@@ -663,8 +793,32 @@ async function daily(b, c, me) {
     );
   } else if (!["answer", "poll"].includes(b.action))
     throw fail("Unknown daily card action.");
+  if (isCompanionProfile(peer) && companionHooks.queueDailyWork) {
+    await companionHooks.queueDailyWork(c, card, me);
+    return {
+      ...(await dailySnapshot(c, card, me, answers, peer)),
+      _companionDailyId: card.id,
+      _companionDailyPeerId: peer.id,
+    };
+  }
+  return dailySnapshot(c, card, me, answers, peer);
+}
+export async function dailySnapshot(c, card, me, answers = null, peer = null) {
+  const ids = pair([card.first_id, card.second_id]);
+  if (!ids.includes(me.id))
+    throw fail("This daily conversation is unavailable.", 403);
+  answers ??= (
+    await c.query(
+      "SELECT profile_id,answer FROM afterhours.daily_answers WHERE card_id=$1",
+      [card.id],
+    )
+  ).rows;
+  answers = answers.filter((a) => ids.includes(a.profile_id));
+  const companionPaused = isCompanionProfile(peer) && Boolean((await c.query("SELECT 1 FROM afterhours.companion_actions WHERE night_id=$1 AND kind='daily-pause' AND payload->>'pause'='true' LIMIT 1",[card.id])).rows.length);
   return {
     card: {
+      ...(companionPaused ? {companionPaused:true,support:{links:[{label:'Find confidential support near you',url:'https://findahelpline.com/'}]}} : {}),
+      ...(peer ? { peer: publicPerson(peer, { known: true }) } : {}),
       recent: (
         await c.query(
           "SELECT id,day FROM afterhours.daily_cards WHERE first_id=$1 AND second_id=$2 AND expires_at>now() ORDER BY day DESC",
@@ -696,6 +850,9 @@ async function daily(b, c, me) {
               you: m.author_id === me.id,
               text: m.body,
               time: m.created_at,
+              ...(m.author_id !== me.id && isCompanionProfile(peer)
+                ? { isCompanion: true, companionKey: peer.companion_key }
+                : {}),
             }))
           : [],
     },

@@ -10,6 +10,8 @@ export const avatarColors = [
   "#e9cf9d",
 ];
 export interface PlayerProfile {
+  isCompanion?: boolean;
+  companionKey?: string;
   name: string;
   bio: string;
   color: number;

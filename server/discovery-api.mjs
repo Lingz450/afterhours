@@ -11,6 +11,7 @@ import {
 
 import {
   publicPerson,
+  isCompanionProfile,
   blockPair,
   mutual,
   enforceCeilings,
@@ -23,7 +24,7 @@ const uuid = (value) =>
   typeof value === "string" &&
   /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value);
 const publicProfile = (row) => publicPerson(row, { known: Boolean(row.known) });
-const eligible = `p.adult_confirmed_at IS NOT NULL AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`;
+const eligible = `NOT coalesce((to_jsonb(p)->>'is_companion')::boolean,false) AND p.adult_confirmed_at IS NOT NULL AND p.disabled_at IS NULL AND NOT p.review_hold AND u."emailVerified" AND (NOT coalesce(u.banned,false) OR u."banExpires"<now())`;
 const known = `EXISTS(SELECT 1 FROM afterhours.pair_cards k WHERE k.first_id=least($1::uuid,p.id) AND k.second_id=greatest($1::uuid,p.id))`;
 const blocked = `(b.blocker_id=$1 AND b.blocked_id=p.id) OR (b.blocked_id=$1 AND b.blocker_id=p.id)`;
 const activeRoom = (
@@ -88,7 +89,7 @@ async function stateFor(c, me) {
   ).rows;
   const blocks = (
     await c.query(
-      `SELECT p.id,p.display_name,p.bio,p.avatar,p.color,p.photo,p.preferences,${known} AS known FROM afterhours.player_blocks b
+      `SELECT p.id,p.display_name,p.bio,p.avatar,p.color,p.photo,p.preferences,p.auth_user_id,to_jsonb(p)->>'is_companion'='true' AS is_companion,to_jsonb(p)->>'companion_key' AS companion_key,${known} AS known FROM afterhours.player_blocks b
     JOIN afterhours.profiles p ON p.id=b.blocked_id WHERE b.blocker_id=$1 ORDER BY b.created_at DESC LIMIT 200`,
       [me],
     )
@@ -265,12 +266,12 @@ export function attachDiscoveryApi(
         if (input.action === "block") {
           await blockPair(c, me, target);
           const exists = (
-            await c.query(
-              "SELECT id FROM afterhours.profiles WHERE id=$1 AND auth_user_id IS NOT NULL",
-              [target],
-            )
+            await c.query("SELECT * FROM afterhours.profiles WHERE id=$1", [
+              target,
+            ])
           ).rows[0];
-          if (!exists) throw fail("This player is not available.", 404);
+          if (!exists || (!exists.auth_user_id && !isCompanionProfile(exists)))
+            throw fail("This player is not available.", 404);
           // Lock shared rooms before inserting the block's profile FKs. Room
           // actions also lock rooms before profiles; this avoids lock inversion.
           const rooms = (
@@ -299,6 +300,32 @@ export function attachDiscoveryApi(
             "DELETE FROM afterhours.player_blocks WHERE blocker_id=$1 AND blocked_id=$2",
             [me, target],
           );
+          const companion = (
+            await c.query("SELECT * FROM afterhours.profiles WHERE id=$1", [
+              target,
+            ])
+          ).rows[0];
+          if (isCompanionProfile(companion)) {
+            const restored = (
+              await c.query(
+                "UPDATE afterhours.companion_relationships SET blocked_at=NULL,memory_generation=memory_generation+1 WHERE profile_id=$1 AND companion_key=$2 RETURNING memory_generation",
+                [me, companion.companion_key],
+              )
+            ).rows[0];
+            if (restored)
+              await c.query(
+                "UPDATE afterhours.companion_memories SET generation=$3 WHERE profile_id=$1 AND companion_key=$2",
+                [me, companion.companion_key, restored.memory_generation],
+              );
+            await c.query(
+              "DELETE FROM afterhours.companion_player_model WHERE profile_id=$1 AND companion_key=$2",
+              [me, companion.companion_key],
+            );
+            await c.query(
+              "UPDATE afterhours.companion_actions SET status='cancelled',payload='{}' WHERE profile_id=$1 AND status IN('pending','processing','prepared')",
+              [me],
+            );
+          }
         } else {
           const config = validateRoomConfig(input.config);
           // A nudge makes a table of two.
@@ -434,9 +461,15 @@ export function attachDiscoveryApi(
               "reload_needed",
             );
           if (
-            (["lies", "knowme", "together", "takes", "meld", "whosaid", "rank"].includes(
-              request.mode,
-            ) ||
+            ([
+              "lies",
+              "knowme",
+              "together",
+              "takes",
+              "meld",
+              "whosaid",
+              "rank",
+            ].includes(request.mode) ||
               (request.mode === "mix" && request.edition >= 2)) &&
             !["2", "3"].includes(req.headers["x-afterhours-edition"])
           )

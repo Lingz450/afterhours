@@ -5,6 +5,7 @@ import { games } from "../data/prompts";
 import { fillStem, parseBothSides } from "../lib/both-sides";
 import { FlameFrame } from "./FlameFrame";
 import { ProfileAvatar } from "./ProfileSettings";
+import { CompanionName } from "./CompanionIdentity";
 import type { OnlineState } from "../lib/use-online-room";
 import "../connection-games.css";
 
@@ -37,7 +38,8 @@ export function BothSidesRound({
   const partner = state.members.find(
     (m) => players.includes(m.id) && m.id !== state.you,
   );
-  const partnerName = partner?.name ?? "your partner";
+  const partnerName =
+    (partner?.name ?? "your partner") + (partner?.isCompanion ? " (AI)" : "");
   const host = state.you === state.hostId;
   const locked = pending || !connected;
   const reveal = state.phase === "reveal";
@@ -54,7 +56,9 @@ export function BothSidesRound({
         ? "One view matches."
         : "Different views, both ways.";
   const subjectName = (id: string) =>
-    id === state.you ? "you" : (state.members.find((m) => m.id === id)?.name ?? "them");
+    id === state.you
+      ? "you"
+      : (state.members.find((m) => m.id === id)?.name ?? "them");
   const lock = () => {
     if (self === null || other === null) return;
     void action("answer", {
@@ -117,7 +121,9 @@ export function BothSidesRound({
           <div
             className="connection-options"
             role="group"
-            aria-label={step === 0 ? "Choose for yourself" : `Choose for ${partnerName}`}
+            aria-label={
+              step === 0 ? "Choose for yourself" : `Choose for ${partnerName}`
+            }
           >
             {options.map((option, i) => (
               <button
@@ -250,7 +256,8 @@ export function BothSidesRound({
                       >
                         <header>
                           <span>
-                            About {subjectIsMe ? "you" : subject?.name}
+                            About{" "}
+                            <CompanionName person={subject} you={subjectIsMe} />
                           </span>
                           <h3>{fillStem(stem, subjectName(view.id))}</h3>
                         </header>
@@ -259,7 +266,9 @@ export function BothSidesRound({
                             if (!speaker) return null;
                             const speakerIsMe = speaker.id === state.you;
                             const aboutThemselves = speaker.id === view.id;
-                            const pick = aboutThemselves ? view.self : view.seen;
+                            const pick = aboutThemselves
+                              ? view.self
+                              : view.seen;
                             const caption = aboutThemselves
                               ? speakerIsMe
                                 ? "You said about yourself"
@@ -279,7 +288,10 @@ export function BothSidesRound({
                                     size={26}
                                   />
                                   <strong>
-                                    {speakerIsMe ? "You" : speaker.name}
+                                    <CompanionName
+                                      person={speaker}
+                                      you={speakerIsMe}
+                                    />
                                   </strong>
                                 </div>
                                 <span className="bs-caption">{caption}</span>
@@ -334,7 +346,9 @@ export function BothSidesRound({
               <ArrowRight size={17} />
             </button>
           ) : (
-            <p className="online-field-note">The host will start the next round.</p>
+            <p className="online-field-note">
+              The host will start the next round.
+            </p>
           )}
         </section>
       )}

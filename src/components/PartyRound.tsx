@@ -3,7 +3,7 @@ import { ArrowRight, Check, LockKeyhole } from "lucide-react";
 import { motion } from "motion/react";
 import { games } from "../data/prompts";
 import { FlameFrame } from "./FlameFrame";
-import { ProfileAvatar } from "./ProfileSettings";
+import { CompanionName, ParticipantAvatar } from "./CompanionIdentity";
 import { ThemedSelect } from "./ThemedSelect";
 import type { OnlineAnswer, OnlineState } from "../lib/use-online-room";
 import "../connection-games.css";
@@ -42,7 +42,8 @@ export function PartyRound({
   const guessing = state.phase === "guess";
   const host = state.you === state.hostId;
   const nameOf = (id: string) =>
-    state.members.find((m) => m.id === id)?.name ?? "Someone";
+    (state.members.find((m) => m.id === id)?.name ?? "Someone") +
+    (state.members.find((m) => m.id === id)?.isCompanion ? " (AI)" : "");
   const person = (id: string) => state.members.find((m) => m.id === id);
   const answered = Boolean(state.yourAnswer);
   const send = (answer: OnlineAnswer) =>
@@ -128,16 +129,7 @@ export function PartyRound({
 
   const who = (id: string, size = 32) => {
     const p = person(id);
-    return (
-      <ProfileAvatar
-        profile={{
-          avatar: p?.avatar ?? 0,
-          color: p?.color ?? 0,
-          photo: p?.photo ?? null,
-        }}
-        size={size}
-      />
-    );
+    return <ParticipantAvatar person={p} size={size} />;
   };
 
   const intro =
@@ -427,7 +419,6 @@ type RevealProps = {
 function TakesReveal({
   state,
   options,
-  nameOf,
   who,
 }: RevealProps & { options: string[] }) {
   const steps = state.outcome?.steps ?? [];
@@ -448,7 +439,11 @@ function TakesReveal({
               {step.ids.map((id) => (
                 <span key={id}>
                   {who(id, 24)}
-                  {nameOf(id)}
+                  {
+                    <CompanionName
+                      person={state.members.find((m) => m.id === id)}
+                    />
+                  }
                 </span>
               ))}
             </div>
@@ -464,7 +459,13 @@ function TakesReveal({
             {state.choices
               .filter((c) => c.answer.type === "pass")
               .map((c) => (
-                <span key={c.id}>{nameOf(c.id)}</span>
+                <span key={c.id}>
+                  {
+                    <CompanionName
+                      person={state.members.find((m) => m.id === c.id)}
+                    />
+                  }
+                </span>
               ))}
           </div>
         </li>
@@ -473,7 +474,7 @@ function TakesReveal({
   );
 }
 
-function MeldReveal({ state, nameOf, who }: RevealProps) {
+function MeldReveal({ state, who }: RevealProps) {
   const melders = new Set(state.outcome?.melds?.flatMap((m) => m.ids) ?? []);
   return (
     <ul className="party-words" aria-label="Everyone’s word">
@@ -481,7 +482,13 @@ function MeldReveal({ state, nameOf, who }: RevealProps) {
         <li key={c.id} className={melders.has(c.id) ? "is-meld" : ""}>
           {who(c.id, 34)}
           <div>
-            <strong>{nameOf(c.id)}</strong>
+            <strong>
+              {
+                <CompanionName
+                  person={state.members.find((m) => m.id === c.id)}
+                />
+              }
+            </strong>
             <p>{c.answer.type === "pass" ? "Passed" : (c.answer.text ?? "")}</p>
           </div>
           {melders.has(c.id) && <span className="party-badge">Meld</span>}
@@ -532,7 +539,13 @@ function RankReveal({
           <li key={c.id}>
             {who(c.id, 28)}
             <div>
-              <strong>{nameOf(c.id)}</strong>
+              <strong>
+                {
+                  <CompanionName
+                    person={state.members.find((m) => m.id === c.id)}
+                  />
+                }
+              </strong>
               <p>
                 {c.answer.type === "pass"
                   ? "Passed"
@@ -567,7 +580,13 @@ function WhoSaidReveal({ state, nameOf, who }: RevealProps) {
               <p className="party-line-text">“{line.text}”</p>
               <div className="party-line-writer">
                 {who(line.authorId, 28)}
-                <strong>{nameOf(line.authorId)}</strong>
+                <strong>
+                  {
+                    <CompanionName
+                      person={state.members.find((m) => m.id === line.authorId)}
+                    />
+                  }
+                </strong>
                 <small>
                   {spotted.length === 0
                     ? "Nobody spotted this one"
@@ -585,7 +604,13 @@ function WhoSaidReveal({ state, nameOf, who }: RevealProps) {
             .map((s) => (
               <li key={s.id}>
                 {who(s.id, 24)}
-                <strong>{nameOf(s.id)}</strong>
+                <strong>
+                  {
+                    <CompanionName
+                      person={state.members.find((m) => m.id === s.id)}
+                    />
+                  }
+                </strong>
                 <span>
                   {s.right} of {s.of}
                 </span>
@@ -665,7 +690,9 @@ function GuessStep({
                 onChange={(id) => setGuess({ ...guess, [String(l.index)]: id })}
                 options={candidates.map((id) => ({
                   value: id,
-                  label: nameOf(id),
+                  label: nameOf(id).replace(" (AI)", ""),
+                  isCompanion: state.members.find((m) => m.id === id)
+                    ?.isCompanion,
                 }))}
               />
             )}

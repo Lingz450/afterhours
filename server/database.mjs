@@ -2,7 +2,14 @@ import "dotenv/config";
 import pg from "pg";
 import express from "express";
 import { createHash, randomBytes } from "node:crypto";
-import { attachOnlineApi } from "./online-api.mjs";
+import {
+  attachOnlineApi,
+  performAction,
+  membersFor,
+  snapshot,
+} from "./online-api.mjs";
+import { createCompanionHooks } from "./companion/engine.mjs";
+import { attachCompanionApi } from "./companion/api.mjs";
 import { attachAuthProxy } from "./auth-proxy.mjs";
 import { attachDiscoveryApi } from "./discovery-api.mjs";
 import { attachCommunityApi } from "./community-api.mjs";
@@ -242,9 +249,20 @@ export function createApiRouter() {
       error: "This guest room has closed. Sign in to create an account room.",
     }),
   );
-  attachOnlineApi(router, pool);
+  const companionHooks = createCompanionHooks({
+    performAction,
+    membersFor,
+    snapshot,
+  });
+  attachCompanionApi(router, pool, {
+    hooks: companionHooks,
+    membersFor,
+    snapshot,
+    performAction,
+  });
+  attachOnlineApi(router, pool, { companionHooks });
   attachDiscoveryApi(router, pool);
-  attachCommunityApi(router, pool);
+  attachCommunityApi(router, pool, { companionHooks });
   attachUnsubscribe(router, pool);
   attachAccountLifecycle(router, pool);
   router.use((error, _req, res, _next) => {

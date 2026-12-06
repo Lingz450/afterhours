@@ -50,6 +50,8 @@ export interface PlayPreferences {
   emailAlerts: boolean;
 }
 export interface DailyState {
+  companionPaused?: boolean;
+  support?: { links?: { label: string; url: string }[] } | null;
   recent?: { id: string; day: string }[];
   id: string;
   prompt: { text: string; options: string[]; followUp: string };

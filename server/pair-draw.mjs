@@ -1,7 +1,13 @@
 import { randomInt } from "node:crypto";
-import { pair } from "./product-common.mjs";
+import { pair, isCompanionProfile } from "./product-common.mjs";
 export async function pairHistory(c, members) {
   const ids = pair(members.map((m) => m.id));
+  // Shared personas have no individual history: another player must never influence this draw.
+  const humanIds = pair(
+    members
+      .filter((m) => !m.isCompanion && !isCompanionProfile(m))
+      .map((m) => m.id),
+  );
   await c.query(
     "SELECT id FROM afterhours.profiles WHERE id=ANY($1::uuid[]) ORDER BY id FOR UPDATE",
     [ids],
@@ -21,7 +27,7 @@ export async function pairHistory(c, members) {
   const individual = (
     await c.query(
       "SELECT card_id,first_seen_at AS at FROM afterhours.played_cards WHERE profile_id=ANY($1::uuid[]) UNION ALL SELECT card_id,played_at AS at FROM afterhours.played_connection_cards WHERE profile_id=ANY($1::uuid[])",
-      [ids],
+      [humanIds],
     )
   ).rows;
   const seen = new Map();
@@ -32,7 +38,7 @@ export async function pairHistory(c, members) {
       last: Math.max(prev.last, new Date(row.at).getTime()),
     });
   }
-  return { ids, together, seen };
+  return { ids, humanIds, together, seen };
 }
 export function freshChoice(candidates, history) {
   const unseen = candidates.filter((q) => !history.seen.has(q.id));
@@ -73,7 +79,7 @@ export async function drawClassicPair(c, room, members, kind) {
   await rememberPair(c, history.ids, row.id);
   await c.query(
     "INSERT INTO afterhours.played_cards(profile_id,card_id) SELECT unnest($1::uuid[]),$2 ON CONFLICT DO NOTHING",
-    [history.ids, row.id],
+    [history.humanIds, row.id],
   );
   return room.current_card;
 }

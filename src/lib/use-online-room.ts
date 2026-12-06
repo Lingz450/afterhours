@@ -22,6 +22,7 @@ import type { ChatMessage, Member, PublicTable } from "./room-types";
 import type { GameId, Heat, Kind, Mode } from "../data/prompts";
 import type { OnlineProfile } from "../components/AccountGate";
 import type { NightProduct } from "./night-types";
+import type { CompanionRoomState } from "./companions";
 import {
   encodeVoice,
   VOICE_PART_BYTES,
@@ -39,6 +40,7 @@ export interface OnlineAnswer {
   text?: string;
 }
 export interface OnlineState {
+  companion?: CompanionRoomState | null;
   serverTime?: number;
   receivedAt?: number;
   id: string;
@@ -202,7 +204,7 @@ export function useOnlineRoom(
   const [longAway, setLongAway] = useState<string[]>([]);
   const awaySince = useRef(new Map<string, number>());
   const known = useRef<{
-    members: { id: string; name: string }[];
+    members: { id: string; name: string; isCompanion?: boolean }[];
     hostId: string;
     revision: number;
   } | null>(null);
@@ -244,19 +246,24 @@ export function useOnlineRoom(
             ...kept,
             ...gone.map((g) => ({
               id: g.id,
-              name: g.name,
+              name: g.name + (g.isCompanion ? " (AI companion)" : ""),
               round: next.round,
               wasHost: before?.hostId === g.id,
             })),
           ];
     });
     known.current = {
-      members: next.members.map((m) => ({ id: m.id, name: m.name })),
+      members: next.members.map((m) => ({
+        id: m.id,
+        name: m.name,
+        isCompanion: m.isCompanion,
+      })),
       hostId: next.hostId,
       revision: next.revision,
     };
     for (const m of next.members) {
-      if (m.online || m.id === next.you) awaySince.current.delete(m.id);
+      if (m.isCompanion || m.online || m.id === next.you)
+        awaySince.current.delete(m.id);
       else if (!awaySince.current.has(m.id))
         awaySince.current.set(m.id, receivedAt);
     }
@@ -346,7 +353,11 @@ export function useOnlineRoom(
                 );
             } catch (e) {
               // No signal is not a broken voice note: leave it to load on the next look.
-              if (!disposed && !abort.signal.aborted && !classifyProblem(e).kind.startsWith("network"))
+              if (
+                !disposed &&
+                !abort.signal.aborted &&
+                !classifyProblem(e).kind.startsWith("network")
+              )
                 failedAudio.current.set(message.id, messageOf(e));
             }
           }
@@ -437,7 +448,9 @@ export function useOnlineRoom(
       stopPolling.current();
       setProblem(next);
     } else if (next.kind === "network" || next.kind === "server") {
-      setError("That didn’t go through. Nothing is lost. Try again in a moment.");
+      setError(
+        "That didn’t go through. Nothing is lost. Try again in a moment.",
+      );
       wake.current();
     } else setError(next.message);
   }, []);
@@ -598,7 +611,10 @@ export function useOnlineRoom(
           setError(
             "Upload paused. Your recording is still here—send it again to resume.",
           );
-        else if (payload.type === "voice" && classifyProblem(e).kind === "network") {
+        else if (
+          payload.type === "voice" &&
+          classifyProblem(e).kind === "network"
+        ) {
           setError(
             "Your voice note didn’t finish uploading. Your recording is still here, and sending it again picks up where it stopped.",
           );
