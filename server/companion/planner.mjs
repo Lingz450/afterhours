@@ -104,9 +104,23 @@ export function fallbackCompanionMove(v, p) {
   if (!next) return null;
   const input = { round: v.round };
   if (next.action === "choose") input.kind = "truth";
-  else if (next.action === "compose")
-    Object.assign(input, { statements: [...p.truths, p.lie], lie: 2 });
-  else if (next.action === "reflect") input.answer = { type: "pass" };
+  else if (next.action === "compose") {
+    const truths = p.truthBank ?? p.truths,
+      lies = p.lieBank ?? [p.lie];
+    const round = Math.max(1, Math.trunc(Number(v.round) || 1));
+    const seed =
+      Array.from(p.key ?? "").reduce((sum, c) => sum + c.charCodeAt(0), 0) +
+      round -
+      1;
+    const first = seed % truths.length,
+      second =
+        (first + 1 + (Math.floor(seed / truths.length) % (truths.length - 1))) %
+        truths.length;
+    const statements = [truths[first], truths[second]];
+    const lie = seed % 3;
+    statements.splice(lie, 0, lies[seed % lies.length]);
+    Object.assign(input, { statements, lie });
+  } else if (next.action === "reflect") input.answer = { type: "pass" };
   else if (next.action === "lastcall-answer")
     input.answer = {
       type: "done",
@@ -171,10 +185,12 @@ export function normalizeCompanionMove(v, data, p) {
       return pass();
     // A model cannot author new biography as a "truth". Keep the immutable
     // factual set; the real executor shuffles it and stores the secret index.
-    const canonical = [...p.truths, p.lie];
+    const truths = p.truthBank ?? p.truths,
+      lies = p.lieBank ?? [p.lie];
     if (
-      statements.some((s) => !canonical.includes(s)) ||
-      statements[data.lie] !== p.lie
+      statements.filter((s) => truths.includes(s)).length !== 2 ||
+      statements.filter((s) => lies.includes(s)).length !== 1 ||
+      !lies.includes(statements[data.lie])
     )
       return fallback;
     return {
@@ -314,7 +330,7 @@ export function buildCompanionPrompt({
       ? "Extract only explicitly shared durable facts/preferences/boundaries from the single human author in the supplied messages and own revealed choices. Never extract the fictional character's biography, past memories or another player's information. Never infer sensitive facts or retain contact details, crisis, sexual or minor content. Return at most 4 memories, importance 1-5. Empty is valid."
       : purpose === "chat" || purpose === "reaction"
         ? "Reply briefly in character to the latest public messages or revealed round. Return {text}; do not invent hidden answers."
-        : "Return one legal game move, not commentary. Pass if unsafe. Likely value must be a current player ID; never use names as IDs. Never: have/never. Both Sides: self:other digits 0-3. Rank: permutation 0,1,2,3. Who Said It guess map: array of {index,id}, no self. Compose exactly three fictional statements and index of lie. Truth choose kind truth/dare.";
+        : "Return one legal game move, not commentary. Pass if unsafe. Likely value must be a current player ID; never use names as IDs. Never: have/never. Both Sides: self:other digits 0-3. Rank: permutation 0,1,2,3. Who Said It guess map: array of {index,id}, no self. Compose exactly two distinct statements verbatim from the character truthBank and one from lieBank, in any order, with the correct lie index; vary the combination instead of repeating the same set. Truth choose kind truth/dare.";
   return {
     system: [
       {

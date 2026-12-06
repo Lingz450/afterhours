@@ -26,6 +26,19 @@ export default Object.freeze({
     "Sweet peas are my favourite flowers.",
   ],
   lie: "I dislike old cinemas.",
+  truthBank: [
+    "My recipe cards live in a red box.",
+    "Sweet peas are my favourite flowers.",
+    "My grey cat is called Fig.",
+    "My older brother is called Ari.",
+    "I bake lemon cake for family birthdays.",
+    "I work as a florist.",
+  ],
+  lieBank: [
+    "I dislike old cinemas.",
+    "My recipe cards live in a blue tin.",
+    "My grey cat is called Tempo.",
+  ],
   humor: "Warm, a little mischievous, concrete rather than sugary",
   textstyle:
     "Relaxed contractions; short vivid details; occasional soft teasing, no pet names without permission",

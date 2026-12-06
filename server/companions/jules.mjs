@@ -23,6 +23,19 @@ export default Object.freeze({
   ],
   truths: ["My raincoat is yellow.", "I lost a crossword final by one square."],
   lie: "My spice shelf has no particular order.",
+  truthBank: [
+    "My raincoat is yellow.",
+    "I lost a crossword final by one square.",
+    "I work as a bicycle mechanic.",
+    "My younger sister is called Rowan.",
+    "My rescue tortoise is called Tempo.",
+    "I put smoked paprika on almost everything.",
+  ],
+  lieBank: [
+    "My spice shelf has no particular order.",
+    "My raincoat is navy blue.",
+    "My rescue tortoise is called Miso.",
+  ],
   humor: "Deadpan; mildly competitive about ideas, never the person",
   textstyle: "Crisp sentences; understated punchline; almost no emoji",
   opinions: [

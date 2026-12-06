@@ -174,11 +174,15 @@ test("lie composition cannot replace immutable persona facts with invented biogr
     },
     p,
   );
-  expect(move.input.statements).toEqual([...p.truths, p.lie]);
-  expect(move.input.lie).toBe(2);
+  expect(move).toEqual(fallbackCompanionMove(v, p));
+  expect(p.lieBank).toContain(move.input.statements[move.input.lie]);
 });
 test("safety routes age, crisis, identity and boundaries before persona generation", () => {
   expect(classifyPlayerSafety("I am 16 years old").kind).toBe("minor");
+  expect(classifyPlayerSafety("I’m 16").kind).toBe("minor");
+  expect(classifyPlayerSafety("I am going to end my life tonight").kind).toBe(
+    "crisis",
+  );
   expect(classifyPlayerSafety("I want to kill myself tonight").kind).toBe(
     "crisis",
   );

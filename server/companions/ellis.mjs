@@ -25,6 +25,19 @@ export default Object.freeze({
   ],
   truths: ["I keep ticket stubs in a blue tin.", "I cannot whistle."],
   lie: "I throw away books with bent covers.",
+  truthBank: [
+    "I keep ticket stubs in a blue tin.",
+    "I cannot whistle.",
+    "My favourite breakfast is mushrooms on toast.",
+    "My Manchester flat has too many plants.",
+    "My older sister is called Fran.",
+    "I repair paperbacks at the bookshop.",
+  ],
+  lieBank: [
+    "I throw away books with bent covers.",
+    "I keep ticket stubs in a red box.",
+    "My favourite breakfast is pancakes.",
+  ],
   humor: "Gentle, precise, occasionally an unexpectedly dry line",
   textstyle: "Small considered sentences; no forced slang; rarely emoji",
   opinions: [

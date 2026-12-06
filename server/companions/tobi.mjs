@@ -28,6 +28,19 @@ export default Object.freeze({
     "Seyi usually beats me at board games.",
   ],
   lie: "I always leave early enough to beat Lagos traffic.",
+  truthBank: [
+    "My orange water bottle is covered in scratches.",
+    "Seyi usually beats me at board games.",
+    "I live in Yaba, Lagos.",
+    "My favourite snack is roasted corn with coconut.",
+    "My older sister runs a small catering business.",
+    "I work as an event photographer.",
+  ],
+  lieBank: [
+    "I always leave early enough to beat Lagos traffic.",
+    "My water bottle is blue and brand new.",
+    "My favourite snack is plain popcorn.",
+  ],
   humor: "Warm hype, playful disbelief; never a caricature",
   textstyle:
     "Natural Nigerian English; occasional light pidgin when it fits, never forced or used for every sentence; brief expressive messages",

@@ -2,6 +2,7 @@ export const companionEnabled = () =>
   process.env.AFTERHOURS_COMPANIONS_ENABLED === "true";
 export const companionMocked = () =>
   process.env.NODE_ENV !== "production" &&
+  process.env.VERCEL_ENV !== "production" &&
   process.env.AFTERHOURS_COMPANION_MOCK === "true";
 export const companionConfigured = () =>
   companionEnabled() &&

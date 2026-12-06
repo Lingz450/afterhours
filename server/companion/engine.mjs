@@ -16,6 +16,7 @@ import {
   resetMood,
   updateMood,
   polishReply,
+  moodAfterReveal,
 } from "./style.mjs";
 import {
   retrieveMemories,
@@ -179,7 +180,7 @@ async function enqueue(
   const version = digest(JSON.stringify(versions));
   await c.query(
     `INSERT INTO afterhours.companion_actions(room_id,companion_id,profile_id,night_id,round_number,kind,job_key,payload,due_at)
-    VALUES($1,$2,$3,$4,$5,$6,$7,$8,now()) ON CONFLICT DO NOTHING`,
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8,now()) ON CONFLICT(job_key) DO UPDATE SET status='pending',payload=excluded.payload,due_at=now(),lease_until=NULL,lease_token=NULL,attempts=0,finished_at=NULL WHERE companion_actions.status='cancelled' AND companion_actions.kind IN('answer','ready','mood-vote','story-response','rematch','reaction-mark')`,
     [
       room.id,
       member.id,
@@ -355,7 +356,7 @@ export function createCompanionHooks({
             action: "reaction",
             input: {
               round: state.round,
-              kind: state.outcome?.match ? "Same" : "Respect",
+              kind: state.outcome?.matched ? "Same" : "Respect",
             },
           },
         });
@@ -409,6 +410,15 @@ export function createCompanionHooks({
       await saveStatus(c, room, {
         summaryRound: room.round_number,
         summary: [...(previous.summary ?? []), moment].slice(-4),
+        ...(() => {
+          const r = moodAfterReveal(
+            previous.mood,
+            state.outcome,
+            member.id,
+            previous.moodMisses ?? 0,
+          );
+          return { mood: r.mood, moodMisses: r.misses };
+        })(),
       });
     }
     if (latest && latest.id !== previous.moodMessage) {
@@ -416,7 +426,7 @@ export function createCompanionHooks({
       const boundary = safety.respectBoundary;
       await saveStatus(c, room, {
         moodMessage: latest.id,
-        mood: updateMood(previous.mood, {
+        mood: updateMood(room.extras?.companion?.mood, {
           warmth: warm ? 0.2 : 0,
           playfulness: boundary ? -0.4 : warm ? 0.1 : 0,
           energy: latest.text.length > 100 ? 0.1 : -0.05,

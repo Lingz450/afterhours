@@ -143,6 +143,7 @@ function fixture(profile: any = guest, seated = members) {
     path: string,
     body: any = {},
     query: any = {},
+    config: { enabled?: boolean; mocked?: boolean } = {},
   ) => {
     const output: any = { status: 200 };
     const res = {
@@ -158,9 +159,13 @@ function fixture(profile: any = guest, seated = members) {
       enabled: process.env.AFTERHOURS_COMPANIONS_ENABLED,
       mock: process.env.AFTERHOURS_COMPANION_MOCK,
       reviewers: process.env.AFTERHOURS_REVIEWERS,
+      apiKey: process.env.ANTHROPIC_API_KEY,
     };
-    process.env.AFTERHOURS_COMPANIONS_ENABLED = "true";
-    process.env.AFTERHOURS_COMPANION_MOCK = "true";
+    process.env.AFTERHOURS_COMPANIONS_ENABLED =
+      config.enabled === false ? "false" : "true";
+    process.env.AFTERHOURS_COMPANION_MOCK =
+      config.mocked === false ? "false" : "true";
+    if (config.mocked === false) delete process.env.ANTHROPIC_API_KEY;
     process.env.AFTERHOURS_REVIEWERS = "owner@example.invalid";
     try {
       await routes.get(method + " " + path)({ method, path, body, query }, res);
@@ -169,6 +174,7 @@ function fixture(profile: any = guest, seated = members) {
         AFTERHOURS_COMPANIONS_ENABLED: old.enabled,
         AFTERHOURS_COMPANION_MOCK: old.mock,
         AFTERHOURS_REVIEWERS: old.reviewers,
+        ANTHROPIC_API_KEY: old.apiKey,
       }))
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;
@@ -316,4 +322,57 @@ test("host adding AI respects inactive reserved seats, next-round eligibility an
       .every((w) => w.args[2] === false),
   ).toBe(true);
   expect(f.calls).toContain("queued");
+});
+
+test("rollback and a missing provider key preserve removal controls but block adding AI seats", async () => {
+  for (const config of [{ enabled: false }, { mocked: false }]) {
+    const hostFixture = fixture(host);
+    const removed = await hostFixture.request(
+      "POST",
+      "/api/online/companions",
+      { action: "remove", roomId },
+      {},
+      config,
+    );
+    expect(removed.status).toBe(200);
+    expect(hostFixture.calls).toContain("departed");
+    const guestFixture = fixture(guest);
+    const requested = await guestFixture.request(
+      "POST",
+      "/api/online/companions",
+      { action: "request-remove", roomId },
+      {},
+      config,
+    );
+    expect(requested.status).toBe(200);
+    expect(requested.body.room.extras.companion.removeRequested).toBe(true);
+    for (const action of ["create", "add"]) {
+      const adding = fixture(host);
+      expect(
+        (
+          await adding.request(
+            "POST",
+            "/api/online/companions",
+            { action, roomId, companionKey: "mara" },
+            {},
+            config,
+          )
+        ).status,
+      ).toBe(503);
+      expect(adding.calls).not.toContain("queued");
+      expect(adding.calls).not.toContain("departed");
+    }
+    const unauthorized = fixture(guest);
+    expect(
+      (
+        await unauthorized.request(
+          "POST",
+          "/api/online/companions",
+          { action: "remove", roomId },
+          {},
+          config,
+        )
+      ).status,
+    ).toBe(403);
+  }
 });

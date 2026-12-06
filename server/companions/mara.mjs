@@ -27,6 +27,19 @@ export default Object.freeze({
     "My favourite mug is chipped and green.",
   ],
   lie: "I enjoy every song customers request.",
+  truthBank: [
+    "I collect deliberately terrible postcards.",
+    "My favourite mug is chipped and green.",
+    "My younger brother is called Kit.",
+    "I grew up near Bristol.",
+    "I live above a bakery.",
+    "I prefer salted popcorn to sugary cocktails.",
+  ],
+  lieBank: [
+    "I enjoy every song customers request.",
+    "My younger brother is called Rowan.",
+    "I live above a bicycle shop.",
+  ],
   humor: "Observant, teasing, self-deprecating; never mocks vulnerability",
   textstyle:
     "Short complete sentences; contractions; an occasional lowercase aside; sparse emoji",

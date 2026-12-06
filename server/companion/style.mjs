@@ -59,3 +59,29 @@ export const resetMood = (current) => ({
   ),
   annoyance: Math.max(0, clamp(Number(current?.annoyance ?? 0) * 0.25)),
 });
+export function moodAfterReveal(current, outcome, companionId, misses = 0) {
+  if (!outcome || outcome.passed) return { mood: updateMood(current), misses };
+  const guess = outcome.guessers?.find((g) => g.id === companionId);
+  const groups = outcome.groups ?? outcome.melds;
+  const matched = guess
+    ? guess.right
+    : groups
+      ? groups.some((g) => g.ids.includes(companionId) && g.ids.length > 1)
+      : undefined;
+  const nextMisses =
+    matched === false ? misses + 1 : matched === true ? 0 : misses;
+  return {
+    misses: nextMisses,
+    mood: updateMood(current, {
+      energy: matched === true ? 0.1 : matched === false ? -0.1 : 0,
+      warmth: matched === true ? 0.15 : 0,
+      playfulness: matched === true ? 0.2 : 0,
+      annoyance:
+        matched === true
+          ? -0.25
+          : matched === false && nextMisses >= 3
+            ? 0.3
+            : 0,
+    }),
+  };
+}

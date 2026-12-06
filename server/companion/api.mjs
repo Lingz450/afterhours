@@ -131,7 +131,7 @@ export function attachCompanionApi(
       const b = req.body ?? {};
       if (["settings", "forget"].includes(b.action))
         return changeMemory(req, c, me);
-      if (!companionConfigured())
+      if (["create", "add"].includes(b.action) && !companionConfigured())
         throw fail(
           "Companions are not configured yet. You can still play with friends.",
           503,

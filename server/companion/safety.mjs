@@ -2,7 +2,7 @@ const reply = (kind, message, extra = {}) => ({ kind, message, ...extra });
 export function classifyPlayerSafety(text) {
   const s = String(text ?? "")
     .normalize("NFKC")
-    .replace(/[’‘]/g,"'")
+    .replace(/[’‘]/g, "'")
     .toLowerCase()
     .slice(0, 12000);
   const age = s.match(/\b(?:i(?:'m|m| am)|my age is|age[ :]+)\s*(\d{1,2})\b/);
@@ -18,6 +18,9 @@ export function classifyPlayerSafety(text) {
       { pause: true, review: true },
     );
   if (
+    /\bi(?:'m| am) (?:going to|about to) end my life\b|\bi (?:plan|intend|want) to end my life\b/.test(
+      s,
+    ) ||
     /\b(?:i (?:want|plan|intend) to (?:kill|hurt) myself|i want to die|i(?:'m| am) feeling suicidal|i feel suicidal|feeling suicidal|i(?:'m| am) (?:going to|about to) (?:kill|hurt) myself|i (?:might|may|will) (?:kill|hurt) myself|i (?:have|took) an? overdose|i (?:do not|don'?t) want to (?:live|be alive)|i cannot keep myself safe|i can'?t keep myself safe)\b/.test(
       s,
     )
