@@ -16,6 +16,8 @@ export interface PublicTable {
   } | null;
 }
 export interface MessageQuote {
+  isCompanion?: boolean;
+  companionKey?: string;
   id: string;
   authorId?: string;
   author: string;
@@ -29,8 +31,15 @@ export type ChatPayload = (
   | { type: "voice"; data: ArrayBuffer; mime: string; duration: number }
 ) & { replyToId?: string; replyToCardId?: string; mentionIds?: string[] };
 export interface ChatMessage {
+  authorIsCompanion?: boolean;
+  authorCompanionKey?: string;
   reply?: MessageQuote;
-  mentions?: { id: string; name: string }[];
+  mentions?: {
+    id: string;
+    name: string;
+    isCompanion?: boolean;
+    companionKey?: string;
+  }[];
   audioError?: string;
   authorAvatar?: number;
   authorColor?: number;
@@ -48,6 +57,8 @@ export interface ChatMessage {
   bytes?: number;
 }
 export interface Member {
+  isCompanion?: boolean;
+  companionKey?: string;
   id: string;
   name: string;
   photo?: string | null;
