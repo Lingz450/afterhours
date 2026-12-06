@@ -4,7 +4,7 @@ The First Deal / return-play release is documented in [FIRST-AND-SECOND-NIGHT.md
 
 [Public site](https://afterhours.casa) · [Private repository](https://github.com/Lingz450/afterhours)
 
-Four adult party games, 3,020 cards, private account rooms, shared reveals, profiles, text, and voice notes. The catalogue includes 2,820 original cards and 200 adaptations of material supplied by the user. Built with React, TypeScript, Vite, Motion, Radix, and Neon PostgreSQL/Auth.
+Twelve adult party games, 3,020 cards, private account rooms, shared reveals, profiles, text, and voice notes. The catalogue includes 2,820 original cards and 200 adaptations of material supplied by the user. Built with React, TypeScript, Vite, Motion, Radix, and Neon PostgreSQL/Auth.
 
 The latest wording pass simplifies 867 cards using everyday English. The catalogue size, IDs, heat/deep/adult settings, and played-card history stay intact. [QUESTION-STYLE.md](QUESTION-STYLE.md) sets the writing standard for future cards.
 
@@ -25,13 +25,19 @@ npm run dev
 
 Open **http://127.0.0.1:5173/**. The landing and account UI render without a database; sign-in, rooms, and chat require the configured services. There is no simulated online mode or guest-player fallback. `npm run build` followed by `npm start` serves the production app at **http://127.0.0.1:3000/**. `PORT` and `HOST` configure its listener. `npm run preview` serves frontend assets only.
 
+## AI companions (prepared for rollout)
+
+Five openly fictional adult AI characters can occupy one explicitly chosen seat, with a human host, all twelve games, text conversation, daily cards and planned nights. Memory starts off; players can inspect saved and explicitly shared facts, stop use/save, delete a detail or forget everything. AI characters are excluded from human discovery, nudges, email and human activation cohorts.
+
+This feature is disabled until the additive migration, server-only API key, budget secret and feature flag are configured. Development mocks never substitute silently for a live production character. [COMPANIONS.md](COMPANIONS.md) records safeguards, costs, verification and approval gates; [the implementation plan](docs/companions-plan.md) records the release checklist.
+
 ## Registered players only
 
-Every play entry opens the account flow. Players create an account, verify their email, confirm they are 18+, and save an account profile. The host shares a private invitation; recipients sign in and join themselves. Typing a name cannot create, impersonate, or add a member. Membership uses authenticated account IDs. Only actual members appear in a room. Find players lists real verified adult-confirmed accounts with completed profiles; it never invents a population. Email verification proves mailbox ownership, not human identity or age. Account emails stay private.
+Every play entry opens the account flow. Human players create an account, verify their email, confirm they are 18+, and save an account profile. The host shares a private invitation; recipients sign in and join themselves. Typing a name cannot create, impersonate, or add a member. Membership uses authenticated account IDs. Only actual members appear in a room. Find players lists real verified adult-confirmed accounts with completed profiles; it never invents a population. Email verification proves mailbox ownership, not human identity or age. Account emails stay private.
 
 The shared-phone nickname setup and resume entry are retired. Legacy `/api/room` requests return 410. Anonymous Socket.IO is no longer mounted in development or production. Old saved sessions cannot resume a nickname game. Historical local-game source and migrations remain without an app entry point.
 
-Rooms take two to eight verified accounts (`src/data/room-limits.json`). Two is the minimum to start, and anyone with the room's invitation link can join, in the lounge or while a game is running, up to the cap of eight (the room says when it is full). See **Rooms of two to eight** below. The host can start once at least two accounts have joined, even if a mobile browser briefly pauses its presence heartbeat; the Away indicator remains truthful and answers still require the correct accounts. Choose Chill, Bold, or After dark; deeper questions; and 8, 16, or 24 rounds. The catalogue contains 1,900 adult cards and 1,415 reflection/intimacy cards (overlapping groups). After dark prioritizes the 200 direct adult cards adapted from the user's supplied lists. These cover explicit sexual topics; they stay out of Chill and Bold. The priority pack works with either Go deeper setting. Existing IDs and history are preserved, and normalized text is unique.
+Rooms take two to eight seats (`src/data/room-limits.json`). Human players require verified accounts; the optional companion feature permits one clearly labelled AI seat. Two is the minimum to start, and anyone with the room's invitation link can join, in the lounge or while a game is running, up to the cap of eight (the room says when it is full). See **Rooms of two to eight** below. The human host can start once at least two players have joined, even if a mobile browser briefly pauses its presence heartbeat; the Away indicator remains truthful and answers still require the correct accounts. Choose Chill, Bold, or After dark; deeper questions; and 8, 16, or 24 rounds. The catalogue contains 1,900 adult cards and 1,415 reflection/intimacy cards (overlapping groups). After dark prioritizes the 200 direct adult cards adapted from the user's supplied lists. These cover explicit sexual topics; they stay out of Chill and Bold. The priority pack works with either Go deeper setting. Existing IDs and history are preserved, and normalized text is unique.
 
 ## Four party games
 
