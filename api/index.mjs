@@ -3,6 +3,7 @@ import { expireRooms } from "../server/room-api.mjs";
 import pg from "pg";
 import { productCleanup } from "../server/account-lifecycle.mjs";
 import { flushMail } from "../server/product-mail.mjs";
+import { flushSupportMail } from "../server/support-mail.mjs";
 
 const app = createApiRouter();
 app.get("/api/cleanup", async (req, res) => {
@@ -22,7 +23,8 @@ app.get("/api/cleanup", async (req, res) => {
     await expireRooms(pool);
     await productCleanup(pool);
     const mail = await flushMail(pool);
-    res.json({ cleaned: true, mail });
+    const supportMail = await flushSupportMail(pool);
+    res.json({ cleaned: true, mail, supportMail });
   } finally {
     await pool.end();
   }

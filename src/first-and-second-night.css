@@ -502,6 +502,99 @@
 .public-info a {
   color: var(--night-copper);
 }
+.contact-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0 1.25rem;
+  padding: 1.5rem 0;
+  border-block: 1px solid var(--night-line);
+  font-style: normal;
+}
+.contact-details div {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.contact-details span {
+  font-size: 0.8rem;
+  color: var(--night-muted);
+}
+.contact-details a {
+  overflow-wrap: anywhere;
+  text-underline-offset: 0.25em;
+}
+.public-info .contact-company {
+  font-size: 0.85rem;
+  color: var(--night-muted);
+}
+.contact-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+.contact-form h2 {
+  margin: 0 0 0.5rem;
+}
+.contact-form label {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+.contact-form input,
+.contact-form textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  box-sizing: border-box;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--night-line);
+  border-radius: 0.75rem;
+  background: var(--night-field);
+  color: var(--night-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.contact-form textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.contact-form button {
+  min-height: 3rem;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  background: var(--night-copper);
+  color: var(--night-field);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.contact-form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.contact-form :is(input, textarea, button):focus-visible,
+.contact-details a:focus-visible {
+  outline: 2px solid var(--night-copper);
+  outline-offset: 4px;
+}
+.public-info .contact-form p {
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+}
+.contact-result {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--night-line);
+  border-radius: 0.75rem;
+}
+@media (max-width: 480px) {
+  .contact-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
 .public-info nav,
 .site-footer nav {
   display: flex;

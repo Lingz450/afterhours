@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { verifiedIdentity, onlineError as fail } from "./account-auth.mjs";
 import { requireReviewer } from "./product-common.mjs";
+import { flushSupportMail } from "./support-mail.mjs";
 const hash = (v) => createHash("sha256").update(v).digest("hex");
 export async function eraseProfile(c, id) {
   if (
@@ -97,7 +98,7 @@ export function attachAccountLifecycle(router, pool) {
       if (
         typeof b.email !== "string" ||
         b.email.length > 254 ||
-        !/^\S+@\S+\.\S+$/.test(b.email) ||
+        !/^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(b.email.trim()) ||
         typeof b.message !== "string" ||
         !b.message.trim() ||
         b.message.length > 2000
@@ -140,6 +141,7 @@ export function attachAccountLifecycle(router, pool) {
       } finally {
         c.release();
       }
+      await flushSupportMail(pool);
       res.json({ received: true });
     } catch (e) {
       res

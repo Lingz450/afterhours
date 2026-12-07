@@ -141,6 +141,14 @@ Every room screen has a **Share this card** control (React Bits Sling Button: pu
 
 Only the card goes out. The image contains no names, avatars, answers, chat, room link or invitation, and nothing is uploaded; `tests/share-card.spec.ts` checks that the data behind it carries none of those. Both Sides cards are worded for "you". Two Truths and a Lie is never shareable because it shows players' own writing. Text shrinks to fit and only truncates as a last resort.
 
+## TrustCode support delivery
+
+The public Contact page uses the company email `hello@trustcodesystem.tech`, public phone/WhatsApp `+234 913 406 2773`, website and legal company details verified against the TrustCode website on 7 December 2026. The form has its own styles so its fields work independently of the lazy-loaded sign-in styles.
+
+Apply migration `019_support_email_delivery.sql` before enabling the server-only `AFTERHOURS_SUPPORT_RESEND_API_KEY`. Use a Resend sending-only key restricted to `afterhours.casa`. Support mail sends from `noreply@afterhours.casa` to the fixed TrustCode inbox, with the visitor as Reply-To; it cannot select recipients. This separate key does not enable optional player marketing/notification emails or alter Neon Auth SMTP.
+
+Messages are saved before delivery, remain available to existing authorized support reviewers, and expire in the app after 30 days. Failed sends retry on subsequent submissions or daily cleanup, at most five attempts and 40 successful support emails per day. A transaction lock and per-message provider idempotency key guard concurrent work and retries. Old pre-migration messages remain in the original queue and are not forwarded automatically. The external support inbox/provider have their own retention. Never log message bodies or keys. Test delivery with a clearly identified synthetic support message; a provider acceptance response alone does not prove inbox delivery.
+
 ## Light mode
 
 A sun/moon button in the header (landing, account and room screens) switches between the dark site and a **white** light mode. The choice is saved on the device. The site stays dark until someone picks light, and a saved choice is applied before the page paints (`public/theme-init.js`, a separate file because the security policy only allows same-origin scripts), so there is no dark flash.
