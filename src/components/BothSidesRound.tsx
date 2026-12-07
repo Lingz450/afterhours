@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, EqualNot, LockKeyhole } from "lucide-react";
+import { ArrowRight, Check, EqualNot } from "lucide-react";
 import { motion } from "motion/react";
 import { games } from "../data/prompts";
 import { fillStem, parseBothSides } from "../lib/both-sides";
@@ -205,7 +205,6 @@ export function BothSidesRound({
           )}
           <div className="connection-choice-status">
             <p role="status">
-              <LockKeyhole size={15} />
               {mine
                 ? `Your answers are in. You can change them until ${partnerName} submits.`
                 : `You passed this card. Waiting for ${partnerName}.`}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, Check, Heart, LockKeyhole } from "lucide-react";
+import { ArrowRight, Check, Heart } from "lucide-react";
 import { motion } from "motion/react";
 import { games } from "../data/prompts";
 import { FlameFrame } from "./FlameFrame";
@@ -188,7 +188,7 @@ export function ConnectionRound({
               }
               type="submit"
             >
-              Lock my statements <LockKeyhole size={16} />
+              Lock my statements
             </button>
             <button
               className="account-text-button"
@@ -319,7 +319,6 @@ export function ConnectionRound({
               ) : (
                 <div className="connection-submit">
                   <p role="status">
-                    <LockKeyhole size={15} />
                     {crowd
                       ? `Your answer is in. ${state.responded.length} of ${expectedCount} have submitted. You can change it until everyone has.`
                       : `Your answer is in. You can change it until ${nameOf(players.find((id) => id !== state.you) ?? "")} submits.`}
@@ -471,7 +470,6 @@ export function ConnectionRound({
                     </p>
                   ) : state.yourReflection ? (
                     <p role="status">
-                      <LockKeyhole size={15} />
                       Your reflection is saved. Waiting for{" "}
                       {crowd ? "the others" : "your player"}.
                     </p>

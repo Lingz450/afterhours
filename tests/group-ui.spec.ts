@@ -352,7 +352,7 @@ test("the landing page says two to eight can play", async ({ page }) => {
   await signedOut(page);
   await page.goto("/");
   await expect(page.getByText("Twelve card games for adults, two to eight at a table.")).toBeVisible({ timeout: 30000 });
-  await expect(page.getByText("2–8 players · Verified accounts")).toBeVisible();
+  await expect(page.getByText("2–8 players", { exact: true })).toBeVisible();
 });
 
 test("the member list records the signed-in player first", async () => {

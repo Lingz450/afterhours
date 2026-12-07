@@ -5,8 +5,6 @@ import {
   Eye,
   EyeOff,
   LoaderCircle,
-  LockKeyhole,
-  ShieldCheck,
 } from "lucide-react";
 import {
   accountClient,
@@ -186,14 +184,6 @@ export function AccountGate({
                 <PrintedCard game="truth" />
               </div>
             </div>
-          </div>
-          <div className="auth-story-bottom">
-            <span>
-              <ShieldCheck size={16} /> Verified accounts
-            </span>
-            <span>
-              <LockKeyhole size={15} /> Private rooms
-            </span>
           </div>
         </section>
         <section className="account-panel" aria-label="Your account">
@@ -666,10 +656,6 @@ function SignInPanel({
           </button>
         )}
       </div>
-      <p className="account-note">
-        <LockKeyhole size={13} /> Your email stays private. Your friends see
-        your name.
-      </p>
     </>
   );
 }

@@ -158,24 +158,6 @@
 .auth-story .printed-top {
   color: inherit;
 }
-.auth-story-bottom {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 12px;
-  color: #c6b9ad;
-  padding-top: 16px;
-  border-top: 1px solid #ffffff0c;
-}
-.auth-story-bottom > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.auth-story-bottom svg {
-  color: #d2a98a;
-}
 .auth-layout .account-panel {
   width: 100%;
   max-width: 400px;
@@ -286,22 +268,6 @@
 }
 .auth-layout .account-switch button {
   margin-left: 4px;
-}
-.auth-layout .account-panel > .account-note {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  border-top: 1px solid #ffffff0c;
-  padding-top: 22px;
-  margin-top: 18px;
-  font-size: 11px;
-  line-height: 1.6;
-  max-width: none;
-  text-align: left;
-  color: #aa9c8e;
-}
-.auth-layout .account-note svg {
-  flex-shrink: 0;
 }
 .auth-layout .account-loading {
   min-height: 420px;
@@ -425,9 +391,6 @@
   }
   .account-mode-switch {
     margin-bottom: 28px;
-  }
-  .auth-layout .account-panel > .account-note {
-    margin-top: 22px;
   }
   .auth-layout .account-loading {
     min-height: 300px;

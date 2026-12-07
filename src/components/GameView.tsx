@@ -7,7 +7,6 @@ import {
   Bookmark,
   Check,
   ChevronLeft,
-  LockKeyhole,
   Settings2,
   Users,
   Volume2,
@@ -497,7 +496,6 @@ export function GameView({
           </button>
         )}
         <div className="game-reassurance">
-          <LockKeyhole size={13} />
           No pressure. No penalties. A pass is always a pass.
         </div>
         <div className="people-row">

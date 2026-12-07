@@ -1014,15 +1014,9 @@
   color: #3c3a31;
   position: relative;
 }
-.house-section > div:first-child {
-  max-width: 1268px;
-  display: flex;
-  justify-content: space-between;
-  margin: auto;
-}
 .house-section h2 {
   font-size: clamp(32px, 5vw, 65px);
-  margin: 40px auto 23px;
+  margin: 0 auto 23px;
   max-width: 900px;
 }
 .house-section > p {

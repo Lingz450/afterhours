@@ -7,7 +7,6 @@ import {
   Check,
   Eye,
   LogOut,
-  ShieldCheck,
   Users,
   Hand,
 } from "lucide-react";
@@ -848,7 +847,6 @@ function OnlineTable({
                     {watching ? null : state.game === "truth" ? (
                       state.yourAnswer ? (
                         <p className="online-wait-status" role="status">
-                          <ShieldCheck size={16} />
                           Your choice is locked in.
                         </p>
                       ) : (
@@ -896,7 +894,6 @@ function OnlineTable({
                     ) : (
                       <div className="online-submit">
                         <p className="online-wait-status" role="status">
-                          <ShieldCheck size={16} />
                           Your answer is in.{" "}
                           {`${state.responded.length} of ${playing.length} have answered. You can change it until everyone has.`}
                         </p>

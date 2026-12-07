@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Check,
   Heart,
-  LockKeyhole,
   Shuffle,
 } from "lucide-react";
 import { games, type Heat, type Mode } from "../data/prompts";
@@ -100,10 +99,6 @@ export function RoomSetup({
           <h1>What are we playing?</h1>
           <p>A quick first game, or a night you make your own.</p>
         </div>
-        <span className="studio-private">
-          <LockKeyhole size={14} />
-          Your own private room
-        </span>
       </div>
       <button
         type="button"
