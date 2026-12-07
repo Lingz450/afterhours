@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ContactSupport } from "./ContactSupport";
 const pages = {
   safety: {
     title: "Safety & privacy",
@@ -93,9 +94,7 @@ const pages = {
   },
 };
 export function PublicInfo({ page }: { page: string }) {
-  const [email, setEmail] = useState(""),
-    [message, setMessage] = useState(""),
-    [pending, setPending] = useState(false),
+  const [pending, setPending] = useState(false),
     [done, setDone] = useState(false),
     [error, setError] = useState("");
   const unsubscribe = page === "unsubscribe";
@@ -114,7 +113,7 @@ export function PublicInfo({ page }: { page: string }) {
               <p>{text}</p>
             </section>
           ))}
-          <a href="/?page=contact">Contact the owner</a>
+          <a href="/?page=contact">Contact TrustCode</a>
         </>
       ) : unsubscribe ? (
         <>
@@ -154,69 +153,7 @@ export function PublicInfo({ page }: { page: string }) {
           )}
         </>
       ) : (
-        <>
-          <h1>Contact the owner.</h1>
-          <p>
-            For account or technical help. This is a private support queue, not
-            an emergency service. Do not send passwords, verification codes,
-            financial details, or someone else’s private conversation.
-          </p>
-          {done ? (
-            <p role="status">
-              Your message is in the owner’s private queue. They can reply to
-              the email you provided.
-            </p>
-          ) : (
-            <form
-              className="account-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setPending(true);
-                setError("");
-                void fetch("/api/contact", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ email, message }),
-                })
-                  .then(async (r) => {
-                    const data = await r.json();
-                    if (!r.ok) throw new Error(data.error);
-                    setDone(true);
-                  })
-                  .catch((e) => setError(e.message))
-                  .finally(() => setPending(false));
-              }}
-            >
-              <label>
-                Your email
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  maxLength={254}
-                  required
-                />
-              </label>
-              <label>
-                Your message
-                <textarea
-                  rows={6}
-                  maxLength={2000}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  required
-                />
-              </label>
-              <p>
-                We keep this message for up to 30 days. Submitting it asks the
-                owner to respond about this issue.
-              </p>
-              <button className="online-primary" disabled={pending}>
-                {pending ? "Sending…" : "Send to private support queue"}
-              </button>
-            </form>
-          )}
-        </>
+        <ContactSupport />
       )}
       {error && <p role="alert">{error}</p>}
       <nav aria-label="Information pages">
