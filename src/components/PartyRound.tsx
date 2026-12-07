@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowRight, Check, LockKeyhole } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { motion } from "motion/react";
 import { games } from "../data/prompts";
 import { FlameFrame } from "./FlameFrame";
@@ -307,7 +307,6 @@ export function PartyRound({
       {!reveal && !watching && !guessing && !picking && (
         <div className="party-answer">
           <p role="status" className="party-status">
-            <LockKeyhole size={15} />
             {crowd
               ? `Your answer is in. ${done} of ${total} have submitted. You can change it until everyone has.`
               : "Your answer is in. You can change it until the other player submits."}
@@ -669,7 +668,6 @@ function GuessStep({
   if (state.yourReflection)
     return (
       <p className="party-status" role="status">
-        <LockKeyhole size={15} />
         Your guesses are in. Waiting for the others.
       </p>
     );

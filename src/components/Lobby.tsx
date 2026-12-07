@@ -8,7 +8,6 @@ import {
   Bookmark,
   Check,
   CircleHelp,
-  LockKeyhole,
   MessageCircle,
   Mic,
   Play,
@@ -216,7 +215,7 @@ export function Lobby({
                 <span>
                   Your people. Your pace.
                   <br />
-                  <b>2–8 players · Verified accounts</b>
+                  <b>2–8 players</b>
                 </span>
               </div>
             </motion.div>
@@ -367,9 +366,6 @@ export function Lobby({
       <SampleReveal onStart={() => onStart("mix")} />
       <RoomStory />
       <section className="house-section" aria-labelledby="house-heading">
-        <div>
-          <LockKeyhole size={22} aria-hidden="true" />
-        </div>
         <h2 id="house-heading">
           What happens afterhours
           <br />

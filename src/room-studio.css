@@ -21,15 +21,6 @@
   line-height: 1.7;
   margin-top: 12px;
 }
-.studio-private {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #bdac9a;
-  font-size: 12px;
-  white-space: nowrap;
-  padding-bottom: 4px;
-}
 .online-studio .studio-form {
   grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
   gap: 32px;
@@ -631,9 +622,6 @@
   }
   .studio-heading h1 {
     font-size: 32px;
-  }
-  .studio-private {
-    display: none;
   }
   .online-studio .studio-form {
     grid-template-columns: 1fr;

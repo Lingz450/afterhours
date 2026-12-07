@@ -4,7 +4,6 @@ import {
   Check,
   Copy,
   Link2,
-  ShieldCheck,
   UsersRound,
 } from "lucide-react";
 import { games } from "../data/prompts";
@@ -158,11 +157,10 @@ export function RoomWaiting({
                       ) : (
                         "AI character"
                       )
+                    ) : member.online ? (
+                      "Connected"
                     ) : (
-                      <>
-                        {member.online ? "Connected" : "Away"}
-                        <ShieldCheck size={12} /> Email verified
-                      </>
+                      "Away"
                     )}
                   </span>
                 </div>

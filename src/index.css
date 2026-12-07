@@ -1255,12 +1255,6 @@ button svg {
 }
 .privacy-note {
   padding: 21px 0;
-  display: flex;
-  gap: 14px;
-}
-.privacy-note > svg {
-  color: #dbd0c6;
-  margin-top: 2px;
 }
 .privacy-note strong {
   font-size: 12px;

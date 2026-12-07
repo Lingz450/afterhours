@@ -1,7 +1,6 @@
 import {
   ArrowUpRight,
   Expand,
-  LockKeyhole,
   RotateCcw,
   Trash2,
   Volume2,
@@ -112,7 +111,6 @@ export function Preferences({
         <ArrowUpRight size={17} />
       </button>
       <div className="privacy-note">
-        <LockKeyhole size={21} />
         <div>
           <strong>Just between your people.</strong>
           <p>
